@@ -29,6 +29,7 @@ import { foldKey, toggleCommentFolds, useCommentFolds } from './commentFolds'
 import { ConflictDialog } from './ConflictDialog'
 import { EditorGroup } from './EditorGroup'
 import { focusedEditor } from './editors'
+import { DiffView } from './DiffView'
 import { ModelSync } from './models'
 import { QuickOpen } from './QuickOpen'
 import { SidePanel } from './SidePanel'
@@ -41,6 +42,7 @@ export function EditorPane(): React.JSX.Element {
   const toolsInstalling = useRuntime((s) => !!s.status?.installing)
   const toolsBroken = useRuntime((s) => !!s.status?.error)
   const conflicts = useWorkspace((s) => s.conflicts)
+  const diffPath = useWorkspace((s) => s.diffPath)
   const [conflictsOpen, setConflictsOpen] = useState(false)
   const panels = useSettings((s) => s.panels)
   const togglePanel = useSettings((s) => s.togglePanel)
@@ -171,7 +173,7 @@ export function EditorPane(): React.JSX.Element {
           </div>
         )}
         {status === 'ready' ? (
-          <div className="min-w-0 flex-1">
+          <div className="relative min-w-0 flex-1">
             <Group
               orientation="horizontal"
               onLayoutChanged={(layout) => {
@@ -190,6 +192,7 @@ export function EditorPane(): React.JSX.Element {
                 </Panel>
               )}
             </Group>
+            {diffPath && <DiffView key={diffPath} path={diffPath} />}
           </div>
         ) : (
           <div className="flex-1 space-y-3 p-6">
