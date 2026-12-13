@@ -219,7 +219,8 @@ export const useSettings = create<SettingsState>()(
         ),
       setLearnFirst: (learnFirst) => set({ learnFirst }),
       setTourSeen: (tourSeen) => set({ tourSeen }),
-      setOnboarded: (onboarded) => set({ onboarded }),
+      // Finishing, skipping or running the setup again ends a first task that was being tried.
+      setOnboarded: (onboarded) => set({ onboarded, trial: null }),
       setStarAsked: (starAsked) => set({ starAsked }),
       setTelemetry: (telemetry) => set({ telemetry }),
       setAutoUpdate: (autoUpdate) => set({ autoUpdate }),
@@ -234,6 +235,8 @@ export const useSettings = create<SettingsState>()(
     {
       name: 'indent-settings',
       version: 1,
+      // A first task lasts one session: after a restart the setup shows again, the issue keeps its work.
+      partialize: (state) => ({ ...state, trial: null }),
       merge: (saved, current) => mergeSettings(saved, current, systemTheme())
     }
   )
