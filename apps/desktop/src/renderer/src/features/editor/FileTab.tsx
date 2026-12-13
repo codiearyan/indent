@@ -33,7 +33,8 @@ export function FileTypeIcon({ path }: { path: string }): React.JSX.Element {
 
 const CHANGES = {
   modified: { letter: 'M', label: 'Changed from the starter', tone: 'text-warning' },
-  new: { letter: 'U', label: 'New file, not in the starter', tone: 'text-success' }
+  new: { letter: 'U', label: 'New file, not in the starter', tone: 'text-success' },
+  deleted: { letter: 'D', label: 'Deleted, it was in the starter', tone: 'text-destructive' }
 }
 
 /** The file name in ink with its folder dimmed before it, and a git-style letter when it changed. */
@@ -61,7 +62,7 @@ export function FileLabel({
   )
 }
 
-/** The `M` or `U` letter of a file that changed from the starter. */
+/** The `M`, `U` or `D` letter of a file that changed from the starter. */
 export function ChangeLetter({ change }: { change: FileChange }): React.JSX.Element | null {
   if (!change) return null
   return (
