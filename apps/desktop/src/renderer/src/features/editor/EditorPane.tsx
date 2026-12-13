@@ -29,9 +29,9 @@ import { foldKey, toggleCommentFolds, useCommentFolds } from './commentFolds'
 import { ConflictDialog } from './ConflictDialog'
 import { EditorGroup } from './EditorGroup'
 import { focusedEditor } from './editors'
-import { FilesPanel } from './FilesPanel'
 import { ModelSync } from './models'
 import { QuickOpen } from './QuickOpen'
+import { SidePanel } from './SidePanel'
 
 export function EditorPane(): React.JSX.Element {
   const status = useWorkspace((s) => s.status)
@@ -167,7 +167,7 @@ export function EditorPane(): React.JSX.Element {
             data-pane="files"
             className="flex w-[200px] shrink-0 flex-col border-r border-border"
           >
-            <FilesPanel />
+            <SidePanel />
           </div>
         )}
         {status === 'ready' ? (
