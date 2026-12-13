@@ -2,6 +2,7 @@
   "id": "first-line",
   "title": "Your first line",
   "files": ["src/first-line.js"],
+  "repoTools": false,
   "terminal": {
     "description": "A shell in your workspace. Run your file here and read what it prints.",
     "suggestedCommand": "node src/first-line.js"

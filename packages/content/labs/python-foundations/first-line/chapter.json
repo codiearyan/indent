@@ -2,6 +2,7 @@
   "id": "first-line",
   "title": "Your first line",
   "files": ["first_line.py"],
+  "repoTools": false,
   "terminal": {
     "description": "A shell in your workspace. Run your file here and read what it prints.",
     "suggestedCommand": "python3 first_line.py"

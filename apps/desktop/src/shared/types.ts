@@ -124,6 +124,11 @@ export interface ChapterDef {
    * their work: no notice asks for it back, and checks run without it.
    */
   movesFiles?: boolean
+  /**
+   * False when the checks need nothing from the repo tools, only the language itself. They then run
+   * before the tools are downloaded, which a learner's very first task should never wait for.
+   */
+  repoTools?: boolean
   tasks: TaskDef[]
 }
 
