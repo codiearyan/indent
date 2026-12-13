@@ -11,6 +11,7 @@ import { useOpenWhenFinished } from '@/features/completion/useOpenWhenFinished'
 import { Tour } from '@/features/tour/Tour'
 import { ToolNotice } from './ToolNotice'
 import { MissingFilesNotice } from './MissingFilesNotice'
+import { TrialBanner } from './TrialBanner'
 import { TopBar } from './TopBar'
 import { CompanionBar } from './CompanionBar'
 import { LeftPanel } from './LeftPanel'
@@ -131,6 +132,7 @@ export function WorkspacePage(): React.JSX.Element {
     <div className="flex h-full flex-col bg-background">
       <TopBar />
       <MomentCard />
+      <TrialBanner />
       {labId && <ToolNotice labId={labId} />}
       <MissingFilesNotice />
       <CompanionBar />
