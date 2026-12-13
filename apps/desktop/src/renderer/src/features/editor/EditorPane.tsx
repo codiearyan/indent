@@ -105,6 +105,7 @@ export function EditorPane(): React.JSX.Element {
         <SuggestionsControl />
         <IconButton
           label="Format file"
+          disabled={!!diffPath}
           onClick={() => void focusedEditor()?.getAction('editor.action.formatDocument')?.run()}
         >
           <WandSparklesIcon />
@@ -112,6 +113,7 @@ export function EditorPane(): React.JSX.Element {
         <IconButton
           label={commentsFolded ? 'Show comments' : 'Collapse comments'}
           shortcut="foldComments"
+          disabled={!!diffPath}
           onClick={() => {
             const editor = focusedEditor()
             if (editor && activePath) void toggleCommentFolds(editor, focusedGroup, activePath)
@@ -174,24 +176,27 @@ export function EditorPane(): React.JSX.Element {
         )}
         {status === 'ready' ? (
           <div className="relative min-w-0 flex-1">
-            <Group
-              orientation="horizontal"
-              onLayoutChanged={(layout) => {
-                if (layout.right !== undefined) useWorkspace.getState().setSplit(layout.left)
-              }}
-            >
-              <Panel id="left" minSize="20%">
-                <EditorGroup group={0} onCheck={checkAll} onRun={runCommand} />
-              </Panel>
-              {split && (
-                <Separator className="w-px bg-border transition-colors hover:bg-foreground/30 focus-visible:bg-foreground/40 data-[separator=active]:bg-foreground/40" />
-              )}
-              {split && (
-                <Panel id="right" minSize="20%" defaultSize={`${100 - splitAt}%`}>
-                  <EditorGroup group={1} onCheck={checkAll} onRun={runCommand} />
+            {/* Under the changes nothing may be typed into or reached with Tab. */}
+            <div inert={!!diffPath} className="h-full">
+              <Group
+                orientation="horizontal"
+                onLayoutChanged={(layout) => {
+                  if (layout.right !== undefined) useWorkspace.getState().setSplit(layout.left)
+                }}
+              >
+                <Panel id="left" minSize="20%">
+                  <EditorGroup group={0} onCheck={checkAll} onRun={runCommand} />
                 </Panel>
-              )}
-            </Group>
+                {split && (
+                  <Separator className="w-px bg-border transition-colors hover:bg-foreground/30 focus-visible:bg-foreground/40 data-[separator=active]:bg-foreground/40" />
+                )}
+                {split && (
+                  <Panel id="right" minSize="20%" defaultSize={`${100 - splitAt}%`}>
+                    <EditorGroup group={1} onCheck={checkAll} onRun={runCommand} />
+                  </Panel>
+                )}
+              </Group>
+            </div>
             {diffPath && <DiffView key={diffPath} path={diffPath} />}
           </div>
         ) : (
@@ -242,11 +247,13 @@ function CheckSummary(): React.JSX.Element | null {
 function IconButton({
   label,
   shortcut,
+  disabled,
   onClick,
   children
 }: {
   label: string
   shortcut?: ShortcutId
+  disabled?: boolean
   onClick(): void
   children: React.ReactNode
 }): React.JSX.Element {
@@ -258,6 +265,7 @@ function IconButton({
           size="icon-sm"
           aria-label={label}
           data-shortcut={shortcut}
+          disabled={disabled}
           onClick={onClick}
           className="text-muted-foreground hover:text-foreground [&_svg]:stroke-[1.5]"
         >
