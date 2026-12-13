@@ -2,7 +2,13 @@ import { execFile, type ExecFileOptions } from 'child_process'
 import { existsSync } from 'fs'
 import { copyFile, mkdir, readFile } from 'fs/promises'
 import { join } from 'path'
-import type { CheckResult, ProgressState, RuntimeStatus, TraceResult } from '@shared/types'
+import type {
+  ChapterDef,
+  CheckResult,
+  ProgressState,
+  RuntimeStatus,
+  TraceResult
+} from '@shared/types'
 import { EVENTS } from '@shared/types'
 import { chapterKey } from '@shared/rules'
 import { emit, handle } from '../ipc'
@@ -71,7 +77,8 @@ async function depsInstalled(): Promise<boolean> {
   return deps.every((dep) => existsSync(join(root, 'node_modules', dep, 'package.json')))
 }
 
-async function runtimeStatus(): Promise<RuntimeStatus> {
+/** Node alone: found and new enough to run the checks. */
+async function nodeStatus(): Promise<RuntimeStatus> {
   const run = await runProcess('node', ['--version'], { env: await labEnv(), timeout: 10_000 })
   const node = run.exitCode === 0 ? run.stdout.trim() : null
   if (!node) {
@@ -88,7 +95,12 @@ async function runtimeStatus(): Promise<RuntimeStatus> {
       error: `Checks need Node 22.18 or newer. This computer has ${node}.`
     }
   }
-  return { node, ready: await depsInstalled() }
+  return { node, ready: true }
+}
+
+async function runtimeStatus(): Promise<RuntimeStatus> {
+  const status = await nodeStatus()
+  return status.error ? status : { ...status, ready: await depsInstalled() }
 }
 
 /** The last status sent to the renderer, which shows it above the tasks and in Settings. */
@@ -163,6 +175,11 @@ export function ensureRuntime(): Promise<RuntimeStatus> {
   return (installing ??= install().finally(() => (installing = undefined)))
 }
 
+/** What the checks of an issue wait for: Node alone, or Node and the repo tools. */
+function readyFor(chapter: Pick<ChapterDef, 'repoTools'>): Promise<RuntimeStatus> {
+  return chapter.repoTools === false ? nodeStatus() : ensureRuntime()
+}
+
 const sandboxRoot = async (): Promise<string> => {
   const dir = join(workspacesRoot(), '.sandbox')
   await mkdir(dir, { recursive: true })
@@ -179,7 +196,7 @@ async function trace(labId: string, chapterId: string, taskId: string): Promise<
     throw new Error(`Unknown task: ${taskId}`)
   if (!chapter.flow?.tasks?.[taskId]?.trace) throw new Error(`Task ${taskId} has no trace`)
 
-  const status = await ensureRuntime()
+  const status = await readyFor(chapter)
   if (!status.ready) return failedTrace(status.error ?? 'The repo tools are not ready yet.')
   if (labUsesModel(labId)) await labModelReady()
   const error = labModelProblem(labId)
@@ -219,7 +236,7 @@ async function runCheck(
   if (missing.length > 0) {
     return { results: [], progress: await getProgress() }
   }
-  const status = await ensureRuntime()
+  const status = await readyFor(chapter)
   // The notice above the tasks says what is wrong; the tasks are not failed for it.
   if (!status.ready) return { results: [], progress: await getProgress() }
   if (labUsesModel(labId)) await labModelReady()

@@ -16,6 +16,17 @@ export type PanelKey = 'files' | 'terminal' | 'chat' | 'zen' | 'browser' | 'focu
 export type LeftTab = 'insights' | 'tasks' | 'resources'
 export type LearnFirst = 'reading' | 'videos'
 export type Experience = 'new' | 'some' | 'experienced'
+
+/** A first task tried from the setup's Welcome: the app shows its issue until the setup goes on. */
+export interface Trial {
+  labId: string
+  chapterId: string
+  taskId: string
+  language: string
+  /** When the setup was shown, in ms since 1970, to time the way to a first pass. */
+  since: number
+  passed?: boolean
+}
 export type CursorStyle = 'block' | 'bar' | 'underline'
 
 export interface Typography {
@@ -94,6 +105,7 @@ export interface SettingsState {
   shortcuts: ShortcutOverrides
   /** Where the guide from the setup into the first issue is; null when it is not running. */
   guide: GuideStage | null
+  trial: Trial | null
   setShortcuts(shortcuts: ShortcutOverrides): void
   markDsaWatched(id: string): void
   toggleTheme(): void
@@ -121,6 +133,7 @@ export interface SettingsState {
   setIde(ide: string): void
   resetLayout(): void
   setGuide(guide: GuideStage | null): void
+  setTrial(trial: Trial | null): void
 }
 
 const defaultScale: Record<TextZone, number> = { lesson: 1, tasks: 1, editor: 1, terminal: 1 }
@@ -175,6 +188,7 @@ export const useSettings = create<SettingsState>()(
       dsaWatched: [],
       shortcuts: {},
       guide: null,
+      trial: null,
       setShortcuts: (shortcuts) => set({ shortcuts }),
       markDsaWatched: (id) =>
         set((s) => (s.dsaWatched.includes(id) ? s : { dsaWatched: [...s.dsaWatched, id] })),
@@ -205,7 +219,8 @@ export const useSettings = create<SettingsState>()(
         ),
       setLearnFirst: (learnFirst) => set({ learnFirst }),
       setTourSeen: (tourSeen) => set({ tourSeen }),
-      setOnboarded: (onboarded) => set({ onboarded }),
+      // Finishing, skipping or running the setup again ends a first task that was being tried.
+      setOnboarded: (onboarded) => set({ onboarded, trial: null }),
       setStarAsked: (starAsked) => set({ starAsked }),
       setTelemetry: (telemetry) => set({ telemetry }),
       setAutoUpdate: (autoUpdate) => set({ autoUpdate }),
@@ -214,11 +229,14 @@ export const useSettings = create<SettingsState>()(
       setIde: (ide) => set({ ide }),
       resetLayout: () =>
         set({ panels: defaultPanels, panelSizes: DEFAULT_PANEL_SIZES, lessonSide: 'left' }),
-      setGuide: (guide) => set({ guide })
+      setGuide: (guide) => set({ guide }),
+      setTrial: (trial) => set({ trial })
     }),
     {
       name: 'indent-settings',
       version: 1,
+      // A first task lasts one session: after a restart the setup shows again, the issue keeps its work.
+      partialize: (state) => ({ ...state, trial: null }),
       merge: (saved, current) => mergeSettings(saved, current, systemTheme())
     }
   )

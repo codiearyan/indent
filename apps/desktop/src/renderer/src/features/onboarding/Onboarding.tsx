@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { APP_NAME, BrandMark } from '@/components/app/Brand'
 import { Button } from '@/components/ui/button'
-import { activeProvider, useAi } from '@/features/ai/aiStore'
+import { useAi } from '@/features/ai/aiStore'
 import { isShortcut } from '@/lib/shortcuts'
 import { track } from '@/lib/telemetry'
 import { viewTransition } from '@/lib/viewTransition'
@@ -11,10 +11,15 @@ import { Ai } from './Ai'
 import { Editor } from './Editor'
 import { Goal } from './Goal'
 import { Welcome } from './Welcome'
-import { nextStep, prevStep, STEPS, type StepId } from './steps'
+import { FIRST_TASKS } from './firstTasks'
+import { Language } from './Language'
+import { LANGUAGE_STEP, nextStep, prevStep, STEPS, stripStep, type StepId } from './steps'
+import { forgetResumePoint, resumePoint, startTrial, trackSetupFinished } from './trial'
 import './onboarding.css'
 
-const VIEWS: Record<StepId, (props: { staged: boolean }) => React.JSX.Element> = {
+type View = (props: { staged: boolean; onTry(): void }) => React.JSX.Element
+
+const VIEWS: Record<Exclude<StepId, typeof LANGUAGE_STEP>, View> = {
   welcome: Welcome,
   goal: Goal,
   ai: Ai,
@@ -27,7 +32,9 @@ const OWNS_ENTER =
 
 /** The first-run setup. Shown instead of the app until it is finished or skipped. */
 export function Onboarding(): React.JSX.Element {
-  const [step, setStep] = useState<StepId>('welcome')
+  const [step, setStep] = useState<StepId>(() => resumePoint().step)
+  const [since] = useState(() => resumePoint().since ?? Date.now())
+  const [language, setLanguage] = useState(FIRST_TASKS[0].language)
   const [visited, setVisited] = useState<ReadonlySet<StepId>>(() => new Set())
   const [complete, setComplete] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -35,16 +42,15 @@ export function Onboarding(): React.JSX.Element {
 
   const next = nextStep(step)
   const back = prevStep(step)
-  const View = VIEWS[step]
+  const View = step === LANGUAGE_STEP ? null : VIEWS[step]
+
+  useEffect(() => forgetResumePoint(), [])
 
   const finish = useCallback((from: StepId): void => {
     // The provider shown as picked is saved even when the person only pressed Continue.
     const { config, update } = useAi.getState()
     if (config?.enabled && config.provider) void update({ provider: config.provider })
-    track('onboarding_finished', {
-      from,
-      ai: config?.enabled === false ? 'off' : (activeProvider(config)?.kind ?? 'none')
-    })
+    trackSetupFinished(from)
     window.location.hash = '#/'
     viewTransition('onboarding-finish', () => {
       useSettings.getState().setGuide('home')
@@ -61,7 +67,14 @@ export function Onboarding(): React.JSX.Element {
     })
   }
 
-  const advance = useEffectEvent(() => go(next))
+  const start = (): void => {
+    const first = FIRST_TASKS.find((task) => task.language === language) ?? FIRST_TASKS[0]
+    startTrial(first, since)
+  }
+
+  const primary = (): void => (step === LANGUAGE_STEP ? start() : go(next))
+
+  const advance = useEffectEvent(primary)
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
@@ -123,7 +136,11 @@ export function Onboarding(): React.JSX.Element {
           style={{ viewTransitionName: 'onboarding-step' }}
         >
           <div key={step} className="ob-view my-auto w-full">
-            <View staged={!visited.has(step)} />
+            {View ? (
+              <View staged={!visited.has(step)} onTry={() => go(LANGUAGE_STEP)} />
+            ) : (
+              <Language staged={!visited.has(step)} value={language} onChange={setLanguage} />
+            )}
           </div>
         </div>
 
@@ -139,10 +156,10 @@ export function Onboarding(): React.JSX.Element {
               </Button>
             )}
           </div>
-          <StepStrip step={step} complete={complete} />
+          <StepStrip step={stripStep(step)} complete={complete} />
           <div className="flex justify-end">
-            <Button className="press min-w-32" onClick={() => go(next)}>
-              {next ? 'Continue' : 'Start learning'}
+            <Button className="press min-w-32" onClick={primary}>
+              {step === LANGUAGE_STEP ? 'Start the task' : next ? 'Continue' : 'Start learning'}
             </Button>
           </div>
         </footer>

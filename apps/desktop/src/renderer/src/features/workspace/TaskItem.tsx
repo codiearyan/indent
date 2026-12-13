@@ -20,7 +20,7 @@ import { checkAttachment, hintAttachment } from '@/features/ai/attachments'
 import { askWhyTaskFailed } from '@/features/ai/tutorActions'
 import { useChat } from '@/features/ai/chatStore'
 import { FlowPlayer } from '@/features/flows/FlowPlayer'
-import { useRuntime } from '@/stores/runtime'
+import { useCheckRuntime } from '@/stores/runtime'
 import { useWorkspace } from '@/stores/workspace'
 import { CheckDetails } from './CheckDetails'
 import { Markdown } from './Markdown'
@@ -46,9 +46,9 @@ export function TaskItem({
   flow
 }: Props): React.JSX.Element {
   const checking = useWorkspace((s) => s.checking)
-  const toolsInstalling = useRuntime((s) => !!s.status?.installing)
+  const toolsInstalling = useCheckRuntime((s) => !!s?.installing)
   // The notice above the tasks says why and holds the fix.
-  const toolsBroken = useRuntime((s) => !!s.status?.error)
+  const toolsBroken = useCheckRuntime((s) => !!s?.error)
   const check = useWorkspace((s) => s.check)
   const [flowOpen, setFlowOpen] = useState(false)
 

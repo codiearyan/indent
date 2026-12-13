@@ -2,14 +2,20 @@ import { ChevronRight, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { ToolInstallButton } from '@/components/app/ToolInstallButton'
+import { checkRuntime } from '@/stores/checkRuntime'
 import { retryRuntime, useRuntime } from '@/stores/runtime'
+import { useWorkspace } from '@/stores/workspace'
 import { useTools } from '@/stores/tools'
 
 const outline = 'border-input bg-transparent shadow-none dark:bg-transparent dark:hover:bg-accent'
 
 /** Above the tasks: Node missing, the repo tools installing, or why they could not be. Checks wait for it. */
 export function RuntimeNotice(): React.JSX.Element | null {
-  const status = useRuntime((s) => s.status)
+  const repoTools = useWorkspace((s) => s.chapter?.repoTools !== false)
+  const status = checkRuntime(
+    useRuntime((s) => s.status),
+    repoTools
+  )
   const node = useTools((s) => s.tools?.find((tool) => tool.id === 'node'))
   if (!status || status.ready) return null
 

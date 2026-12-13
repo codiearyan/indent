@@ -24,7 +24,8 @@ import { SuggestionsControl } from '@/features/ai/SuggestionsControl'
 import { askWhyTaskFailed } from '@/features/ai/tutorActions'
 import { TOUR } from '@/features/tour/anchors'
 import { checkAll, runCommand } from '@/features/workspace/useWorkspaceShortcuts'
-import { useRuntime } from '@/stores/runtime'
+import { checkRuntime } from '@/stores/checkRuntime'
+import { useCheckRuntime, useRuntime } from '@/stores/runtime'
 import { foldKey, toggleCommentFolds, useCommentFolds } from './commentFolds'
 import { ConflictDialog } from './ConflictDialog'
 import { EditorGroup } from './EditorGroup'
@@ -39,8 +40,8 @@ export function EditorPane(): React.JSX.Element {
   const split = useWorkspace((s) => s.layout.groups.length > 1)
   const splitAt = useWorkspace((s) => s.layout.split)
   const checking = useWorkspace((s) => s.checking)
-  const toolsInstalling = useRuntime((s) => !!s.status?.installing)
-  const toolsBroken = useRuntime((s) => !!s.status?.error)
+  const toolsInstalling = useCheckRuntime((s) => !!s?.installing)
+  const toolsBroken = useCheckRuntime((s) => !!s?.error)
   const conflicts = useWorkspace((s) => s.conflicts)
   const diffPath = useWorkspace((s) => s.diffPath)
   const [conflictsOpen, setConflictsOpen] = useState(false)
@@ -52,7 +53,12 @@ export function EditorPane(): React.JSX.Element {
   if (checking !== prevChecking) {
     setPrevChecking(checking)
     // A check that waited on tools that never got ready has no results to sum up.
-    if (prevChecking && !checking && useRuntime.getState().status?.ready !== false) {
+    const repoTools = useWorkspace.getState().chapter?.repoTools !== false
+    if (
+      prevChecking &&
+      !checking &&
+      checkRuntime(useRuntime.getState().status, repoTools)?.ready !== false
+    ) {
       setShowSummary(true)
     }
   }

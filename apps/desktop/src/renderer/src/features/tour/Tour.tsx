@@ -21,10 +21,12 @@ export function Tour(): React.JSX.Element | null {
   const setTourOpen = useWorkspace((s) => s.setTourOpen)
   const tourSeen = useSettings((s) => s.tourSeen)
   const handedOver = useSettings((s) => s.guide === 'workspace')
+  // A first task from the setup has its own guide across the top.
+  const trial = useSettings((s) => !!s.trial)
 
   useEffect(() => {
-    if (ready && (!tourSeen || handedOver)) setTourOpen(true)
-  }, [ready, tourSeen, handedOver, setTourOpen])
+    if (ready && !trial && (!tourSeen || handedOver)) setTourOpen(true)
+  }, [ready, trial, tourSeen, handedOver, setTourOpen])
 
   useEffect(() => () => setTourOpen(false), [setTourOpen])
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { STEPS, nextStep, prevStep, progressCells } from './steps'
+import { LANGUAGE_STEP, STEPS, nextStep, prevStep, progressCells, stripStep } from './steps'
 
 describe('nextStep and prevStep', () => {
   it('walk the four steps forward and stop after the last', () => {
@@ -27,5 +27,18 @@ describe('progressCells', () => {
 
   it('fills the last cell once the setup is complete', () => {
     expect(progressCells('editor', true).map((c) => c.done)).toEqual([true, true, true, true])
+  })
+})
+
+describe('the language step', () => {
+  it('leads back to Welcome and leaves the setup instead of going on', () => {
+    expect(STEPS).not.toContain(LANGUAGE_STEP)
+    expect(prevStep(LANGUAGE_STEP)).toBe('welcome')
+    expect(nextStep(LANGUAGE_STEP)).toBeNull()
+  })
+
+  it("shows Welcome's cells", () => {
+    expect(stripStep(LANGUAGE_STEP)).toBe('welcome')
+    expect(progressCells(LANGUAGE_STEP)).toEqual(progressCells('welcome'))
   })
 })

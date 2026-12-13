@@ -43,8 +43,9 @@ function Workspace(): React.JSX.Element {
 }
 
 export default function App(): React.JSX.Element {
-  // Not a route: until the setup is finished or skipped it replaces the app, then it is gone.
-  const onboarded = useSettings((s) => s.onboarded)
+  // Not a route: until the setup is finished or skipped it replaces the app, then it is gone. A first
+  // task tried from its Welcome shows the app until the learner goes on.
+  const onboarded = useSettings((s) => s.onboarded || !!s.trial)
   // Fetched once the first screen is up and the window is idle, so opening an issue does not wait.
   useEffect(() => {
     const id = requestIdleCallback(() => void loadWorkspace())

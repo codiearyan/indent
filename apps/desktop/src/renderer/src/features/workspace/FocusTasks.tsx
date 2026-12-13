@@ -3,7 +3,7 @@ import type { Chapter } from '@shared/types'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useChapterProgress } from '@/stores/progress'
-import { useRuntime } from '@/stores/runtime'
+import { useCheckRuntime } from '@/stores/runtime'
 import { useSettings } from '@/stores/settings'
 import { useWorkspace } from '@/stores/workspace'
 import { focusTasks } from './taskCard'
@@ -15,8 +15,8 @@ import { checkAll } from './useWorkspaceShortcuts'
 export function FocusTasks({ chapter }: { chapter: Chapter }): React.JSX.Element {
   const progress = useChapterProgress(chapter.labId, chapter.id)
   const checking = useWorkspace((s) => s.checking)
-  const toolsInstalling = useRuntime((s) => !!s.status?.installing)
-  const toolsBroken = useRuntime((s) => !!s.status?.error)
+  const toolsInstalling = useCheckRuntime((s) => !!s?.installing)
+  const toolsBroken = useCheckRuntime((s) => !!s?.error)
   const open = useSettings((s) => s.panels.focusTasks)
   const zen = useSettings((s) => s.panels.zen)
   // Beside a page the open tutor takes the lesson's place; outside these the window has no room.
