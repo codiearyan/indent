@@ -6,7 +6,7 @@ import { useSettings } from '@/stores/settings'
 import { WelcomeScene } from './scenes/WelcomeScene'
 import picture from './welcome.webp'
 
-export function Welcome({ staged }: { staged: boolean }): React.JSX.Element {
+export function Welcome({ staged, onTry }: { staged: boolean; onTry(): void }): React.JSX.Element {
   // A restored backup brings its settings, so the rest of the setup has nothing left to ask.
   const restore = useBackupImport(() => useSettings.getState().setOnboarded(true))
   const stage = (index: number): { className?: string; style?: React.CSSProperties } =>
@@ -36,8 +36,19 @@ export function Welcome({ staged }: { staged: boolean }): React.JSX.Element {
           write the code, run it, and press Check.
         </p>
         <div
-          className={cn('mt-6 text-[13px] text-muted-foreground', stage(3).className)}
+          className={cn('mt-6 flex flex-wrap items-center gap-x-3 gap-y-2', stage(3).className)}
           style={stage(3).style}
+        >
+          <Button variant="outline" className="press" onClick={onTry}>
+            Try a first task
+          </Button>
+          <span className="text-[13px] text-muted-foreground">
+            Write one line and check it, in a couple of minutes.
+          </span>
+        </div>
+        <div
+          className={cn('mt-6 text-[13px] text-muted-foreground', stage(4).className)}
+          style={stage(4).style}
         >
           <p>Everything stays on this computer. No account needed.</p>
           <p className="mt-1">

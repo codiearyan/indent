@@ -684,6 +684,8 @@ export type TelemetryEvent =
   | 'app_opened'
   | 'onboarding_step'
   | 'onboarding_finished'
+  | 'first_task_started'
+  | 'first_task_passed'
   | 'repo_started'
   | 'repo_downloaded'
   | 'repo_download_failed'
