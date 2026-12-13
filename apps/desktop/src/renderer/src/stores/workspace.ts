@@ -67,6 +67,8 @@ interface WorkspaceStore {
   layout: EditorLayout
   /** The active file of the focused group. */
   activePath: string | null
+  /** The file whose changes since the starter show in place of the editor groups, or null. */
+  diffPath: string | null
   /** Counts writes to disk that change the issue's page, so the Browser panel knows when to reload. */
   revision: number
   /** Task ids being checked right now, or null. */
@@ -96,6 +98,8 @@ interface WorkspaceStore {
   dropFile(path: string, target: DropTarget, from?: number): void
   /** Sets the width of the first group, in percent. */
   setSplit(split: number): void
+  /** Shows a file's changes since the starter in place of the editor groups; null closes them. */
+  showDiff(path: string | null): void
   /** Updates the buffer and saves to disk after a short pause. */
   edit(path: string, content: string): void
   /** Writes pending edits now. */
@@ -241,6 +245,7 @@ export const useWorkspace = create<WorkspaceStore>()((set, get) => {
     missing: [],
     layout: NO_LAYOUT,
     activePath: null,
+    diffPath: null,
     revision: 0,
     checking: null,
     runs: 0,
@@ -273,7 +278,8 @@ export const useWorkspace = create<WorkspaceStore>()((set, get) => {
         conflicts: [],
         missing: [],
         layout: NO_LAYOUT,
-        activePath: null
+        activePath: null,
+        diffPath: null
       })
       const catalog = useCatalog.getState()
       if (catalog.labs?.find((lab) => lab.id === labId)?.availability) {
@@ -307,9 +313,15 @@ export const useWorkspace = create<WorkspaceStore>()((set, get) => {
       }
     },
 
-    openFile: (path, group) => setLayout(openInGroup(get().layout, path, group)),
+    openFile: (path, group) => {
+      set({ diffPath: null })
+      setLayout(openInGroup(get().layout, path, group))
+    },
 
-    openToSide: (path, from) => setLayout(openToSide(get().layout, path, from)),
+    openToSide: (path, from) => {
+      set({ diffPath: null })
+      setLayout(openToSide(get().layout, path, from))
+    },
 
     closeFile: (path, group) => {
       if (pendingSaves.has(path)) void save(path).catch(() => {})
@@ -320,9 +332,14 @@ export const useWorkspace = create<WorkspaceStore>()((set, get) => {
       if (group !== get().layout.focused) setLayout(focusGroup(get().layout, group))
     },
 
-    dropFile: (path, target, from) => setLayout(dropFile(get().layout, path, target, from)),
+    dropFile: (path, target, from) => {
+      set({ diffPath: null })
+      setLayout(dropFile(get().layout, path, target, from))
+    },
 
     setSplit: (split) => setLayout({ ...get().layout, split: clampSplit(split) }),
+
+    showDiff: (diffPath) => set({ diffPath }),
 
     edit: (path, content) => {
       if (get().files.find((f) => f.path === path)?.readOnly) return
