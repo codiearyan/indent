@@ -465,8 +465,13 @@ Performance. The app is open for hours beside an editor and a terminal.
 - Releases are built by `.github/workflows/release.yml`, never on pull requests. Run it by hand on
   `main`: it raises the version in `apps/desktop/package.json` (patch unless you pick minor or
   major), commits that to `main` as `chore: release <version>`, tags it, and builds. Do not edit
-  the version in a pull request. It builds `Indent-mac-arm64.dmg`, `Indent-mac-x64.dmg`, `Indent-windows-x64-setup.exe` and
-  `Indent-linux-x86_64.AppImage` and attaches them to a GitHub release. The names carry no version
+  the version in a pull request. It builds `Indent-mac-arm64.dmg`, `Indent-mac-x64.dmg`, `Indent-windows-x64-setup.exe`,
+  `Indent-linux-x86_64.AppImage`, `Indent-linux-amd64.deb` and `Indent-linux-x86_64.rpm` and
+  attaches them to a GitHub release. The Linux job runs on Ubuntu 22.04 and fails when a native
+  module needs a glibc newer than 2.35, so the app opens on every distribution from that age on.
+  On Linux the app's command is `indent-app`, never `indent`, which belongs to GNU indent. After a
+  release the `aur` job updates the Arch package `indent-app-bin` (`packaging/aur/`) when the
+  `AUR_SSH_PRIVATE_KEY` secret is set. The names carry no version
   on purpose: the site links to `releases/latest/download/<name>`, so do not rename them. Next to
   them the release carries what the in-app updater (`electron-updater`, `main/services/updates.ts`)
   reads: `latest.yml`, `latest-mac.yml`, `latest-linux.yml`, the blockmaps and the macOS `.zip`. The macOS

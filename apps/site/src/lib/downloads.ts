@@ -9,7 +9,7 @@ export const RELEASES_URL = `${REPO_URL}/releases/latest`
 const latest = (file: string): string => `${RELEASES_URL}/download/${file}`
 
 export interface Download {
-  id: 'mac-arm64' | 'mac-x64' | 'windows' | 'linux'
+  id: 'mac-arm64' | 'mac-x64' | 'windows' | 'linux' | 'linux-deb' | 'linux-rpm'
   os: 'mac' | 'windows' | 'linux'
   /** The system and the variant, as the two columns of the download menu. */
   name: string
@@ -59,8 +59,28 @@ export const DOWNLOADS: Download[] = [
     name: 'Linux',
     detail: 'AppImage',
     button: 'Download for Linux',
-    label: 'Linux',
-    note: 'AppImage, new and less tested',
+    label: 'Linux, AppImage',
+    note: 'Any distribution, new and less tested',
     href: latest('Indent-linux-x86_64.AppImage')
+  },
+  {
+    id: 'linux-deb',
+    os: 'linux',
+    name: 'Linux',
+    detail: '.deb',
+    button: 'Download for Linux',
+    label: 'Linux, .deb',
+    note: 'Ubuntu and Debian, new and less tested',
+    href: latest('Indent-linux-amd64.deb')
+  },
+  {
+    id: 'linux-rpm',
+    os: 'linux',
+    name: 'Linux',
+    detail: '.rpm',
+    button: 'Download for Linux',
+    label: 'Linux, .rpm',
+    note: 'Fedora and openSUSE, new and less tested',
+    href: latest('Indent-linux-x86_64.rpm')
   }
 ]

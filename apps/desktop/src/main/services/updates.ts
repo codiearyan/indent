@@ -81,6 +81,14 @@ async function check(): Promise<UpdateStatus> {
       message: 'Updates work in the installed app, not in development.'
     })
   }
+  // An AppImage unpacked by a package manager, as the AUR package does: the updater has no file to
+  // replace and would answer nothing.
+  if (!autoUpdater.isUpdaterActive()) {
+    return set({
+      state: 'failed',
+      message: 'Update Indent with the package manager you installed it with.'
+    })
+  }
   set({ state: 'checking' })
   await autoUpdater.checkForUpdates().catch(() => {})
   return status
