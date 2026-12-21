@@ -198,27 +198,3 @@ jobs:
           else
             gh release create "$TAG" installers/* --target "$SHA" --title "Indent ${TAG#v}" --generate-notes
           fi
-
-  # The Arch package (packaging/aur) follows each release that has Linux installers. It needs the
-  # AUR_SSH_PRIVATE_KEY secret, the key of the AUR account that owns indent-app-bin; without it the
-  # job says so and stops.
-  aur:
-    needs: [prepare, publish]
-    if: contains(needs.prepare.outputs.matrix, 'linux')
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    container: archlinux:base-devel
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.prepare.outputs.sha }}
-      - name: Publish the AUR package
-        env:
-          TAG: ${{ needs.prepare.outputs.tag }}
-          AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
-        run: |
-          if [ -z "$AUR_SSH_PRIVATE_KEY" ]; then
-            echo "::warning::No AUR_SSH_PRIVATE_KEY secret: the AUR package was not updated."
-            exit 0
-          fi
-          packaging/aur/publish.sh
