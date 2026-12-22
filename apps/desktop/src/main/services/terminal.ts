@@ -2,7 +2,7 @@ import { app } from 'electron'
 import { randomUUID } from 'crypto'
 import { chmodSync, existsSync, statSync } from 'fs'
 import { dirname, join } from 'path'
-import { spawn, type IPty } from 'node-pty'
+import type { IPty } from 'node-pty'
 import { EVENTS } from '@shared/types'
 import { emit, handle, listen } from '../ipc'
 import { firstDirs, labEnv } from '../labEnv'
@@ -35,6 +35,24 @@ function ensureSpawnHelperExecutable(): void {
   }
 }
 
+type NodePty = typeof import('node-pty')
+let nodePty: NodePty | undefined
+
+// Loaded on the first terminal, not at start: a native module built for a newer system than this
+// one fails to load, and that must cost the terminal only, never the whole app.
+function loadNodePty(): NodePty {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    nodePty ??= require('node-pty') as NodePty
+    return nodePty
+  } catch (error) {
+    console.error('Could not load node-pty', error)
+    throw new Error('The terminal does not work on this system yet. Update Indent and try again.', {
+      cause: error
+    })
+  }
+}
+
 function size(value: number, fallback: number): number {
   return Number.isInteger(value) && value > 0 ? value : fallback
 }
@@ -56,7 +74,7 @@ export function register(): void {
       const { args, env } = windows
         ? { args: [], env: base }
         : shellLaunch(shell, firstDirs(), base)
-      const pty = spawn(shell, args, {
+      const pty = loadNodePty().spawn(shell, args, {
         name: 'xterm-256color',
         cwd,
         env,

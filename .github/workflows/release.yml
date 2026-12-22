@@ -85,7 +85,7 @@ jobs:
             const all = [
               { name: "mac", os: "macos-latest", args: "--mac --arm64 --x64" },
               { name: "windows", os: "windows-latest", args: "--win --x64" },
-              { name: "linux", os: "ubuntu-latest", args: "--linux --x64" }
+              { name: "linux", os: "ubuntu-22.04", args: "--linux --x64" }
             ]
             const only = process.env.ONLY
             const include = all.filter((job) => only === "all" || only === job.name)
@@ -111,6 +111,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @indent/desktop exec electron-vite build
+      # electron-builder makes the .rpm with rpmbuild, which Ubuntu does not have.
+      - if: matrix.name == 'linux'
+        run: sudo apt-get install -y rpm
       # macOS: signed with the Developer ID and notarized when the secrets below are set. Without
       # them the apps carry an ad-hoc signature (identity "-"): they run, but macOS asks the person
       # to confirm the first open. The certificate is given to the macOS job only, so electron-builder
@@ -140,6 +143,19 @@ jobs:
             fi
           fi
           pnpm --filter @indent/desktop exec electron-builder $args --publish never
+      # node-pty is compiled here, against this runner's glibc, and refuses to load on any older
+      # system. The Linux job runs on Ubuntu 22.04 so the app opens on glibc 2.35 and newer
+      # (Ubuntu 22.04, Debian 12, Fedora 36); this fails the build if a module asks for more.
+      - name: Check the Linux build loads on glibc 2.35
+        if: matrix.name == 'linux'
+        run: |
+          needs=$(find apps/desktop/dist/linux-unpacked -name '*.node' -exec objdump -T {} + 2>/dev/null \
+            | grep -o 'GLIBC_2\.[0-9]*' | sort -uV | tail -1)
+          echo "Native modules need $needs"
+          if [ "${needs#GLIBC_2.}" -gt 35 ]; then
+            echo "::error::A native module needs $needs, newer than the glibc 2.35 the app supports."
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: installer-${{ matrix.name }}
@@ -150,6 +166,8 @@ jobs:
             apps/desktop/dist/Indent-*.zip
             apps/desktop/dist/Indent-*.exe
             apps/desktop/dist/Indent-*.AppImage
+            apps/desktop/dist/Indent-*.deb
+            apps/desktop/dist/Indent-*.rpm
             apps/desktop/dist/*.blockmap
             apps/desktop/dist/latest*.yml
           if-no-files-found: error

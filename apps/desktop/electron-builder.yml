@@ -53,12 +53,55 @@ dmg:
       type: link
       path: /Applications
 linux:
-  # Without this the name comes from the package name, whose "@" and "/" Linux does not allow.
-  executableName: indent
-  target: AppImage
+  # Not "indent": GNU indent, a C formatter, has that name and /usr/bin/indent on every distribution,
+  # and the .deb or .rpm would replace it. Without a name it comes from "@indent/desktop".
+  executableName: indent-app
+  # The desktop file takes the name of desktopName in package.json, which Electron also gives the
+  # window, so GNOME and KDE show the app's icon for it instead of a generic one.
+  syncDesktopName: true
+  target:
+    - AppImage
+    - deb
+    - rpm
   category: Education
+  maintainer: Aryan Bhati <123343302+codiearyan@users.noreply.github.com>
 appImage:
   artifactName: Indent-linux-${arch}.${ext}
+# electron-builder's own lists, plus the sound and graphics libraries Electron loads at start, which
+# a minimal install lacks (Ubuntu 24.04 renamed libasound2 to libasound2t64).
+deb:
+  packageName: indent-app
+  artifactName: Indent-linux-${arch}.${ext}
+  depends:
+    - libgtk-3-0
+    - libnotify4
+    - libnss3
+    - libxss1
+    - libxtst6
+    - xdg-utils
+    - libatspi2.0-0
+    - libuuid1
+    - libsecret-1-0
+    - libasound2t64 | libasound2
+    - libgbm1
+rpm:
+  packageName: indent-app
+  artifactName: Indent-linux-${arch}.${ext}
+  depends:
+    - gtk3
+    - libnotify
+    - nss
+    - libXScrnSaver
+    - (libXtst or libXtst6)
+    - xdg-utils
+    - at-spi2-core
+    - (libuuid or libuuid1)
+    - alsa-lib
+    - mesa-libgbm
+  # Every Electron app ships the same libraries, and their /usr/lib/.build-id links clash: dnf then
+  # refuses to install a second Electron app beside the first.
+  fpm:
+    - --rpm-rpmbuild-define=_build_id_links none
 # Where the in-app updater looks: the GitHub release. The release workflow uploads the latest*.yml
 # files and blockmaps electron-builder writes next to the installers (it never publishes itself).
 publish:
@@ -66,6 +109,10 @@ publish:
   owner: codiearyan
   repo: indent
 npmRebuild: false
+# The static AppImage runtime: the old one needs FUSE 2, which Fedora, Arch and Ubuntu 24.04 no
+# longer install, and the AppImage then does not start at all.
+toolsets:
+  appimage: '1.0.3'
 beforePack: build/pack-index.mjs
 extraResources:
   - from: ../../packages/content
