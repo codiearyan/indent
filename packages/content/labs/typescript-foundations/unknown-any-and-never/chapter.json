@@ -11,7 +11,7 @@
       "id": "tins-from",
       "title": "Get a number of tins",
       "file": "src/cafe.ts",
-      "description": "Write `tinsFrom(value)`. The till may send anything at all. A number comes back as it is, and text with a number in it comes back as that number. Everything else is 0.\n\n```ts\ntinsFrom(3)       // 3\ntinsFrom('3')     // 3\ntinsFrom('a few') // 0\n```\n\nCheck sends numbers, text, and things that are neither.",
+      "description": "Write `tinsFrom(value)`. The till may send anything at all. A number comes back as it is, and text that is a number and nothing more comes back as that number. Everything else is 0.\n\n```ts\ntinsFrom(3)       // 3\ntinsFrom('3')     // 3\ntinsFrom('a few') // 0\n```\n\nCheck sends numbers, text, and things that are neither.",
       "nextSteps": [
         "Give the parameter the type that says nothing is known about it yet.",
         "Ask whether it is a number, and then whether it is text.",

@@ -64,9 +64,11 @@ src/trays.ts:15:12 - error TS2345: Argument of type '"Cheese"' is not assignable
 
 "No overlap" is the compiler's way of saying that this can never be true.
 
-It works for results too. With `Flavour` as the result type, every `return` has to give one of the three words.
+`sconePrice` ends in a plain `return`. Give every word an `if` of its own, and you read `Function lacks ending return statement` again. The last word needs none.
 
-A value typed as `string` does not fit a `Flavour`, even when it happens to hold `'fruit'`. The compiler goes by the type, and the type says any text.
+With `Flavour` as the result type, every `return` has to give one of the three words.
+
+A value typed as `string` does not fit a `Flavour`, even when it holds `'fruit'`. The compiler goes by the type. A `let choice = 'fruit'` counts as `string` too, so write `let choice: Flavour = 'fruit'`.
 
 ## A union of shapes
 
@@ -98,4 +100,4 @@ One trap: return the object straight away, as above. In a `const` with no type, 
 
 Open `src/delivery.ts` and run `npm run types`: every error is a function that is still empty. Write the type first, then the function that uses it. `node src/delivery.ts` prints what your functions give back.
 
-Keep the names the tasks give and the `export` in front of each type and function: that is how Check finds them. And spell a word wrong on purpose once. Watching the compiler catch it is the best part.
+Keep the names the tasks give and the `export` in front of each type and function: that is how Check finds them. And misspell a word on purpose once. Watching the compiler catch it is the best part.

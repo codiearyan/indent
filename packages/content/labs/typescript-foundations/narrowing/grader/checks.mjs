@@ -109,14 +109,14 @@ export const checks = {
       nonNull: true,
       ...types('delivery-text'),
       messages: {
-        uses: 'Check calls deliveryText with refs of both kinds and with every kind of delivery, and the compiler refuses one of them. The output shows which.'
+        uses: 'Check calls deliveryText with refs of both kinds and with every kind of delivery, and the compiler refuses one of them. The output shows which. The parameters should allow all of these, and the function should give back text for each.'
       },
       grow: {
         type: 'Delivery',
         member: "{ kind: 'courier'; slot: string }",
         name: 'A new kind of delivery is refused until it is handled',
         message:
-          'Check added a fourth kind to Delivery, and the compiler still accepts deliveryText, so nobody would hear that the new kind has no text yet. Something in the function takes in every kind that is left over. Handle each kind by its name instead.'
+          'Check added a fourth kind to Delivery, and the compiler still accepts deliveryText, so nobody would hear that the new kind has no text yet. Something in the function takes in every kind that is left over: a default, a last return, or a text that was there from the start. Handle each kind by its name instead.'
       },
       cases: [
         call(

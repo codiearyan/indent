@@ -14,6 +14,35 @@ const source = async (t) => codeOnly(await readFile(join(t.workspace, FILE), 'ut
 /** One plain message while a task is not started, in place of one per thing Check looks for. */
 const notYet = (name, message) => [{ name: `${name} is written`, passed: false, message }]
 
+/**
+ * `judge`, with one plain message when the task uses a const made under another task: Check blanks
+ * the other tasks, so npm run types accepts a line that Check cannot.
+ */
+const judged = async (
+  t,
+  spec,
+  instead = `Make that value again under // Task ${spec.task}, with another name.`
+) => {
+  const details = await judge(t, spec)
+  const refused = details.find((d) => d.name === `Task ${spec.task} compiles` && !d.passed)
+  if (!refused) return details
+  const parts = (await readFile(join(t.workspace, FILE), 'utf8')).split(/^(?=\s*\/\/+\s*task\s*\d)/im)
+  const others = parts
+    .filter((part) => !new RegExp(`^\\s*//+\\s*task\\s*${spec.task}\\b`, 'i').test(part))
+    .map(codeOnly)
+    .join('\n')
+  const name = [...refused.output.matchAll(/Cannot find name '([\w$]+)'/g)]
+    .map((m) => m[1])
+    .find((n) => new RegExp(`\\b(?:const|let|var)\\s+${n.replaceAll('$', '\\$')}\\b`).test(others))
+  if (!name) return details
+  return [
+    {
+      ...refused,
+      message: `Task ${spec.task} uses ${name}, which is made under another task. npm run types accepts that, but Check reads each task by itself. ${instead}`
+    }
+  ]
+}
+
 /** Reads `name` with an order of Check's own in place of the one above Task 1. */
 const withOrder = (name, about, order, expected, hint) => ({
   name: `${name} is right for ${about}`,
@@ -57,7 +86,7 @@ export const checks = {
   'grams-line'(t) {
     const hint =
       'The line should read the blend, a comma and all the grams of the order, worked out from the order itself. NaN means a property name is still not one the order has. If the blend is not in front, compare your call with the parameters of tinLabel.'
-    return judge(t, {
+    return judged(t, {
       file: FILE,
       task: 2,
       ...types('grams-line'),
@@ -88,8 +117,8 @@ export const checks = {
       )
     }
     const zoneHint =
-      "shipping should follow the order, and Check used another one. Give shippingFor the order's own zone, not a value you typed."
-    return judge(t, {
+      "shipping should follow the order, and Check used another one. shippingFor takes the grams first and then the order's own zone, not a value you typed."
+    return judged(t, {
       file: FILE,
       task: 3,
       ...types('shipping-line'),
@@ -114,7 +143,7 @@ export const checks = {
           'a heavy order',
           { blend: 'Frost Sencha', tins: 6, gramsPerTin: 250, zone: 'local' },
           495,
-          'shippingFor wants the grams of everything in the parcel. One tin of this order is light, and the whole order is not.'
+          'shippingFor wants the grams of everything in the parcel, worked out from the order. One tin of this order is light, and the whole order is not.'
         )
       ]
     })
@@ -127,7 +156,8 @@ export const checks = {
         'receiptLine is still empty. Its first line already says what goes in and what comes out: write the part between the curly braces.'
       )
     }
-    return judge(t, {
+    return judged(
+ t, {
       file: FILE,
       task: 4,
       results: ['receiptLine'],
@@ -137,7 +167,7 @@ export const checks = {
           'receiptLine',
           ['Smoky Lapsang', 250, 'national'],
           'Smoky Lapsang, 250 g, shipping 450',
-          'The line should be the label for the tea, a comma, the word shipping and the pence for this zone. undefined means the function does not return the line.'
+          'The line should be the label for the tea, a comma, the word shipping and the pence for this zone. Only an order that goes abroad has more after it. undefined means the function does not return the line.'
         ),
         call(
           'receiptLine',
@@ -152,6 +182,6 @@ export const checks = {
           "This order goes to the zone 'abroad', so its line has one more part at the end. Compare every comma and space with the example in the task."
         )
       ]
-    })
+    }, 'receiptLine should work from the blend, the grams and the zone it is given.')
   }
 }

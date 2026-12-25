@@ -101,6 +101,6 @@ The compiler will not remind you of the empty list, so ask yourself each time. O
 
 ## Your work in this issue
 
-Open `src/picking.ts` and run `npm run types`. Tasks 1 and 2 take a list, Task 3 gives back a pair, Task 4 takes a list of pairs, and Task 5 goes from a list to a pair. Run `node src/picking.ts` after each one to see what it gives back.
+Open `src/picking.ts` and run `npm run types`. Tasks 1 and 2 take a list, Task 3 gives back a pair, Task 4 takes a list of pairs, and Task 5 goes from a list to a pair. Run `node src/picking.ts` after each one to see the result.
 
-Keep the names and the `export`, so Check finds your functions.
+Keep the names, the word `function` and the `export`, so Check finds them.

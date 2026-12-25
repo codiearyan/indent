@@ -33,7 +33,7 @@ export function bakeMinutes(cake: Cake): number {
 }
 ```
 
-The name goes in curly braces, then comes the file. `./` means "in the same folder as this file", and the file name is written out whole. Leave out the `./` and the compiler looks for a package: `Cannot find module 'cake.ts' or its corresponding type declarations`. Leave out the ending and it says `Relative import paths need explicit file extensions`.
+The name goes in curly braces, then comes the file. `./` means "in the same folder as this file", and the file name is written out whole. Leave out the `./` and the compiler looks for a package: `Cannot find module 'cake.ts' or its corresponding type declarations`. Leave out the ending and it says `Relative import paths need explicit file extensions`, and suggests `./cake.js`. Write `.ts` all the same: that is the file Node will look for.
 
 Now both files are checked against the same `Cake`. Rename `layers` in `cake.ts` and the compiler points at the line in `oven.ts` that still says `layers`. With a copy in each file, both would compile.
 
@@ -72,7 +72,7 @@ A function and a type from the same file can share a line: `import { bakeMinutes
 
 One thing surprises everybody once. To import something that runs, Node runs the whole file it comes from. If `oven.ts` prints something at the bottom, you see that line too when you run the file that imports it.
 
-The types come along with the function. `bakeMinutes` says in its own file what it takes and gives back, and every call in every other file is checked against that.
+The types come along with the function: a call in any file is checked against them.
 
 ## Your work in this issue
 

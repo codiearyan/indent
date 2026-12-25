@@ -6,3 +6,7 @@ export type Order = {
   grams: number
   express: boolean
 }
+
+export function newOrder(id: string, blend: string, tins: number, gramsPerTin: number): Order {
+  return { id, blend, tins, grams: tins * gramsPerTin, express: false }
+}

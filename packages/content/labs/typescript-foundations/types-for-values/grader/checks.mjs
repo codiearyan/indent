@@ -22,10 +22,30 @@ const written = async (t, task, names) => {
   ]
 }
 
-// A learner who reuses a name from an earlier task sees no error in npm run types, only here.
-const compiles = (n) => ({
-  compiles: `The compiler refuses a line of Task ${n}. Read the reason under the line in the output. If npm run types finds nothing wrong with it, the line uses a name from another task: Check reads every task by itself, so make that value again under // Task ${n}.`
-})
+/**
+ * `judge`, with one plain message when the task uses a const made under another task: Check blanks
+ * the other tasks, so npm run types accepts a line that Check cannot.
+ */
+const judged = async (t, spec) => {
+  const details = await judge(t, spec)
+  const refused = details.find((d) => d.name === `Task ${spec.task} compiles` && !d.passed)
+  if (!refused) return details
+  const parts = (await readFile(join(t.workspace, FILE), 'utf8')).split(/^(?=\s*\/\/+\s*task\s*\d)/im)
+  const others = parts
+    .filter((part) => !new RegExp(`^\\s*//+\\s*task\\s*${spec.task}\\b`, 'i').test(part))
+    .map(codeOnly)
+    .join('\n')
+  const name = [...refused.output.matchAll(/Cannot find name '([\w$]+)'/g)]
+    .map((m) => m[1])
+    .find((n) => new RegExp(`\\b(?:const|let|var)\\s+${n.replaceAll('$', '\\$')}\\b`).test(others))
+  if (!name) return details
+  return [
+    {
+      ...refused,
+      message: `Task ${spec.task} uses ${name}, which is made under another task. npm run types accepts that, but Check reads each task by itself. Make that value again under // Task ${spec.task}, with another name.`
+    }
+  ]
+}
 
 /** Reads `name` with values of Check's own in the shared lines. */
 const reads = (name, given, expected, hint) => {
@@ -46,7 +66,7 @@ export const checks = {
       setup: name,
       hint
     })
-    return judge(t, {
+    const details = await judge(t, {
       file: FILE,
       task: 1,
       ...types('tin-facts'),
@@ -66,6 +86,9 @@ export const checks = {
         )
       ]
     })
+    // Without a type the compiler takes 80 itself as the type, which reads as a second mistake.
+    const untyped = details.some((d) => !d.passed && d.name.endsWith('has its type written'))
+    return untyped ? details.filter((d) => d.passed || d.name !== 'Right uses compile') : details
   },
 
   async 'form-grams'(t) {
@@ -73,11 +96,10 @@ export const checks = {
     if (missing) return missing
     const hint =
       'orderGrams should be the tins times the grams in each tin, made from the two values of the form.'
-    return judge(t, {
+    return judged(t, {
       file: FILE,
       task: 2,
       ...types('form-grams'),
-      messages: compiles(2),
       annotated: ['orderGrams'],
       cases: [
         reads('orderGrams', { formTins: '7', formGramsPerTin: '125' }, 875, hint),
@@ -89,11 +111,10 @@ export const checks = {
   async 'price-text'(t) {
     const missing = await written(t, 3, ['priceText'])
     if (missing) return missing
-    return judge(t, {
+    return judged(t, {
       file: FILE,
       task: 3,
       ...types('price-text'),
-      messages: compiles(3),
       annotated: ['priceText'],
       cases: [
         reads(
@@ -121,11 +142,10 @@ export const checks = {
   async 'free-shipping'(t) {
     const missing = await written(t, 4, ['freeShipping'])
     if (missing) return missing
-    return judge(t, {
+    return judged(t, {
       file: FILE,
       task: 4,
       ...types('free-shipping'),
-      messages: compiles(4),
       annotated: ['freeShipping'],
       cases: [
         reads(
@@ -150,7 +170,7 @@ export const checks = {
           'freeShipping',
           { formTins: '10', formZone: 'local' },
           true,
-          'This order is well over the limit. If the tins are still text, they are compared the way words are, so look at what kind of value you compare.'
+          'This order goes to the right zone, spelt as at the top of the file, and is well over the limit. If the tins are still text, they are compared the way words are, so look at what kind of value you compare.'
         )
       ]
     })
@@ -161,11 +181,10 @@ export const checks = {
     if (missing) return missing
     const hint =
       'shelfTins should be the stock plus the delivery, less the tins sold. If it is far too big, two texts were glued together before anything became a number.'
-    return judge(t, {
+    return judged(t, {
       file: FILE,
       task: 5,
       ...types('shelf-count'),
-      messages: compiles(5),
       annotated: ['shelfTins'],
       cases: [
         reads('shelfTins', { stockTins: '25', deliveredTins: '30', soldTins: '6' }, 49, hint),

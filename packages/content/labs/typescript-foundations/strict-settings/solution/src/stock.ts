@@ -41,10 +41,11 @@ console.log('Note:', reorderNote([sencha, assam], 'Smoky Lapsang'))
 // Task 3: A count from the scanner
 // Setting: strict. The scanner sends a count as JSON text, and the line for it is like:
 // Hearth Assam: 12 tins
-// When JSON.parse throws, the line is Could not read the count: and then the message of the error.
+// Text that is JSON always has a blend and its tins. When JSON.parse throws, the line is
+// Could not read the count: and then the message of the error.
 export function countLine(text: string): string {
   try {
-    const count = JSON.parse(text)
+    const count: { blend: string; tins: number } = JSON.parse(text)
     return `${count.blend}: ${count.tins} tins`
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error)

@@ -172,6 +172,12 @@ export const checks = {
         ),
         call(
           'weightRange',
+          [[25000, 18000, 40000]],
+          [18000, 40000],
+          'These are whole sacks, and every one of them is heavy. A weight in the output that is not in the list comes from the value you start comparing with.'
+        ),
+        call(
+          'weightRange',
           [[300]],
           [300, 300],
           'With a single tin in the list, that tin is the lightest and the heaviest.'

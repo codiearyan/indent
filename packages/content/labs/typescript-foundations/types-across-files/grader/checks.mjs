@@ -52,7 +52,7 @@ export const checks = {
 
   'packing-slip'(t) {
     const hint =
-      'The slip should be the id, a colon, the tins, an x, the blend, a comma and the grams. Compare the spaces with the example in the task.'
+      'The slip of an order that is not express starts with its id. Then come a colon, the tins, an x, the blend, a comma and the grams. Compare every space with the example in the task.'
     return judgeWithImports(t, {
       file: 'src/packing.ts',
       task: 2,

@@ -17,7 +17,7 @@ export const checks = {
       results: ['lineGrams'],
       ...types('line-grams'),
       messages: {
-        uses: "Check's own code gives lineGrams an order line, and the compiler refuses it. The output shows the line. The type of the parameter has to be one object with the two properties the task names, spelt the same way."
+        uses: "Check's own code gives lineGrams an order line, and the compiler refuses it. The output shows the line. The parameter has to be one object with the two properties the task names, spelt the same way, and the result a number."
       },
       cases: [
         call('lineGrams', [{ tins: 4, gramsPerTin: 250 }], 1000, hint),
@@ -39,7 +39,7 @@ export const checks = {
       results: ['slipText'],
       ...types('slip-text'),
       messages: {
-        uses: 'Check asks for the slip of an order with a gift note and of one that leaves it out, and the compiler refuses one of them. The output shows which. An object may only leave a property out when its type says so.'
+        uses: 'Check asks for the slip of an order with a gift note and of one that leaves it out, and the compiler refuses one of them. The output shows which. The property names have to be the ones in the task, and an object may only leave a property out when its type says so.'
       },
       cases: [
         call(
@@ -73,6 +73,7 @@ export const checks = {
       ...types('move-order'),
       runner: 'grader/run.mjs',
       messages: {
+        uses: "Check's own code adds tins to an order and reads the new one, and the compiler refuses it. The output shows the line. Compare the names and types in your parameters and your result type with the example in the task.",
         misuse:
           "Check's own code uses addTins or the order it gives back the wrong way, and the compiler lets it through. The output says which use. If it is a new id, the type of the result does not say yet that the id stays as it is. The parameter's type does not count for that."
       },

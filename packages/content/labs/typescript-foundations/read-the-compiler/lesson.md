@@ -17,7 +17,7 @@ All four tasks are in `src/order-sheet.ts`.
 
 ## A type is a promise
 
-TypeScript is JavaScript with one thing added: next to a name, you may write what kind of value it holds. That is a colon and a type:
+TypeScript is JavaScript with one addition: next to a name, you may write what kind of value it holds. That is a colon and a type:
 
 ```ts
 const sconesSold: number = 18
@@ -31,7 +31,7 @@ function trayLabel(flavour: string, count: number): string {
 }
 ```
 
-Read it as: give me a text and a number, in that order, and you get a text back. You never have to look inside.
+Read it as: give me a text and a number, in that order, and you get a text back.
 
 ## Two programs read your file
 
@@ -84,6 +84,6 @@ Two more you may meet as you write:
 
 ## Your work in this issue
 
-The order and the two functions above `// Task 1` are right, so leave them as they are. Run `node src/order-sheet.ts` to see the nonsense, then `npm run types` to see the reasons.
+Everything above `// Task 1` is right, so leave it. Run `node src/order-sheet.ts` to see the nonsense, then `npm run types` to see the reasons.
 
-In Tasks 1 and 2 you fix a line. In Tasks 3 and 4 you write the code yourself, and the types tell you what to pass. Keep `export` in front of each name: that is how Check finds it.
+In Tasks 1 and 2 you fix a line. In Tasks 3 and 4 you write the code, and the types tell you what to pass. Keep `export` in front of each name: that is how Check finds it. Check reads each task by itself, so no task can use a value you made in another.

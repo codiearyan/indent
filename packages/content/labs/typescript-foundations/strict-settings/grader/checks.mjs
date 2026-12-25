@@ -2,7 +2,7 @@ import { call, judge } from '../../grading.mjs'
 
 const FILE = 'src/stock.ts'
 const compiles = (setting) =>
-  `With ${setting} on, as this task asks, the compiler refuses a line of it. Switch it on in tsconfig.json, run npm run types, and read the message for that line.`
+  `With ${setting} on, as this task asks, the compiler refuses a line of it. Run npm run types with the setting on in tsconfig.json, and read the message for that line.`
 
 const yunnan = { blend: 'Golden Yunnan', tins: 4, reorderAt: 6 }
 const keemun = { blend: 'Morning Keemun', tins: 15, reorderAt: 5 }
@@ -20,18 +20,6 @@ const types = (task) => ({
   uses: `grader/types/${task}.uses.ts`,
   misuse: `grader/types/${task}.misuse.ts`
 })
-
-/**
- * A demo line of these tasks tries the case that stops Node, so the file stops before Check gets to
- * a call of its own. Say that, instead of naming a call that is fine.
- */
-async function explainStop(judged, message) {
-  return (await judged).map((d) =>
-    /^Task \d runs$/.test(d.name) && d.message?.startsWith('Node stops with an error when Check')
-      ? { ...d, message, output: d.output.split('\n').slice(1).join('\n') }
-      : d
-  )
-}
 
 export const checks = {
   'no-implicit-any'(t) {
@@ -72,10 +60,10 @@ export const checks = {
       call: 'reorderNote',
       run,
       setup: `reorderNote([{ blend: 'Golden Yunnan', tins: ${tins}, reorderAt: 6 }], 'Golden Yunnan')`,
-      expected: 'undefined',
+      expected: true,
       hint
     })
-    const judged = judge(t, {
+    return judge(t, {
       file: FILE,
       task: 2,
       runner: 'grader/run.mjs',
@@ -116,14 +104,10 @@ export const checks = {
         )
       ]
     })
-    return explainStop(
-      judged,
-      'Node stops with an error while it runs reorderNote. The output shows it. One of the blends it is asked about has no shelf, so there are no tins to read.'
-    )
   },
 
   'all-of-strict'(t) {
-    const judged = judge(t, {
+    return judge(t, {
       file: FILE,
       task: 3,
       flags: ['--strict'],
@@ -161,10 +145,6 @@ export const checks = {
         )
       ]
     })
-    return explainStop(
-      judged,
-      'Node stops with an error while it runs countLine. The output shows it. Text that is not JSON makes JSON.parse throw, and nothing in countLine deals with that.'
-    )
   },
 
   'unchecked-index'(t) {

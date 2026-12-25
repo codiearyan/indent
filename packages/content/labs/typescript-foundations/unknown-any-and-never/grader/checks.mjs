@@ -42,6 +42,12 @@ export const checks = {
           0,
           'This text holds no number. If you see NaN, look at what your code does with text that cannot be turned into one.'
         ),
+        call(
+          'tinsFrom',
+          ['2 dozen'],
+          0,
+          'This text starts with a number and then says something else, so it is not a number. Look at what your way of reading a number does with the rest of the text.'
+        ),
         call('tinsFrom', [null], 0, other),
         call('tinsFrom', [true], 0, other),
         call('tinsFrom', [[4]], 0, other)

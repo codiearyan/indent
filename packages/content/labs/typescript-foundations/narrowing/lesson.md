@@ -11,7 +11,7 @@ In the last issue you wrote types that allow a few kinds of value. That was the 
 
 ## The request from Bryn
 
-> **Bryn:** The shelf label told a customer we were sold out of Frost Sencha. We have a wall of it. I just had not counted it yet! And when Imogen finds us a courier, I want the code to tell me what to change. Last time it was a parcel that told me, from Belgium.
+> **Bryn:** The shelf label told a customer we were sold out of Frost Sencha. We have a wall of it. I just had not counted it yet! And when Imogen finds us a new courier, I want the code to tell me what to change. Last time it was a parcel that told me, from Belgium.
 
 All four tasks are in `src/packing.ts`.
 
@@ -65,7 +65,7 @@ Leave the first line out, and you get:
 src/oven.ts:2:7 - error TS18047: 'degrees' is possibly 'null'.
 ```
 
-It is tempting to write `if (!degrees)`. The compiler is happy with that, and it is wrong: 0 is falsy too, so an oven at 0 degrees has "no reading". When 0 is a real answer, ask for `null` by name.
+It is tempting to write `if (!degrees)`. The compiler is happy, and it is wrong: 0 is falsy too, so an oven at 0 degrees has "no reading". Ask for `null` by name.
 
 You may also meet `degrees!`. The `!` tells the compiler to stop worrying about `null`. It checks nothing, so Check does not accept it here.
 
@@ -91,13 +91,15 @@ function bakeText(bake: Bake): string {
 }
 ```
 
-Nothing comes after the last `case`, on purpose. The compiler sees that every kind returns. Forget the loaf, or add a fourth kind to `Bake` next month, and that is no longer true:
+Nothing comes after the last `case`: the compiler sees that every kind returns. Forget the loaf, or add a fourth kind to `Bake` next month, and that is no longer true:
 
 ```
 src/bakes.ts:6:32 - error TS2366: Function lacks ending return statement and return type does not include 'undefined'.
 ```
 
 It reads like a complaint about `return`. It means: there is a kind you have not handled. A `default` that returns something would take that kind in silently, and you would hear it from Belgium.
+
+A row of `if`s does not get this help. It wants a last `return` even when you named every kind, so use a `switch`.
 
 ## Your work in this issue
 

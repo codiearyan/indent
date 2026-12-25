@@ -107,7 +107,7 @@
       "id": "parcel-for",
       "title": "Put the parcel together",
       "file": "src/orders.ts",
-      "description": "Write `parcelFor(orderId, lines)`. The lines are a list of objects like the one in Task 1. It gives back an object with `orderId`, `grams` (all the lines together, using your `lineGrams`) and `heavy`, which is true when the parcel weighs more than 2000 g.\n\n```ts\nparcelFor('OK-1042', [{ tins: 3, gramsPerTin: 125 }, { tins: 1, gramsPerTin: 50 }])\n// { orderId: 'OK-1042', grams: 425, heavy: false }\n```\n\nCheck tries parcels on both sides of the limit, and an order with no lines.",
+      "description": "Write `parcelFor(orderId, lines)`. The lines are a list of objects like the one in Task 1. It gives back an object with `orderId`, `grams` (all the lines together; your `lineGrams` weighs one) and `heavy`, which is true when the parcel weighs more than 2000 g.\n\n```ts\nparcelFor('OK-1042', [{ tins: 3, gramsPerTin: 125 }, { tins: 1, gramsPerTin: 50 }])\n// { orderId: 'OK-1042', grams: 425, heavy: false }\n```\n\nCheck tries parcels on both sides of the limit, and an order with no lines.",
       "nextSteps": [
         "Write the type of one line, then make it a list of them.",
         "Write the result as an object type with three properties.",

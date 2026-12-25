@@ -13,7 +13,7 @@ export type CafeOrder = { blend: string; tins: number }
 export type CafeStatus = 'new' | 'paid' | 'sent'
 
 // Task 1: A number of tins
-// The till sends 3, or '3', or something that is no number of tins at all. That last kind is 0.
+// The till sends 3, or '3', or something that is no number of tins, such as 'a few'. Those are 0.
 export function tinsFrom() {}
 
 console.log('Tins:', tinsFrom(3))

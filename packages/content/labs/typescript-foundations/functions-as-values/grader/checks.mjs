@@ -113,7 +113,7 @@ export const checks = {
       results: ['percentOff'],
       messages: {
         compiles:
-          'The compiler refuses a line of Task 4. The output shows it. If it says a number is not a function or not a PriceRule, percentOff gives back a price where the task asks for the rule that works it out.',
+          'The compiler refuses a line of Task 4. The output shows it. If it says something is not callable, or that a number is not a PriceRule, percentOff gives back a price where the task asks for the rule that works it out.',
         uses: 'Check keeps what percentOff gives back and calls it with a price, and the compiler refuses that. The output shows the line. There are two calls: one with the percent, then one with the price.',
         misuse:
           'Check calls percentOff, or the rule it gives back, the wrong way, and the compiler lets it through. The output shows how. Look at the type of the percent and at the result type.'

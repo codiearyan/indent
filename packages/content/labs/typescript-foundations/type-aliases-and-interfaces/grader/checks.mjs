@@ -16,7 +16,7 @@ export const checks = {
       named: [['lineLabel', 'Line']],
       ...types('order-line'),
       messages: {
-        uses: 'Check makes a Line and labels it, and the compiler refuses it. Compare the properties of your Line with the ones in the call under the function: their names have to match letter by letter.'
+        uses: 'Check makes a Line and labels it, and the compiler refuses it. Compare the properties of your Line with the ones in the call under the function: their names have to match letter by letter. lineLabel has to give back text.'
       },
       cases: [
         call(
@@ -44,7 +44,7 @@ export const checks = {
       named: [['contactLine', 'Customer']],
       ...types('customer-contact'),
       messages: {
-        uses: 'Check makes a customer with a phone number and one without, and the compiler refuses one of them. The output shows which. A property may only be left out when the interface says so.'
+        uses: 'Check makes a customer with a phone number and one without, and the compiler refuses one of them. The output shows which. A property may only be left out when the interface says so, and contactLine has to give back text.'
       },
       cases: [
         call(
@@ -80,7 +80,7 @@ export const checks = {
       ],
       ...types('ship-to'),
       messages: {
-        uses: 'Check makes an Address and a Parcel that goes to it, and the compiler refuses one of them. Compare the properties of both types with the example under the function.'
+        uses: 'Check makes an Address and a Parcel that goes to it, and the compiler refuses one of them. Compare the properties of both types with the example under the function. shipTo has to give back text.'
       },
       cases: [
         call(
@@ -117,7 +117,7 @@ export const checks = {
       ],
       ...types('batch-tin'),
       messages: {
-        uses: 'Check makes a plain Tin and a BatchTin and labels them, and the compiler refuses one of them. The output shows which. A plain tin has no batch, and a batch tin has everything a tin has and its batch number.'
+        uses: 'Check makes a plain Tin and a BatchTin and labels them, and the compiler refuses one of them. The output shows which. A plain tin has no batch, and a batch tin has everything a tin has and its batch number. batchLabel has to give back text.'
       },
       cases: [
         call(
@@ -156,7 +156,7 @@ export const checks = {
       ],
       ...types('whole-order'),
       messages: {
-        uses: 'Check makes an Order from a customer and a list of lines, and the compiler refuses it. Compare the properties of Order with the call under the function: which one holds a list?'
+        uses: 'Check makes an Order from a customer and a list of lines, and the compiler refuses it. Compare the properties of Order with the call under the function: which one holds a list? orderSummary has to give back text.'
       },
       cases: [
         call(
@@ -186,6 +186,18 @@ export const checks = {
           ],
           'OK-3308 for Juniper Vale: 1 tin, 250 g',
           'This order holds a single tin. Look at the word after the number.'
+        ),
+        call(
+          'orderSummary',
+          [
+            {
+              id: 'OK-3310',
+              customer,
+              lines: [{ blend: 'Frost Sencha', tins: 3, gramsPerTin: 50 }]
+            }
+          ],
+          'OK-3310 for Juniper Vale: 3 tins, 150 g',
+          'This order has one line, but more than one tin. Look at what decides the word after the number.'
         ),
         call(
           'orderSummary',

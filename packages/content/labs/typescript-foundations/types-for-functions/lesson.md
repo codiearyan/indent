@@ -2,7 +2,7 @@
 
 ## What you will be able to do
 
-The order form's values have types now. Next to it sits Rafe's price list, and it is empty: he deleted the functions and left you the notes. This is the issue where you stop fixing his code and write your own. By the end of it you will be able to:
+The order form's values have types now. Next to it sits the price list, and it is empty: the courier charges by weight now, so Rafe deleted the old functions and left you his notes. This is the issue where you write functions whole: what goes in, what comes out, and everything between. By the end of it you will be able to:
 
 - give a function's parameters their types
 - write the type of what a function gives back, and say what that buys you
@@ -90,4 +90,4 @@ After that `if`, the compiler knows `burnt` is a number. Use a default when ther
 
 Open `src/pricing.ts`. Run `npm run types` first: every error is a function you have not written yet, so the list of errors is your list of things to do. Write one function at a time, and watch the list get shorter. `node src/pricing.ts` prints what your functions give back.
 
-Task 4 calls the functions of Tasks 1 and 3, so do them in order. Keep the names and the `export` in front of each function: that is how Check finds them.
+Task 4 calls the functions of Tasks 1 and 3, so do them in order. Keep the names, the word `function` and the `export` in front of it: that is how Check finds them.

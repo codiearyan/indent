@@ -21,7 +21,7 @@
       "hints": [
         "The error for this line starts with `src/order-sheet.ts:` and the line number of `tinsOnShelf`. The `~` marks sit under the name that was promised a type.",
         "`Type 'string' is not assignable to type 'number'` means a string was given where a number was promised. Look at the quotes around the value.",
-        "A count is written without quotes. The line has the shape `export const tinsOnShelf: number = 24`."
+        "A count is written without quotes. The line has the shape `export const tinsOnShelf: number = ...`, with the count from the comment in place of the dots."
       ],
       "docs": [
         {

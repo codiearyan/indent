@@ -10,7 +10,9 @@ const types = (task) => ({
 export const checks = {
   'tin-price'(t) {
     const hint =
-      'tinPrice should give the price of the whole tin in whole pence. The price you are given is for 100 g, not for 1 g.'
+      'tinPrice should give the price of the whole tin in whole pence. The price you are given is for 100 g, not for 1 g. undefined means the function does not return the price.'
+    const pennies =
+      'This tin does not come to a whole number of pence, so the answer has to be rounded to the nearest one.'
     return judge(t, {
       file: FILE,
       task: 1,
@@ -19,12 +21,8 @@ export const checks = {
       cases: [
         call('tinPrice', [250, 640], 1600, hint),
         call('tinPrice', [100, 720], 720, hint),
-        call(
-          'tinPrice',
-          [75, 1290],
-          968,
-          'This tin does not come to a whole number of pence, so the answer has to be rounded to the nearest one.'
-        )
+        call('tinPrice', [75, 1290], 968, pennies),
+        call('tinPrice', [125, 913], 1141, pennies)
       ]
     })
   },

@@ -96,7 +96,7 @@ export const checks = {
       results: ['updateTin'],
       ...types('update-tin'),
       messages: {
-        uses: 'Check passes updateTin one change, several and none, and the compiler refuses one of them. The output shows which. Every property of a tin may be changed, and none of them is required.'
+        uses: 'Check passes updateTin one change, several and none, and the compiler refuses one of them. The output shows which. Every property of a tin may be changed, none of them is required, and what comes back is a whole Tin.'
       },
       follow: follow(
         'update-tin',
@@ -127,7 +127,7 @@ export const checks = {
           call: 'updateTin',
           run: 'keepsTin',
           setup: 'updateTin(tin, { stock: 1, pence: 500 }), then a look at tin',
-          expected: true,
+          expected: { ...keemun, stock: 8 },
           hint: 'updateTin changed the tin it was given. The changes belong on a new object.'
         }
       ]
@@ -165,7 +165,7 @@ export const checks = {
           call: 'addTin',
           run: 'keepsList',
           setup: 'addTin(tins, newTin), then a look at tins',
-          expected: true,
+          expected: [{ ...keemun, stock: 8 }],
           hint: 'addTin changed the list it was given. Build a new list and give that back.'
         },
         call(

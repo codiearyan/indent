@@ -54,7 +54,7 @@
       ],
       "hints": [
         "A word in quotes can be a type. Which three does a zone allow?",
-        "Compare the zone with `===`, as you would in JavaScript. Local parcels never pay the extra, so they can be done with first.",
+        "Compare the zone with `===`, as you would in JavaScript. Local parcels never pay the extra, so they can be done with first. Once two zones are dealt with only one is left, so its `return` needs no `if`.",
         "The type is `export type Zone = 'local' | 'national' | 'europe'`. Then `if (zone === 'local') return 295`, before you look at the grams."
       ],
       "docs": [
@@ -82,7 +82,7 @@
       ],
       "hints": [
         "Every value in the table is one of four words, on the left and on the right.",
-        "With `Status` as the result type, the compiler reads the word in every `return`. Two rows of the table give the same answer, so one `return` can serve both.",
+        "With `Status` as the result type, the compiler reads the word in every `return`. Two rows of the table give the same answer, so one `return` at the end, without an `if`, can serve both.",
         "The first line is `export function nextStatus(status: Status): Status {`, and a row of the table looks like `if (status === 'paid') return 'packed'`."
       ],
       "docs": [

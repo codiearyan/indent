@@ -107,7 +107,7 @@
       "hints": [
         "The lesson builds a special tray on a plain one. This is the same move with tins.",
         "An interface `extends` another shape, and a type alias joins two with `&`. For the figures, text has a method that fills it up from the start to a length you choose.",
-        "`export interface BatchTin extends Tin { batch: number }`, and `String(tin.batch).padStart(3, '0')` for the number."
+        "The type starts `export interface BatchTin extends Tin {`, with one property inside. `String(tin.batch)` makes the number text, and text has `padStart(3, '0')`."
       ],
       "docs": [
         {
@@ -135,7 +135,7 @@
       "id": "whole-order",
       "title": "Sum up the whole order",
       "file": "src/orders.ts",
-      "description": "Write a type called `Order`: an id, a customer and the lines of the order, made from your `Customer` and `Line`. Then write `orderSummary(order)`, which counts all the tins and all their grams. For an order by Wren Ashby with 3 tins of 125 g and 1 tin of 250 g:\n\n```ts\norderSummary(order) // 'OK-1042 for Wren Ashby: 4 tins, 625 g'\n```\n\nOne tin is written `1 tin`.\n\nCheck tries an order with several lines, one with a single tin, and one with no lines yet.",
+      "description": "Write a type called `Order`: an id, a customer and the lines of the order, made from your `Customer` and `Line`. Then write `orderSummary(order)`, which counts all the tins and all their grams. For an order by Wren Ashby with 3 tins of 125 g and 1 tin of 250 g:\n\n```ts\norderSummary(order) // 'OK-1042 for Wren Ashby: 4 tins, 625 g'\n```\n\nOne tin is written `1 tin`.\n\nCheck tries orders with several lines, with one line, and with none yet.",
       "nextSteps": [
         "Write `Order` from the names you already have. One of its properties is a list.",
         "Go through the lines and keep two totals, one for the tins and one for the grams.",
@@ -145,7 +145,7 @@
       "hints": [
         "Look at the call under the function: three properties, and only one of them is plain text.",
         "A list of a named shape is the name with `[]` after it. Both totals start at 0, and each line adds all of its tins.",
-        "`Order` has the shape `{ id: string; customer: Customer; lines: Line[] }`. The word is `tins === 1 ? 'tin' : 'tins'`."
+        "`Order` has the shape `{ id: string; customer: ...; lines: ...[] }`, with a name of yours in place of the dots. The word is `tins === 1 ? 'tin' : 'tins'`."
       ],
       "docs": [
         {

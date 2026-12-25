@@ -2,7 +2,7 @@
 
 ## What you will be able to do
 
-In every issue so far the compiler was as strict as it gets. Somebody decided that for you, in the settings, and in another project somebody may have decided the opposite. In this last issue you find a stock count whose checks are switched off, and you switch them on, one at a time. By the end of it you will be able to:
+In every issue so far the compiler was strict. Somebody decided that for you, in the settings, and in another project somebody may have decided the opposite. In this last issue you find a stock count whose checks are switched off, and you switch them on, one at a time. By the end of it you will be able to:
 
 - read and change the settings in a `tsconfig.json`
 - say what `noImplicitAny` and `strictNullChecks` catch

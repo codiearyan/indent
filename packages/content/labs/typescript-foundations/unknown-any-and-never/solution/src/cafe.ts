@@ -13,7 +13,7 @@ export type CafeOrder = { blend: string; tins: number }
 export type CafeStatus = 'new' | 'paid' | 'sent'
 
 // Task 1: A number of tins
-// The till sends 3, or '3', or something that is no number of tins at all. That last kind is 0.
+// The till sends 3, or '3', or something that is no number of tins, such as 'a few'. Those are 0.
 export function tinsFrom(value: unknown): number {
   if (typeof value === 'number') return value
   if (typeof value !== 'string') return 0
@@ -33,7 +33,7 @@ export function readOrder(data: unknown): CafeOrder | null {
   if (!('blend' in data) || !('tins' in data)) return null
   if (typeof data.blend !== 'string') return null
   const tins = tinsFrom(data.tins)
-  return tins < 1 ? null : { blend: data.blend, tins }
+  return tins >= 1 ? { blend: data.blend, tins } : null
 }
 
 console.log('Order:', readOrder({ blend: 'Ember Oolong', tins: '2' }))
@@ -61,7 +61,7 @@ export function readOrders(text: string): CafeOrder[] {
 
 console.log('Orders:', readOrders('[{ "blend": "Ember Oolong", "tins": 2 }, null, { "tins": 4 }]'))
 // This text was cut off on the way. Take the // away once your function can deal with that.
-// console.log('Orders:', readOrders('[{ "blend": "Ember Ool'))
+console.log('Orders:', readOrders('[{ "blend": "Ember Ool'))
 
 // Task 4: A status nobody knows
 // new: Waiting for payment, paid: Ready to pack, sent: On its way. A status without a line of its
