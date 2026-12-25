@@ -9,8 +9,11 @@ async function readJson<T>(file: string): Promise<T> {
 const readLab = (root: string, labId: string): Promise<LabMeta> =>
   readJson<LabMeta>(join(root, 'labs', labId, 'lab.json'))
 
-const readChapterDef = (root: string, labId: string, chapterId: string): Promise<ChapterDef> =>
-  readJson<ChapterDef>(join(root, 'labs', labId, chapterId, 'chapter.json'))
+export const readChapterDef = (
+  root: string,
+  labId: string,
+  chapterId: string
+): Promise<ChapterDef> => readJson<ChapterDef>(join(root, 'labs', labId, chapterId, 'chapter.json'))
 
 async function readLabSummary(root: string, labId: string): Promise<LabSummary> {
   const lab = await readLab(root, labId)

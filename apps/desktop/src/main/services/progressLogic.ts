@@ -35,6 +35,20 @@ export function dropOldToolErrors(state: ProgressState): void {
   }
 }
 
+/**
+ * Forgets the tasks an updated issue no longer has. When a passed one was replaced, the issue is
+ * open again until its new tasks pass. Points, streak and milestones stay as they were earned.
+ */
+export function dropReplacedTasks(chapter: ChapterProgress, taskIds: string[]): void {
+  const replaced = Object.keys(chapter.tasks).filter((id) => !taskIds.includes(id))
+  const lostPass = replaced.some((id) => chapter.tasks[id].passed)
+  for (const id of replaced) delete chapter.tasks[id]
+  if (!lostPass || isChapterComplete(chapter, taskIds)) return
+  chapter.checks = checksRun(chapter)
+  chapter.nonGreenChecks = 0
+  delete chapter.completedAt
+}
+
 function chapterEntry(
   state: ProgressState,
   labId: string,
