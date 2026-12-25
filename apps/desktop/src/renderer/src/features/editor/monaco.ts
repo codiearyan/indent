@@ -47,8 +47,13 @@ for (const defaults of [typescript.typescriptDefaults, typescript.javascriptDefa
   defaults.setEagerModelSync(true)
 }
 
+let reportsImplicitAny = true
+
 /** Whether a parameter without a type is reported; see importsUntyped. */
 export function reportImplicitAny(report: boolean): void {
+  // Setting the options checks every file again, so only when the answer changed.
+  if (report === reportsImplicitAny) return
+  reportsImplicitAny = report
   typescript.typescriptDefaults.setDiagnosticsOptions({
     diagnosticCodesToIgnore: report ? missingTypes : [...missingTypes, ...implicitAny]
   })

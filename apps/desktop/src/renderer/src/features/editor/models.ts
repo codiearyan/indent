@@ -63,10 +63,8 @@ export function useModels(files: WorkspaceFile[], onEdit: () => void): void {
     for (const model of monaco.editor.getModels()) {
       if (model.uri.scheme === 'file' && !wanted.has(model.uri.toString())) model.dispose()
     }
-    if (added) {
-      reportImplicitAny(!importsUntyped(files))
-      restartTypeChecker()
-    }
+    reportImplicitAny(!importsUntyped(files))
+    if (added) restartTypeChecker()
   }, [files])
 }
 
