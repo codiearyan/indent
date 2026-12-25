@@ -1,7 +1,14 @@
 {
   "id": "first-table",
   "title": "A first table",
-  "files": ["src/schema.ts", "src/tools.ts", "try.ts", "src/db.ts", "drizzle.config.ts", "src/cards.ts"],
+  "files": [
+    "src/schema.ts",
+    "src/tools.ts",
+    "try.ts",
+    "src/db.ts",
+    "drizzle.config.ts",
+    "src/cards.ts"
+  ],
   "terminal": {
     "description": "A shell in your workspace. The demo makes the database from your table, puts Odile's cards in it and prints them.",
     "suggestedCommand": "npm run demo"
@@ -24,11 +31,26 @@
         "`name: text().notNull()`. `kind` is the same, with `{ enum: [...] }` between the brackets of `text`, and `depositPence` starts from `integer()`."
       ],
       "docs": [
-        { "title": "Declaring a schema", "url": "https://orm.drizzle.team/docs/sql-schema-declaration" },
-        { "title": "SQLite column types", "url": "https://orm.drizzle.team/docs/column-types/sqlite" },
-        { "title": "drizzle-kit push", "url": "https://orm.drizzle.team/docs/drizzle-kit-push" }
+        {
+          "title": "Declaring a schema",
+          "url": "https://orm.drizzle.team/docs/sql-schema-declaration"
+        },
+        {
+          "title": "SQLite column types",
+          "url": "https://orm.drizzle.team/docs/column-types/sqlite"
+        },
+        {
+          "title": "drizzle-kit push",
+          "url": "https://orm.drizzle.team/docs/drizzle-kit-push"
+        }
       ],
-      "points": 10
+      "points": 10,
+      "videos": [
+        {
+          "title": "Tables, columns and rows",
+          "url": "https://www.youtube.com/watch?v=9jnfWJIw97I"
+        }
+      ]
     },
     {
       "id": "all-tools",
@@ -47,8 +69,14 @@
         "`return db.select().from(...)` with the table you described in Task 1."
       ],
       "docs": [
-        { "title": "Drizzle select", "url": "https://orm.drizzle.team/docs/select" },
-        { "title": "Drizzle with node:sqlite", "url": "https://orm.drizzle.team/docs/connect-node-sqlite" }
+        {
+          "title": "Drizzle select",
+          "url": "https://orm.drizzle.team/docs/select"
+        },
+        {
+          "title": "Drizzle with node:sqlite",
+          "url": "https://orm.drizzle.team/docs/connect-node-sqlite"
+        }
       ],
       "points": 10
     },
@@ -69,7 +97,10 @@
         "`export type Tool = typeof tools.$inferSelect`, and in the label `(tool.depositPence / 100).toFixed(2)`."
       ],
       "docs": [
-        { "title": "Type helpers of Drizzle", "url": "https://orm.drizzle.team/docs/goodies#type-api" },
+        {
+          "title": "Type helpers of Drizzle",
+          "url": "https://orm.drizzle.team/docs/goodies#type-api"
+        },
         {
           "title": "Number.prototype.toFixed()",
           "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/toFixed"

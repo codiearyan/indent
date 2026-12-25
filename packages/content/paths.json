@@ -89,7 +89,8 @@
         "labs": [
           "sql-foundations",
           "sql-basics",
-          "sql-bug-hunts"
+          "sql-bug-hunts",
+          "drizzle-foundations"
         ]
       },
       {
@@ -206,6 +207,7 @@
           "sql-foundations",
           "sql-basics",
           "sql-bug-hunts",
+          "drizzle-foundations",
           "build-a-key-value-database"
         ]
       },
