@@ -52,6 +52,14 @@ describe('packs', () => {
     expect(readFileSync(join(work, 'out', 'first/starter/src/app.js'), 'utf8')).toBe('export {}\n')
   })
 
+  it('keeps a path of more than 100 bytes', () => {
+    const long = `first/solution/migrations/snapshots/${'f'.repeat(64)}/contract.json`
+    const work = mkdtempSync(join(tmpdir(), 'unpack-'))
+    writeFileSync(join(work, 'pack.tar.gz'), packArchive(makeRepo({ ...files, [long]: '{}' })))
+    execFileSync('tar', ['-xzf', join(work, 'pack.tar.gz'), '-C', work])
+    expect(readFileSync(join(work, long), 'utf8')).toBe('{}')
+  })
+
   it('refuses a path too long for the archive format', () => {
     expect(() => packArchive(makeRepo({ [`${'a'.repeat(101)}.js`]: '' }))).toThrow(/too long/)
   })

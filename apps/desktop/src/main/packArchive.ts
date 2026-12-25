@@ -28,10 +28,21 @@ export function packVersion(dir: string): string {
 const octal = (value: number, width: number): string =>
   `${value.toString(8).padStart(width - 1, '0')}\0`
 
-function tarHeader(name: string, size: number): Buffer {
-  if (Buffer.byteLength(name) > 100) throw new Error(`Path too long for a pack: ${name}`)
+/** A tar header holds 100 bytes of a path, and 155 more for the folders in front of it. */
+function splitPath(path: string): { name: string; prefix: string } {
+  if (Buffer.byteLength(path) <= 100) return { name: path, prefix: '' }
+  for (let at = path.indexOf('/'); at > 0; at = path.indexOf('/', at + 1)) {
+    const [prefix, name] = [path.slice(0, at), path.slice(at + 1)]
+    if (Buffer.byteLength(name) <= 100 && Buffer.byteLength(prefix) <= 155) return { name, prefix }
+  }
+  throw new Error(`Path too long for a pack: ${path}`)
+}
+
+function tarHeader(path: string, size: number): Buffer {
+  const { name, prefix } = splitPath(path)
   const header = Buffer.alloc(512)
   header.write(name, 0)
+  header.write(prefix, 345)
   header.write(octal(0o644, 8), 100)
   header.write(octal(0, 8), 108)
   header.write(octal(0, 8), 116)
