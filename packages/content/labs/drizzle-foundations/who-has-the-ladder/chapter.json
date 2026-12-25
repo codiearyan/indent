@@ -1,0 +1,85 @@
+{
+  "id": "who-has-the-ladder",
+  "title": "Who has the ladder",
+  "files": ["src/schema.ts", "src/loans.ts", "try.ts", "src/cards.ts", "src/seed.ts"],
+  "terminal": {
+    "description": "A shell in your workspace. The demo runs the migrations, fills in the tools, the members and the loan book, and prints what your functions say.",
+    "suggestedCommand": "npm run demo"
+  },
+  "tasks": [
+    {
+      "id": "loans-table",
+      "title": "Describe a loan",
+      "file": "src/schema.ts",
+      "description": "The members have a table already. The `loans` table in `src/schema.ts` only has an `id`. A loan says which tool, to whom, and when:\n\n- `toolId`: the id of a tool that is in the `tools` table\n- `memberId`: the id of a member who is in the `members` table\n- `lentOn` and `dueOn`: dates, kept as text like `'2026-05-12'`\n- `returnedOn`: a date as well, with nothing in it while the tool is out\n\nEverything but `returnedOn` is always there. The database itself must refuse a loan of a tool that does not exist, and a loan to a member who does not exist.\n\nThen make a migration for it, called `loans`. The four that are there stay as they are.\n\nThe check runs your migration on a library with tools and members in it, and tries to write down good and bad loans.",
+      "nextSteps": [
+        "Describe the five columns first. Which one may be empty?",
+        "Tie the two ids to the tables they come from.",
+        "Write the change down with drizzle-kit, and read the SQL it made.",
+        "Run `npm run demo`: the loan book goes into your table."
+      ],
+      "hints": [
+        "A column that points at another table is an ordinary column with one more rule behind it. The lesson does it for the visits to a dentist.",
+        "The rule takes a function that gives back the column it points at. That is the `id` of the other table, whatever your own column is called.",
+        "`toolId: integer().notNull().references(() => ...)`, and the same for `memberId`. Then `npx drizzle-kit generate --name loans`."
+      ],
+      "docs": [
+        { "title": "Foreign keys in Drizzle", "url": "https://orm.drizzle.team/docs/indexes-constraints#foreign-key" },
+        { "title": "SQLite foreign keys", "url": "https://www.sqlite.org/foreignkeys.html" }
+      ],
+      "videos": [
+        { "title": "What a foreign key does", "url": "https://www.youtube.com/watch?v=5kiMg7GXAsY" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "tools-out",
+      "title": "Say who has what",
+      "file": "src/loans.ts",
+      "description": "Implement `toolsOut()` in `src/loans.ts`. It returns one object for every tool that is out right now, such as:\n\n```ts\n{ tool: 'Step ladder', member: 'Tom Achebe', dueOn: '2026-05-22' }\n```\n\n`tool` and `member` are names. A loan that came back is not in the list. The one that is due first is at the top. The database picks and sorts, in one query.\n\nThe check fills a library with loans of its own, open and returned, compares the list and looks at the SQL you sent. It also asks when everything is in.",
+      "nextSteps": [
+        "Start from `loans`: that table knows which tools are out.",
+        "Bring in the tool and the member that belong to each loan.",
+        "Select only the three values, under the names from the task.",
+        "Leave out what came back, then put the rest in order."
+      ],
+      "hints": [
+        "A loan holds two ids, and the names are in two other tables. One query can walk from the loan to both.",
+        "You need two joins, one per table, each with the condition that ties an id of the loan to the id of the other table. For \"nothing in it\" there is a function of its own, because nothing equals null.",
+        "`db.select({ tool: ..., member: ..., dueOn: ... }).from(loans).innerJoin(tools, eq(...)).innerJoin(members, eq(...)).where(isNull(...)).orderBy(...)`"
+      ],
+      "docs": [
+        { "title": "Drizzle joins", "url": "https://orm.drizzle.team/docs/joins" },
+        { "title": "Selecting some columns", "url": "https://orm.drizzle.team/docs/select" },
+        { "title": "Filter operators", "url": "https://orm.drizzle.team/docs/operators" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "loan-counts",
+      "title": "Count how often a tool is lent",
+      "file": "src/loans.ts",
+      "description": "Odile wants to know what to buy more of, and what only gathers dust. Implement `loanCounts()` in `src/loans.ts`. It returns every tool with the number of times it was lent, returned or not:\n\n```ts\n{ tool: 'Circular saw', times: 1 }\n```\n\nA tool nobody ever borrowed is in the list with `0`. The most lent tool comes first, and tools with the same number go by name. Two tools can have the same name, and then they are two lines.\n\nThe database does the counting, in one query. The check has a library with popular tools, forgotten tools and two clamps.",
+      "nextSteps": [
+        "This time start from `tools`, because every tool must be in the list.",
+        "Bring in the loans in a way that keeps a tool without any.",
+        "Make one line per tool and count on it.",
+        "Run `npm run demo` and look at the tools at the bottom."
+      ],
+      "hints": [
+        "Two joins behave differently when there is no match: one drops the row, the other keeps it. The lesson shows both on patients.",
+        "Think of the line of a tool that was never lent. It is one row, with nothing from the loans in it. What must you count so that this row gives zero?",
+        "`leftJoin(loans, ...)`, then `groupBy(tools.id)`, and `count(...)` of a column that is empty when there is no loan. You can use the same `count(...)` inside `desc` to sort."
+      ],
+      "docs": [
+        { "title": "Aggregations in Drizzle", "url": "https://orm.drizzle.team/docs/select#aggregations" },
+        { "title": "Drizzle joins", "url": "https://orm.drizzle.team/docs/joins" },
+        { "title": "SQLite aggregate functions", "url": "https://www.sqlite.org/lang_aggfunc.html" }
+      ],
+      "videos": [
+        { "title": "Inner and outer joins on the same data", "url": "https://www.youtube.com/watch?v=nvUhs3Z09TI" }
+      ],
+      "points": 10
+    }
+  ]
+}

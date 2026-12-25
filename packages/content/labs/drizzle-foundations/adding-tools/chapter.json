@@ -1,0 +1,89 @@
+{
+  "id": "adding-tools",
+  "title": "Adding tools",
+  "files": ["src/schema.ts", "src/tools.ts", "try.ts", "src/cards.ts", "src/seed.ts", "src/db.ts"],
+  "terminal": {
+    "description": "A shell in your workspace. The demo makes the database from your table, puts the first five cards in it and adds the box of new ones with your functions.",
+    "suggestedCommand": "npm run demo"
+  },
+  "tasks": [
+    {
+      "id": "card-columns",
+      "title": "Give the card three more parts",
+      "file": "src/schema.ts",
+      "description": "Add three columns to the `tools` table in `src/schema.ts`:\n\n- `working`: true or false, never empty. When nobody says, **the database itself** fills in that the tool works.\n- `note`: text, and it may be missing\n- `addedOn`: the day the tool was added, as text such as `2026-05-12`, never empty. When nobody says, it is today, worked out at the moment the tool is added.\n\nThe check has drizzle-kit make the table, adds a card with plain SQL, adds two more through Drizzle and reads them back, and has TypeScript look at the type of a tool.",
+      "nextSteps": [
+        "For each column, say first what it holds and then what is true about it.",
+        "Decide for each one who fills it in when it is left out: nobody, the database or your code.",
+        "Run `npm run demo` and look at the first table. All five old cards have the new columns."
+      ],
+      "hints": [
+        "The `parcels` table in the lesson has one column of each sort. Which of its three resembles which of yours?",
+        "A value that is always the same can live in the table. A value that depends on the moment needs a function that runs for every new row. And `arrivedAt` in the lesson keeps more than you need: only the first ten signs are the day.",
+        "`working: integer({ mode: 'boolean' }).notNull().default(...)`, `note: text()`, and `addedOn` is a text that is not null with `.$defaultFn(() => new Date().toISOString().slice(0, 10))`."
+      ],
+      "docs": [
+        { "title": "SQLite column types: boolean", "url": "https://orm.drizzle.team/docs/column-types/sqlite#boolean" },
+        { "title": "Default values in Drizzle", "url": "https://orm.drizzle.team/docs/column-types/sqlite#default-value" },
+        { "title": "The DEFAULT clause in SQLite", "url": "https://www.sqlite.org/lang_createtable.html#the_default_clause" }
+      ],
+      "videos": [
+        { "title": "What a DEFAULT does in a table", "url": "https://www.youtube.com/watch?v=f4DEKHc9wLk" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "add-tool",
+      "title": "Add one tool",
+      "file": "src/tools.ts",
+      "description": "Two small pieces that belong together:\n\n- in `src/schema.ts`, make `NewTool` the type of a tool that is about to be added, taken from the table\n- in `src/tools.ts`, implement `addTool(tool)`. It adds the tool and returns the new row as one object: every column, with the `id` it got and whatever was filled in.\n\nThe check adds a short card and one with everything on it, compares what comes back with the row in the database, and has TypeScript try some new tools against `NewTool`.",
+      "nextSteps": [
+        "Replace `unknown` with the type the table has for a new row.",
+        "Insert the tool, and ask for the row in the same statement.",
+        "Look at the shape of what you get: is it one tool?",
+        "Run `npm run demo` and find the number of the leaf blower."
+      ],
+      "hints": [
+        "The lesson takes two types from one table, one for reading and one for adding. And it shows what an insert gives back with and without one extra call.",
+        "The extra call gives a list, also when one row was added. Take the first one out of it.",
+        "`typeof tools.$inferInsert` for the type. In the function: `const [added] = await db.insert(tools)...` with the values and the call that hands back the row, then return `added`."
+      ],
+      "docs": [
+        { "title": "Drizzle insert", "url": "https://orm.drizzle.team/docs/insert" },
+        { "title": "Insert returning", "url": "https://orm.drizzle.team/docs/insert#returning" },
+        { "title": "Type helpers of Drizzle", "url": "https://orm.drizzle.team/docs/goodies#type-api" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "add-tools",
+      "title": "Add the whole box",
+      "file": "src/tools.ts",
+      "description": "Implement `addTools(list)` in `src/tools.ts`. It adds every tool of the list with **one** INSERT and returns how many went in, as a number.\n\nAn empty list is not a mistake: it returns `0` and sends nothing to the database.\n\nThe check adds a list of three, a list of one and an empty list, counts the statements your code sends and looks at the rows in the table.",
+      "nextSteps": [
+        "Deal with the empty list first.",
+        "Give the whole list to one insert.",
+        "Find out how many went in, and return that number.",
+        "Run `npm run demo`: it ends with eight tools, and `npm run types` has nothing left to say."
+      ],
+      "hints": [
+        "You do not need a loop, and you do not need `addTool`. What else does `values` accept?",
+        "Without the call that hands back rows, an insert resolves to a small report. One of its two fields is the count, and the lesson says how to make it a plain number.",
+        "`if (list.length === 0) return 0`, then await one `db.insert(tools).values(list)` and return `Number(...)` of the `changes` in its report."
+      ],
+      "docs": [
+        { "title": "Insert multiple rows", "url": "https://orm.drizzle.team/docs/insert#insert-multiple-rows" },
+        { "title": "INSERT in SQLite", "url": "https://www.sqlite.org/lang_insert.html" }
+      ],
+      "videos": [
+        {
+          "title": "Why one INSERT for many rows is better",
+          "url": "https://www.youtube.com/watch?v=xVNeWo13Atk",
+          "start": 14,
+          "end": 193
+        }
+      ],
+      "points": 10
+    }
+  ]
+}

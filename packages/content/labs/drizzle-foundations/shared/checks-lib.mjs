@@ -1,7 +1,7 @@
 // What the checks of every issue share. A check copies the workspace, makes library.db there from
 // SQL of its own or with drizzle-kit, runs the learner's functions on rows of its own (run.mjs) and
 // looks at what came back, at the SQL that was sent and at the rows that are left.
-import { rm, writeFile } from 'node:fs/promises'
+import { readFile, rm, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -69,12 +69,12 @@ export async function run(t, dir, cases) {
   const plan = join(dir, '.grader', `plan-${Math.random().toString(36).slice(2)}.json`)
   await writeFile(plan, JSON.stringify({ cases }))
   const r = await t.node(dir, [join('.grader', 'run.mjs'), plan], { timeoutMs: 20000 })
-  const line = r.stdout.split('\n').findLast((l) => l.startsWith('@@results '))
-  if (!line) {
+  const out = await readFile(`${plan}.out`, 'utf8').catch(() => null)
+  if (out === null) {
     const why = r.timedOut ? 'It ran for too long and was stopped.' : r.stderr || r.stdout
     return { crashed: clip(why.replaceAll(dir, '.')) }
   }
-  return { results: JSON.parse(line.slice('@@results '.length)) }
+  return { results: JSON.parse(out) }
 }
 
 const called = (c) => `${c.fn}(${(c.args ?? []).map((a) => JSON.stringify(a)).join(', ')})`

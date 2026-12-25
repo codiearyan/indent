@@ -1,0 +1,9 @@
+{
+  "name": "larkrise-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "demo": "node src/empty.ts && node try.ts",
+    "types": "tsc"
+  }
+}

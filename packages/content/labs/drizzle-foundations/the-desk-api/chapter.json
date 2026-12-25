@@ -1,0 +1,78 @@
+{
+  "id": "the-desk-api",
+  "title": "The desk API",
+  "files": ["src/app.ts", "src/loans.ts", "src/tools.ts", "src/errors.ts", "src/values.ts", "try.ts", "server.ts"],
+  "terminal": {
+    "description": "A shell in your workspace. The demo makes a fresh library, starts the API, sends it nine requests and prints the answers.",
+    "suggestedCommand": "npm run demo"
+  },
+  "tasks": [
+    {
+      "id": "find",
+      "title": "Find tools over HTTP",
+      "file": "src/app.ts",
+      "description": "Write the two routes under `// Task 1` in `src/app.ts`.\n\n`GET /tools` answers with the list from `findTools`. Two filters may be in the address, alone or together:\n\n- `kind`: one of the kinds in the table\n- `maxDepositPence`: a whole number, 0 or more\n\n`GET /tools/:id` answers with that one tool.\n\nA filter or an id that is there and is wrong gets status 400 with `{ error: { code: 'invalid', field } }`, where `field` is its name: `kind`, `maxDepositPence` or `id`. A tool that is not there gets 404 with `{ error: { code: 'not_found' } }`.\n\nThe check starts your app and sends both good and wrong requests.",
+      "nextSteps": [
+        "Answer `GET /tools` with every tool first, and run `npm run demo`.",
+        "Turn each filter into a value, and tell a missing one from a wrong one.",
+        "Refuse what is wrong before you ask the database.",
+        "Do the same for the id, then think of a tool that is not there."
+      ],
+      "hints": [
+        "Everything in `req.query` and `req.params` is a text, or not there, or even a list. What would JavaScript make of an empty text if you only call `Number`?",
+        "A small function that gives a number for digits and `undefined` for everything else serves the filter and the id. A filter is wrong when it is in the address and that function gives `undefined`.",
+        "`if (req.query.kind !== undefined && kind === undefined) return res.status(400).json(...)`, with `kind` found in `tools.kind.enumValues`. The same shape works for `maxDepositPence`."
+      ],
+      "docs": [
+        { "title": "Routing in Express", "url": "https://expressjs.com/en/guide/routing.html" },
+        { "title": "req.query and req.params", "url": "https://expressjs.com/en/5x/api/request#reqquery" },
+        { "title": "res.status()", "url": "https://expressjs.com/en/5x/api/response#resstatus" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "lend",
+      "title": "Lend a tool over HTTP",
+      "file": "src/app.ts",
+      "description": "Write `POST /loans` under `// Task 2` in `src/app.ts`. Its body is `{ toolId, memberId, on, dueOn }`: two whole numbers and two days such as `2026-06-15`. It lends the tool with `lend`.\n\n- 201 with the new loan when it worked\n- 400 with `{ error: { code: 'invalid', field } }` when a field is missing or wrong, and when there is no body at all\n- 409 with `{ error: { code } }` when `lend` gives back a problem, with that problem as the code\n- 404 with `{ error: { code: 'not_found' } }` when the tool or the member is not there\n\nAny other error is not yours to answer here, so let it go on. The check sends good and wrong loans, and looks at the answer and at the loans that are left.",
+      "nextSteps": [
+        "Take the four fields from the body, and check them one by one.",
+        "Call `lend`, and answer with what it gives back.",
+        "Decide how you find out that a tool or a member is not there.",
+        "Run `npm run demo` and read the three answers to `POST /loans`."
+      ],
+      "hints": [
+        "`src/errors.ts` is the one from the last issue. Which of its two rules is broken when a loan points at a tool that does not exist?",
+        "`lend` has two ways to say no: it gives back a `problem`, or it throws. The first is the 409. For the second you need a `try`, and one error in it that you know.",
+        "In the `catch`: `if (brokenRule(error) !== FOREIGN_KEY) throw error`, and after it the 404. Before all that, `const { toolId, memberId, on, dueOn } = req.body ?? {}`."
+      ],
+      "docs": [
+        { "title": "req.body", "url": "https://expressjs.com/en/5x/api/request#reqbody" },
+        { "title": "The result codes of SQLite", "url": "https://sqlite.org/rescode.html" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "take-back",
+      "title": "Take a tool back, and stay calm",
+      "file": "src/app.ts",
+      "description": "Two pieces that finish the API.\n\n**A tool comes back.** `POST /loans/:id/return` has the body `{ on }`, the day it came back. Implement `takeBack(id, on)` in `src/loans.ts` and the route in `src/app.ts`.\n\n- 200 with the loan as it is now\n- 400 with `{ error: { code: 'invalid', field } }` for a wrong `id` or `on`\n- 404 with the code `not_found` when there is no such loan\n- 409 with the code `already_returned` when it was closed before. Its day stays what it was, even when two computers close the loan at the same moment.\n\n**Something breaks.** Add an error handler. For any error nobody answered, it prints the error in the terminal and answers 500 with exactly `{ error: { code: 'internal' } }`.\n\nThe check closes loans of its own, once while another computer closes the same one just before you. Then it breaks the database.",
+      "nextSteps": [
+        "Write the change in `takeBack`, with everything that must be true about the loan in its condition.",
+        "When nothing changed, find out which of the two reasons it was.",
+        "Write the route, and give each answer its status.",
+        "Add the error handler at the end of `createApp`, and look at where it stands."
+      ],
+      "hints": [
+        "An `UPDATE` with `.returning()` tells you by itself whether it changed anything. You do not need to look at the loan before it.",
+        "The condition has two parts: which loan, and that it is still out. When no row comes back, one look at the loan by its id tells the two reasons apart.",
+        "`.where(and(eq(loans.id, id), isNull(loans.returnedOn))).returning()`. And for the handler: `console.error(error)`, then `res.status(500).json(...)`, with `app.use(...)` just before `return app`."
+      ],
+      "docs": [
+        { "title": "Drizzle update", "url": "https://orm.drizzle.team/docs/update" },
+        { "title": "Error handling in Express", "url": "https://expressjs.com/en/guide/error-handling.html" }
+      ],
+      "points": 10
+    }
+  ]
+}

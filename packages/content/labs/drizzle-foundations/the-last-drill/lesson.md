@@ -1,0 +1,88 @@
+# The last drill
+
+## What you will be able to do
+
+Until now one person at a time used your code. Larkrise has a second computer at the desk since last week, and two people can ask for the same thing in the same second. In this issue the database gets the last word. By the end you will be able to:
+
+- put a rule in the database that holds for everybody who writes to it
+- turn a refusal of the database into an answer your code can give
+- make several writes one change, which happens as a whole or not at all
+
+## The request from Odile
+
+It was a sunny Saturday, and both computers were busy.
+
+> **Odile:** I lent the last drill to Ines, and at the other end of the desk somebody lent it to Tom. The screen said it was in, for both of us. And Wren wanted three tools for one job, got two, and the third was gone. What is Wren to do with two? Either the whole list or nothing, please.
+
+## Why looking first is not enough
+
+The natural code looks first and writes after: is the drill in? Then lend it. Between those two lines there is a gap. If the other computer lends the drill in that gap, your look was right and your write is wrong. Making the gap smaller does not help. Only the database sees every write, so the rule belongs there.
+
+You know rules on a column, such as `notNull`. "No two rows alike" is a rule on an index. This garden society keeps one phone number per gardener, and one main plot each:
+
+```ts
+export const gardeners = sqliteTable(
+  'gardeners',
+  { id: integer().primaryKey(), phone: text().notNull() },
+  (table) => [uniqueIndex('gardeners_phone').on(table.phone)]
+)
+```
+
+A `where` limits the rule to some of the rows. A gardener may have many plots, but only one with `isMain`:
+
+```ts
+uniqueIndex('one_main_plot').on(table.gardenerId).where(sql`${table.isMain} = 1`)
+```
+
+Rows outside the condition are not in the index, so they never clash. `isNull(...)` works as a condition there too.
+
+There is also `.unique()` on the column itself. For a table that is in use, SQLite cannot add that later. drizzle-kit then writes a migration that builds the table again and throws the old one away, and the database refuses when other tables point at it. A unique index is added beside the table. So open the SQL before you run it. If it is not what you meant, and it has run nowhere yet, delete its folder and generate again.
+
+## A refusal is an answer
+
+When a rule is broken, the query throws. Drizzle wraps the error of the database in its own: the outside says which query failed, and `cause` says why. `src/errors.ts` has a small function that looks inside and gives you the number of the broken rule. Here is a harvest for a plot that may not exist:
+
+```ts
+try {
+  await db.insert(harvests).values(harvest)
+  return { saved: true }
+} catch (error) {
+  if (brokenRule(error) === FOREIGN_KEY) return { problem: 'no_such_plot' }
+  throw error
+}
+```
+
+The last line matters as much as the one before it. You expected one error and you have an answer for it. A full disk is not "no such plot", so everything else goes on to whoever called you.
+
+Some rules are not about the row you write. Whether a plot is flooded is in the plots table, and there you do have to look first.
+
+## All of it or none of it
+
+A **transaction** makes several statements one change. This moves seeds from one box to another:
+
+```ts
+db.transaction((tx) => {
+  tx.update(boxes).set({ grams: sql`${boxes.grams} - ${grams}` }).where(eq(boxes.id, from)).run()
+  const filled = tx
+    .update(boxes)
+    .set({ grams: sql`${boxes.grams} + ${grams}` })
+    .where(eq(boxes.id, to))
+    .returning()
+    .get()
+  if (!filled) throw new Error(`There is no box ${to}`)
+})
+```
+
+If the function ends, everything is kept. If it throws, everything is undone, the first box included. Leaving with `return` keeps what was written so far, so a refusal halfway has to leave with an error. Catch it outside the transaction if the caller should get an answer instead.
+
+Every query in there goes through `tx`, and none has an `await`. This database driver works at once: `.run()` runs a statement, `.get()` gives one row, `.all()` gives a list. The transaction ends when the function gives something back, and an `async` function gives back a promise the first time it waits. The writes after that would be on their own. That is why `npm run types` refuses it: "Sync drivers can't use async functions in transactions!"
+
+A function that should work with `db` as well as with `tx` can take `Pick<typeof db, 'select' | 'insert'>`: the part they have in common.
+
+## Your work in this issue
+
+1. Add the rule about e-mails to `members` in `src/schema.ts`, with a migration, and write `join` in `src/members.ts`.
+2. Add the rule about open loans to `loans`, with a migration, and write `lend` in `src/loans.ts`.
+3. Write `lendAll` in the same file.
+
+`npm run demo` plays that Saturday again. Until all three tasks are done it stops at the first function that is not written yet.

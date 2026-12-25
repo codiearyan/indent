@@ -1,0 +1,84 @@
+{
+  "scene": {
+    "nodes": [
+      { "id": "bench", "label": "Marek's bench", "kind": "story" },
+      { "id": "desk", "label": "Odile's desk", "kind": "story" },
+      { "id": "set", "label": "setWorking()", "kind": "function", "mine": true, "fn": "setWorking" },
+      { "id": "raise", "label": "raiseDeposits()", "kind": "function", "mine": true, "fn": "raiseDeposits" },
+      { "id": "one", "label": "removeTool()", "kind": "function", "mine": true, "fn": "removeTool" },
+      { "id": "scrap", "label": "removeBroken()", "kind": "function", "mine": true, "fn": "removeBroken" },
+      { "id": "table", "label": "Tools table", "kind": "data" }
+    ],
+    "edges": [
+      { "from": "bench", "to": "set", "label": "broken, fixed" },
+      { "from": "desk", "to": "raise", "label": "kind, amount" },
+      { "from": "desk", "to": "one", "label": "a number" },
+      { "from": "bench", "to": "scrap", "label": "scrap day" },
+      { "from": "set", "to": "table", "label": "one row" },
+      { "from": "raise", "to": "table", "label": "many rows" },
+      { "from": "one", "to": "table", "label": "one row less" },
+      { "from": "scrap", "to": "table", "label": "rows less" }
+    ],
+    "note": "The bench and the desk change what is in the table, and each change touches only the rows it is meant for."
+  },
+  "tasks": {
+    "set-working": {
+      "steps": [
+        {
+          "active": ["bench", "bench->set", "set"],
+          "value": {
+            "kind": "map",
+            "label": "Marek says",
+            "entries": [
+              { "key": "tool", "value": "Wood plane" },
+              { "key": "working", "value": "no" },
+              { "key": "note", "value": "Blade chipped" }
+            ]
+          },
+          "note": "Marek finds a chipped blade in the wood plane and marks it broken, with a word about why."
+        },
+        {
+          "active": ["set", "set->table", "table"],
+          "note": "Only the row of that one tool changes. What was not mentioned stays as it was."
+        },
+        {
+          "active": ["table", "set"],
+          "note": "The tool comes back as it is now, or nothing when no tool has that number."
+        }
+      ]
+    },
+    "raise-deposits": {
+      "steps": [
+        {
+          "active": ["desk", "desk->raise", "raise"],
+          "note": "Odile wants the same amount more on every tool of one kind."
+        },
+        {
+          "active": ["raise", "raise->table", "table"],
+          "note": "One statement goes to the table, and the database adds the amount to whatever each row holds at that moment."
+        },
+        {
+          "active": ["table", "raise"],
+          "note": "No deposit travelled back and forth. Odile only hears how many tools changed."
+        }
+      ]
+    },
+    "remove-tools": {
+      "steps": [
+        {
+          "active": ["desk", "desk->one", "one", "one->table", "table"],
+          "note": "Odile takes one tool off the list by its number, and hears whether there was one."
+        },
+        {
+          "active": ["bench", "bench->scrap", "scrap", "scrap->table", "table"],
+          "note": "On scrap day everything that does not work leaves the table in one go."
+        },
+        {
+          "active": ["table", "scrap"],
+          "value": { "kind": "array", "label": "for the van", "values": ["a name", "a name"] },
+          "note": "The removed rows hand over their names on the way out, so Marek's list is exactly what was removed."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "scene": {
+    "nodes": [
+      { "id": "desk", "label": "Odile's desk", "kind": "story" },
+      { "id": "one", "label": "toolById()", "kind": "function", "mine": true, "fn": "toolById" },
+      { "id": "search", "label": "searchTools()", "kind": "function", "mine": true, "fn": "searchTools" },
+      { "id": "find", "label": "findTools()", "kind": "function", "mine": true, "fn": "findTools" },
+      { "id": "newest", "label": "newestTools()", "kind": "function", "mine": true, "fn": "newestTools" },
+      { "id": "table", "label": "Tools table", "kind": "data" }
+    ],
+    "edges": [
+      { "from": "desk", "to": "one", "label": "a number" },
+      { "from": "desk", "to": "search", "label": "a text" },
+      { "from": "desk", "to": "find", "label": "filters" },
+      { "from": "desk", "to": "newest", "label": "a page" },
+      { "from": "one", "to": "table", "label": "question" },
+      { "from": "search", "to": "table", "label": "pattern" },
+      { "from": "find", "to": "table", "label": "conditions" },
+      { "from": "newest", "to": "table", "label": "order, page" }
+    ],
+    "note": "Each question from the desk becomes a query of its own, and the table only sends back the rows that answer it."
+  },
+  "tasks": {
+    "tool-by-id": {
+      "steps": [
+        {
+          "active": ["desk", "desk->one", "one"],
+          "note": "Odile reads the number off a sticker and asks which tool it is."
+        },
+        {
+          "active": ["one", "one->table", "table"],
+          "note": "The question names the number, so the database looks for that one row."
+        },
+        {
+          "active": ["table", "one"],
+          "value": {
+            "kind": "array",
+            "label": "one tool",
+            "values": ["id", "name", "kind", "depositPence", "working", "note", "addedOn"]
+          },
+          "note": "One whole tool comes back, or nothing when no tool has that number."
+        }
+      ]
+    },
+    "search-tools": {
+      "steps": [
+        {
+          "active": ["desk", "desk->search", "search"],
+          "note": "Somebody remembers a piece of a name, and Odile types it as she hears it."
+        },
+        {
+          "active": ["search"],
+          "note": "The typed text is made safe first, so that every sign in it means only itself."
+        },
+        {
+          "active": ["search", "search->table", "table"],
+          "note": "The pattern goes to the database, which compares it with every name."
+        },
+        {
+          "active": ["table", "search"],
+          "note": "Only the tools with that text in their name come back, in the order of the alphabet."
+        }
+      ]
+    },
+    "find-tools": {
+      "steps": [
+        {
+          "active": ["desk", "desk->find", "find"],
+          "value": {
+            "kind": "map",
+            "label": "Wren asks for",
+            "entries": [
+              { "key": "kind", "value": "garden" },
+              { "key": "maxDepositPence", "value": 3000 }
+            ]
+          },
+          "note": "Wren wants something for a hedge under thirty pounds. Nothing was said about broken tools."
+        },
+        {
+          "active": ["find"],
+          "note": "Each filter that was given becomes a condition, and one that was left out becomes nothing."
+        },
+        {
+          "active": ["find", "find->table", "table"],
+          "note": "The conditions go to the database together, and it sends back the tools that meet all of them."
+        }
+      ]
+    },
+    "newest-tools": {
+      "steps": [
+        {
+          "active": ["desk", "desk->newest", "newest"],
+          "value": {
+            "kind": "map",
+            "label": "a sheet for the door",
+            "entries": [
+              { "key": "page", "value": 2 },
+              { "key": "size", "value": 3 }
+            ]
+          },
+          "note": "Odile prints the sheets for the door one at a time, and now it is the turn of the second."
+        },
+        {
+          "active": ["newest", "newest->table", "table"],
+          "note": "The database puts the tools in a fixed order, skips the ones on earlier sheets and stops when the sheet is full."
+        },
+        {
+          "active": ["table", "newest"],
+          "note": "One sheet comes back. With every sheet in the same order, no tool is on two of them or on none."
+        }
+      ]
+    }
+  }
+}

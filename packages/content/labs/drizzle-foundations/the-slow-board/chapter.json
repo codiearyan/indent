@@ -1,0 +1,84 @@
+{
+  "id": "the-slow-board",
+  "title": "The slow board",
+  "files": ["src/board.ts", "src/schema.ts", "src/loans.ts", "try.ts", "src/look.ts", "src/relations.ts"],
+  "terminal": {
+    "description": "A shell in your workspace. The demo migrates an empty database, fills it with 2,000 loans and prints the board with what it cost.",
+    "suggestedCommand": "npm run demo"
+  },
+  "tasks": [
+    {
+      "id": "board",
+      "title": "Ask for the board once",
+      "file": "src/board.ts",
+      "description": "`board()` in `src/board.ts` gives the right rows, but it sends one statement per tool and one more per tool that is out. Write it again so that it gives the same rows with the same number of statements, however many tools there are.\n\n- every tool is there once, as `{ name, borrower, dueOn }`, sorted by name\n- `borrower` is the name of the member who has it now, and `dueOn` the day it is due back\n- both are `null` for a tool that is in, also when it was lent before\n\nThe check compares the board of a small library with its rows, then counts the statements for a small and a larger one.",
+      "nextSteps": [
+        "Run `npm run demo` and note the number of statements.",
+        "Write down which tables the three fields come from, and how each table is tied to the next.",
+        "Join them in one query, starting from the table that must never lose a row.",
+        "Look at a tool that was lent and brought back. Is it on the board, and only once?"
+      ],
+      "hints": [
+        "The loop asks for the loan of each tool, then for its member. A join puts the loan beside the tool, and another one puts the member beside the loan.",
+        "Which kind of join keeps a tool that has no open loan? And think about where the condition \"not returned yet\" goes: the lesson compares two places for it.",
+        "`.from(tools).leftJoin(loans, and(...)).leftJoin(members, ...)`: the first bracket says both that the loan is about this tool and that it is open. `.select({ ... })` picks the three fields."
+      ],
+      "docs": [
+        { "title": "Joins in Drizzle", "url": "https://orm.drizzle.team/docs/joins" },
+        { "title": "Drizzle select", "url": "https://orm.drizzle.team/docs/select" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "overdue",
+      "title": "Let the database add up who is late",
+      "file": "src/board.ts",
+      "description": "`overdueByMember(today)` in `src/board.ts` fetches every loan there ever was and adds up in JavaScript. Have the database do it, and give back the same list:\n\n- one `{ member, late, depositPence }` for each member who has something late: their name, how many tools are late, and what the deposits of those tools add up to\n- a tool is late when it is still out and was due before `today`; due today is not late\n- `late` and `depositPence` are numbers\n- the most late tools first, and by name when the counts are equal\n\nTwo members can have the same name. The check looks at the list for libraries of its own, and then at how many rows your code fetched to make it.",
+      "nextSteps": [
+        "Find the condition in the loop that skips a loan, and say it as a `where`.",
+        "Decide what one row of the answer stands for, and group by that.",
+        "Count the rows of each group and add up the deposits.",
+        "Run `npm run demo` and compare the number of rows fetched with the number of members."
+      ],
+      "hints": [
+        "The three tables are already joined in the code you have. What changes is which rows stay, and that they are put together in groups before they leave the database.",
+        "One group per member, and a name is not enough to tell members apart. The count and the sum go in the `select`, and the order can use the count too.",
+        "`sum(tools.depositPence).mapWith(Number)` for the deposits, `count()` for the tools, and `.groupBy(members.id)` before `.orderBy(desc(count()), ...)`."
+      ],
+      "docs": [
+        { "title": "Aggregations in Drizzle", "url": "https://orm.drizzle.team/docs/select#aggregations" },
+        { "title": "SQLite sum() and count()", "url": "https://sqlite.org/lang_aggfunc.html" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "index",
+      "title": "Give the question an index",
+      "file": "src/schema.ts",
+      "description": "Whenever somebody takes a tool from the shelf, the desk runs `openLoanOf(toolId)` from `src/loans.ts`: which loan of this tool is still open? The demo prints its plan, and it says `SCAN loans`.\n\nAdd an index to the `loans` table in `src/schema.ts` that lets the database go straight to the loans of one tool, and make a migration for it with drizzle-kit. Leave the older migrations as they are.\n\nThe check runs your migrations on a library that already has loans, then reads the plan for this question.",
+      "nextSteps": [
+        "Run `npm run demo` and read the plan at the end.",
+        "Look at the `where` in `openLoanOf`. Which column narrows it down the most?",
+        "Describe the index beside the columns of `loans`.",
+        "Run `npx drizzle-kit generate --name loans_by_tool`, open the SQL it wrote, and run the demo again."
+      ],
+      "hints": [
+        "Odile has 200 tools and about 70 open loans. Would you rather have the loans sorted by tool, or by whether they are back?",
+        "An index is written in a third argument of `sqliteTable`, after the columns, and `index` comes from the same import as `integer`. The lesson does it for `harvests`.",
+        "`(table) => [index('loans_by_tool').on(...)]` with the column of the tool. Then generate the migration, or the database never hears of it."
+      ],
+      "docs": [
+        { "title": "Indexes in Drizzle", "url": "https://orm.drizzle.team/docs/indexes-constraints" },
+        { "title": "EXPLAIN QUERY PLAN", "url": "https://sqlite.org/eqp.html" },
+        { "title": "How SQLite finds rows", "url": "https://sqlite.org/queryplanner.html" }
+      ],
+      "videos": [
+        {
+          "title": "How a B-tree index finds a row, and what it means for your queries",
+          "url": "https://www.youtube.com/watch?v=NI9wYuVIYcA"
+        }
+      ],
+      "points": 10
+    }
+  ]
+}

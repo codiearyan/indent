@@ -1,0 +1,39 @@
+{
+  "stations": [
+    {
+      "title": "Marek",
+      "say": "The belt sander works again.",
+      "note": "He put a new belt on yesterday."
+    },
+    {
+      "title": "Tools table",
+      "text": "It still says the belt is torn.",
+      "note": "Rows go in, but never change."
+    },
+    {
+      "title": "Your code",
+      "file": "tools.ts",
+      "mine": true,
+      "gap": "No way to change a tool",
+      "tasks": ["Broken or fixed", "Raise the deposits", "Remove tools"]
+    },
+    {
+      "title": "Odile",
+      "say": "The sander? Yes, take it along.",
+      "note": "From the desk at Larkrise."
+    }
+  ],
+  "ticket": {
+    "label": "Belt sander",
+    "wrong": "broken",
+    "why": "Old note",
+    "right": "works"
+  },
+  "captions": [
+    "Marek has repaired the belt sander, and he wants the desk to know about it.",
+    "The table remembers what was typed first, so Odile keeps telling people it is broken.",
+    "You write the changes: one tool, a whole kind at once, and tools that leave for good.",
+    "The sander's row says that it works, and the old note is gone.",
+    "The desk and the bench see the same thing now, and the sander is lent out again."
+  ]
+}

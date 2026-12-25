@@ -1,0 +1,82 @@
+{
+  "scene": {
+    "nodes": [
+      { "id": "tables", "label": "Three tables", "kind": "data" },
+      { "id": "relations", "label": "relations.ts", "kind": "file", "mine": true },
+      { "id": "db", "label": "db.query", "kind": "file", "mine": true },
+      { "id": "card", "label": "memberCard()", "kind": "function", "mine": true, "fn": "memberCard" },
+      { "id": "open", "label": "openCards()", "kind": "function", "mine": true, "fn": "openCards" },
+      { "id": "desk", "label": "Odile's desk", "kind": "story" }
+    ],
+    "edges": [
+      { "from": "tables", "to": "relations", "label": "what fits what" },
+      { "from": "relations", "to": "db", "label": "handed over" },
+      { "from": "db", "to": "card", "label": "one member" },
+      { "from": "db", "to": "open", "label": "some members" },
+      { "from": "card", "to": "desk", "label": "one card" },
+      { "from": "open", "to": "desk", "label": "who to call" }
+    ],
+    "note": "You say once how the tables belong together, and a member then comes back as one card with everything inside."
+  },
+  "tasks": {
+    "relations": {
+      "steps": [
+        {
+          "active": ["tables"],
+          "value": { "kind": "array", "label": "apart", "values": ["members", "loans", "tools"] },
+          "note": "The facts of one member card are spread over three tables."
+        },
+        {
+          "active": ["tables->relations", "relations"],
+          "note": "You write down who has many of what, and which column leads from a loan to its member and its tool."
+        },
+        {
+          "active": ["relations->db", "db"],
+          "note": "Once the database connection knows the relations, a question can follow them."
+        }
+      ]
+    },
+    "member-card": {
+      "steps": [
+        {
+          "active": ["desk", "card"],
+          "note": "Ines stands at the desk, and Odile asks for her card."
+        },
+        {
+          "active": ["card", "db->card", "db"],
+          "note": "One question goes out: this member, her loans, and the tool of each loan."
+        },
+        {
+          "active": ["card", "card->desk", "desk"],
+          "value": {
+            "kind": "map",
+            "label": "one card",
+            "entries": [
+              { "key": "name", "value": "Ines Farrow" },
+              { "key": "email", "value": "..." },
+              { "key": "loans", "value": "a list" }
+            ]
+          },
+          "note": "It comes back as one object, with the loans inside and a tool inside each of them."
+        }
+      ]
+    },
+    "open-cards": {
+      "steps": [
+        {
+          "active": ["desk", "open"],
+          "note": "It is Friday evening, and Odile wants to call everybody who has a tool at home."
+        },
+        {
+          "active": ["db", "db->open", "open"],
+          "note": "The database picks the members by their loans, and it picks the loans for each card as well."
+        },
+        {
+          "active": ["open", "open->desk", "desk"],
+          "value": { "kind": "array", "label": "on the phone", "values": ["name", "due date", "tool"] },
+          "note": "She gets a short card per person, with only what she needs on the phone."
+        }
+      ]
+    }
+  }
+}

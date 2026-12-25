@@ -1,0 +1,94 @@
+{
+  "scene": {
+    "nodes": [
+      { "id": "phone", "label": "Members' app", "kind": "story" },
+      { "id": "app", "label": "app.ts", "kind": "file", "mine": true },
+      { "id": "find", "label": "findTools()", "kind": "function" },
+      { "id": "lend", "label": "lend()", "kind": "function" },
+      { "id": "back", "label": "takeBack()", "kind": "function", "mine": true, "fn": "takeBack" },
+      { "id": "db", "label": "library.db", "kind": "data" }
+    ],
+    "edges": [
+      { "from": "phone", "to": "app", "label": "request" },
+      { "from": "app", "to": "find", "label": "filters" },
+      { "from": "app", "to": "lend", "label": "a loan" },
+      { "from": "app", "to": "back", "label": "loan, day" },
+      { "from": "find", "to": "db", "label": "question" },
+      { "from": "lend", "to": "db", "label": "new row" },
+      { "from": "back", "to": "db", "label": "change" }
+    ],
+    "note": "The app of the members talks to one file, which checks what it hears and passes it to the queries behind it."
+  },
+  "tasks": {
+    "find": {
+      "steps": [
+        {
+          "active": ["phone", "phone->app", "app"],
+          "value": {
+            "kind": "map",
+            "label": "in the address",
+            "entries": [
+              { "key": "kind", "value": "garden" },
+              { "key": "maxDepositPence", "value": "3000" }
+            ]
+          },
+          "note": "Somebody looks for a garden tool, and the two filters arrive as texts."
+        },
+        {
+          "active": ["app"],
+          "note": "Each text becomes a value, or the app hears which one makes no sense."
+        },
+        {
+          "active": ["app->find", "find", "find->db", "db"],
+          "note": "Only good values reach the query and the database."
+        },
+        {
+          "active": ["app", "phone"],
+          "note": "The tools go back as a list. A single tool that is not there gets an answer of its own."
+        }
+      ]
+    },
+    "lend": {
+      "steps": [
+        {
+          "active": ["phone", "phone->app", "app"],
+          "value": { "kind": "array", "label": "in the body", "values": ["toolId", "memberId", "on", "dueOn"] },
+          "note": "A member takes a tool, and the app sends the loan."
+        },
+        {
+          "active": ["app", "app->lend", "lend"],
+          "note": "When all four make sense, the loan goes to the function that lends."
+        },
+        {
+          "active": ["lend", "lend->db", "db"],
+          "note": "The database lets it in, or refuses it: the tool is out, or somebody is not there."
+        },
+        {
+          "active": ["app", "phone"],
+          "note": "Whatever happened, the app hears it with a status it can understand."
+        }
+      ]
+    },
+    "take-back": {
+      "steps": [
+        {
+          "active": ["phone", "phone->app", "app"],
+          "value": { "kind": "array", "label": "goes in", "values": ["loan id", "on"] },
+          "note": "The tool is back on its shelf, and the app says which loan it was and on which day."
+        },
+        {
+          "active": ["app->back", "back", "back->db", "db"],
+          "note": "The loan is closed in one go, and only if nobody closed it before."
+        },
+        {
+          "active": ["back", "app"],
+          "note": "If nothing changed, your code finds out why before it answers."
+        },
+        {
+          "active": ["app", "phone"],
+          "note": "If the database itself breaks, the app gets a short and calm answer, and the details stay at Larkrise."
+        }
+      ]
+    }
+  }
+}

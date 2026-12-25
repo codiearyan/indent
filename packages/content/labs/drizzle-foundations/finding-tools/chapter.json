@@ -1,0 +1,118 @@
+{
+  "id": "finding-tools",
+  "title": "Finding tools",
+  "files": ["src/tools.ts", "try.ts", "src/schema.ts", "src/cards.ts", "src/db.ts"],
+  "terminal": {
+    "description": "A shell in your workspace. The demo fills the database with eight tools and asks it what people ask at the desk.",
+    "suggestedCommand": "npm run demo"
+  },
+  "tasks": [
+    {
+      "id": "tool-by-id",
+      "title": "Find one tool by its number",
+      "file": "src/tools.ts",
+      "description": "Implement `toolById(id)` under `// Task 1` in `src/tools.ts`. It returns the tool with that number, with all its columns, or `undefined` when there is no such tool.\n\nThe database picks out the tool, so the other rows never leave it.\n\nThe check asks for two tools of its own and for a number nobody has, and looks at the SQL your code sends.",
+      "nextSteps": [
+        "Start from the query that reads every tool.",
+        "Add the condition: the number of the tool is the number you were given.",
+        "Take the tool out of the list that comes back.",
+        "Run `npm run demo` and compare tool 6 with tool 60."
+      ],
+      "hints": [
+        "The lesson has a part about conditions. The function for \"is the same as\" takes the column first and the value second.",
+        "A select always gives a list, here with one tool or none. What do you get when you take the first item of an empty list?",
+        "`const [tool] = await db.select().from(tools).where(eq(...))`, and then return `tool`."
+      ],
+      "docs": [
+        { "title": "Filters in a select", "url": "https://orm.drizzle.team/docs/select#filters" },
+        { "title": "eq and the other operators", "url": "https://orm.drizzle.team/docs/operators#eq" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "search-tools",
+      "title": "Search by a piece of the name",
+      "file": "src/tools.ts",
+      "description": "Implement `searchTools(text)` under `// Task 2` in `src/tools.ts`. It returns every tool that has the text somewhere in its name, sorted by name.\n\n- Big and small letters are the same: `SAW` finds the `Circular saw`.\n- Every sign that is typed is just a sign. `%` finds the names with a percent sign in them, not every name, and the same goes for `_` and for the sign you escape with.\n\nThe database does the looking and the sorting can be done there too.\n\nThe check searches names of its own with letters, quotes, percent signs and other signs in them, and looks at the SQL your code sends.",
+      "nextSteps": [
+        "Get it working for plain letters first: a pattern with the text in the middle.",
+        "Sort by name, and run `npm run demo`. The search for `%` still finds every tool.",
+        "Prepare the text before it goes into the pattern, and tell the database which sign you escape with.",
+        "Run the demo again: the search for `%` should find nothing now."
+      ],
+      "hints": [
+        "The lesson has a pattern for titles that start with a text. For a text somewhere in the name, what has to be allowed in front of it?",
+        "Three signs need care: the percent sign, the underscore and the sign you escape with. Put your escape sign in front of each, and begin with the escape sign itself.",
+        "Make `plain` from `text` with three times `replaceAll`, the first one `replaceAll('!', '!!')`. Then the condition is ``sql`${tools.name} like ${...} escape '!'` ``, where the value is `plain` with a percent sign on both sides."
+      ],
+      "docs": [
+        { "title": "LIKE and ESCAPE in SQLite", "url": "https://www.sqlite.org/lang_expr.html#like" },
+        { "title": "The sql template in a where", "url": "https://orm.drizzle.team/docs/sql#sql-in-where" },
+        {
+          "title": "String.prototype.replaceAll()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/replaceAll"
+        }
+      ],
+      "videos": [
+        { "title": "LIKE, the percent sign and the underscore", "url": "https://www.youtube.com/watch?v=T11d2ScMtk8" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "find-tools",
+      "title": "Answer Wren's question",
+      "file": "src/tools.ts",
+      "description": "Implement `findTools(filters)` under `// Task 3` in `src/tools.ts`. Every filter may be left out, and one that is left out does not count:\n\n- `kind`: only tools of this kind\n- `maxDepositPence`: only tools with a deposit up to this amount, the amount itself included. `0` is an amount too.\n- `workingOnly`: when `true`, only tools that work. `false` is the same as leaving it out.\n\nWith no filters it returns every tool. The order does not matter. The database does all the filtering, in one `where`.\n\nThe check tries the filters alone and together on tools of its own, and looks at the SQL your code sends.",
+      "nextSteps": [
+        "Write one condition for each filter, or `undefined` when the filter should not count.",
+        "Tie the three together in one `where`.",
+        "Think about `maxDepositPence: 0` and `workingOnly: false`: are they left out or not?",
+        "Run `npm run demo` and see what Wren can borrow."
+      ],
+      "hints": [
+        "The lesson makes a condition for a topic that may be missing. You need the same three times.",
+        "`and` skips what is `undefined`. For the deposit, compare with `undefined` itself, because zero counts as false in an `if`. For `workingOnly`, only `true` asks for something.",
+        "One of the three: `maxDepositPence === undefined ? undefined : lte(tools.depositPence, maxDepositPence)`. Give all three to `and(...)` inside `where`."
+      ],
+      "docs": [
+        {
+          "title": "Conditional filters in a query",
+          "url": "https://orm.drizzle.team/docs/guides/conditional-filters-in-query"
+        },
+        { "title": "Combining filters", "url": "https://orm.drizzle.team/docs/select#combining-filters" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "newest-tools",
+      "title": "The newest tools, page by page",
+      "file": "src/tools.ts",
+      "description": "Implement `newestTools({ page, size })` under `// Task 4` in `src/tools.ts`. It returns one page of the tools, `size` tools at most, the newest first.\n\n- The tool with the latest `addedOn` comes first. Of tools added on the same day, the one with the higher `id` comes first.\n- The first page is page 1.\n- A page after the last tool is an empty list.\n\nThe database cuts out the page, so only that page travels.\n\nThe check asks for several pages of tools of its own, some of them added on the same day, and looks at the SQL your code sends.",
+      "nextSteps": [
+        "Get the order right first, with both rules.",
+        "Stop after `size` tools.",
+        "Work out how many tools come before the page, and skip those.",
+        "Run `npm run demo`: every tool is on one page, and on one only."
+      ],
+      "hints": [
+        "Three calls come after `from(tools)`: one for the order, one for how many and one for how many to skip.",
+        "Before page 1 there are no tools, before page 2 there is one page of them, before page 3 there are two.",
+        "`.orderBy(desc(tools.addedOn), desc(tools.id))`, then `.limit(size)` and `.offset(...)` with one page less than `page`, times `size`."
+      ],
+      "docs": [
+        { "title": "Limit, offset and order", "url": "https://orm.drizzle.team/docs/select#limit--offset" },
+        { "title": "Limit and offset pagination", "url": "https://orm.drizzle.team/docs/guides/limit-offset-pagination" },
+        { "title": "LIMIT and OFFSET in SQLite", "url": "https://www.sqlite.org/lang_select.html#limitoffset" }
+      ],
+      "videos": [
+        {
+          "title": "Pages need a fixed order",
+          "url": "https://www.youtube.com/watch?v=zwDIN04lIpc",
+          "start": 105,
+          "end": 372
+        }
+      ],
+      "points": 10
+    }
+  ]
+}

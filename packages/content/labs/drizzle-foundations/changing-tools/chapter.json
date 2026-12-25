@@ -1,0 +1,82 @@
+{
+  "id": "changing-tools",
+  "title": "Changing tools",
+  "files": ["src/tools.ts", "try.ts", "src/schema.ts", "src/cards.ts", "src/db.ts"],
+  "terminal": {
+    "description": "A shell in your workspace. The demo starts from the same eight tools every time, changes and removes some with your functions, and prints the table after each step.",
+    "suggestedCommand": "npm run demo"
+  },
+  "tasks": [
+    {
+      "id": "set-working",
+      "title": "Mark a tool broken or fixed",
+      "file": "src/tools.ts",
+      "description": "Implement `setWorking(id, working, note)` under `// Task 1` in `src/tools.ts`. It changes the one tool with that number and returns it as it is now, or `undefined` when there is no such tool.\n\n- `working` is saved as it is given.\n- A broken tool gets the note. When no note is given, the one it has stays.\n- A tool that works has no note: the column is `null`, even when somebody gives one.\n\nThe check marks tools of its own with and without a note, and looks at the whole table afterwards.",
+      "nextSteps": [
+        "Write the `where` first, so only one tool can change.",
+        "Set `working`, and decide what the note becomes in each of the three cases.",
+        "Get the changed row from the same statement, and take it out of its list.",
+        "Run `npm run demo` and follow the belt sander and the wood plane."
+      ],
+      "hints": [
+        "The lesson changes one bus and gets it back. The part about two values that look alike in `set` is about your note.",
+        "For a tool that works, the note is always the same. For a broken one, pass on what you were given: what does `set` do with a value that is missing?",
+        "`.set({ working, note: working ? null : note })`, with a `where` on the `id` and a `returning()` after it."
+      ],
+      "docs": [
+        { "title": "Drizzle update", "url": "https://orm.drizzle.team/docs/update" },
+        { "title": "Update returning", "url": "https://orm.drizzle.team/docs/update#returning" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "raise-deposits",
+      "title": "Raise the deposits of one kind",
+      "file": "src/tools.ts",
+      "description": "Implement `raiseDeposits(kind, byPence)` under `// Task 2` in `src/tools.ts`. Every tool of that kind gets `byPence` on top of the deposit it has, and the function returns how many tools changed, as a number.\n\nThe database does the sum, in **one** UPDATE. No deposit is read into JavaScript first.\n\nThe check raises the deposits of tools of its own, asks for a kind that has no tools, and looks at the SQL your code sends.",
+      "nextSteps": [
+        "Write the `where` for the kind.",
+        "Describe the new deposit as a sum of the column and the amount.",
+        "Find out how many rows were changed and return that number.",
+        "Run `npm run demo` and compare the deposits before and after."
+      ],
+      "hints": [
+        "The lesson gives buses more seats without reading them. What stands in the place of the new value there?",
+        "Inside the `sql` template, a column becomes its name and `${byPence}` becomes a value. The report of the update has the count.",
+        "``.set({ depositPence: sql`...` })`` with the column, a plus and the amount in it, then `Number(result.changes)`."
+      ],
+      "docs": [
+        { "title": "Incrementing a value", "url": "https://orm.drizzle.team/docs/guides/incrementing-a-value" },
+        { "title": "The sql template", "url": "https://orm.drizzle.team/docs/sql#sql-template" },
+        { "title": "UPDATE in SQLite", "url": "https://www.sqlite.org/lang_update.html" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "remove-tools",
+      "title": "Take tools off the list",
+      "file": "src/tools.ts",
+      "description": "Two functions under `// Task 3` in `src/tools.ts`:\n\n- `removeTool(id)` removes the tool with that number. It returns `true` when there was one and `false` when there was not.\n- `removeBroken()` removes every tool that does not work and returns the names of the removed tools, sorted by name. It does so in **one** statement, so the list is exactly what was removed. When nothing is broken, the list is empty.\n\nThe check removes tools from a table of its own, looks at which ones are left, and at the SQL your code sends.",
+      "nextSteps": [
+        "Write `removeTool`, with its `where` first. How do you know whether something was removed?",
+        "Write `removeBroken`, and have the delete itself hand back the names.",
+        "Turn the rows into a list of texts, and sort it.",
+        "Run `npm run demo`: the last table has five tools."
+      ],
+      "hints": [
+        "The report of a delete has a number in it, and you need to turn that number into true or false. For the names, the lesson has a delete that gives back the plates of the buses.",
+        "`returning({ ... })` gives a list of objects with one field. `map` makes a list of names from it, and arrays can sort texts themselves.",
+        "`return result.changes > 0` for the first. For the second, `.returning({ name: tools.name })` after the `where`, then `.map((tool) => tool.name).sort()`."
+      ],
+      "docs": [
+        { "title": "Drizzle delete", "url": "https://orm.drizzle.team/docs/delete" },
+        { "title": "Delete returning", "url": "https://orm.drizzle.team/docs/delete#returning" },
+        { "title": "RETURNING in SQLite", "url": "https://www.sqlite.org/lang_returning.html" }
+      ],
+      "videos": [
+        { "title": "UPDATE and DELETE, and why they need a WHERE", "url": "https://www.youtube.com/watch?v=OB2leB2iZ6U" }
+      ],
+      "points": 10
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX `one_open_loan` ON `loans` (`toolId`) WHERE ("loans"."returnedOn" is null);

@@ -1,0 +1,78 @@
+{
+  "id": "members-and-their-loans",
+  "title": "Members and their loans",
+  "files": ["src/relations.ts", "src/db.ts", "src/members.ts", "src/schema.ts", "try.ts"],
+  "terminal": {
+    "description": "A shell in your workspace. The demo builds the library from the migrations, fills it and prints the member cards your functions make.",
+    "suggestedCommand": "npm run demo"
+  },
+  "tasks": [
+    {
+      "id": "relations",
+      "title": "Say what belongs together",
+      "file": "src/relations.ts",
+      "description": "Describe in `src/relations.ts` how the three tables belong together. The names matter, because your queries will use them:\n\n- a member has `loans`\n- a tool has `loans`\n- a loan has one `member` and one `tool`, and always has both\n\nThen hand the relations to `drizzle` in `src/db.ts`, so that `db.query` knows them.\n\nThe tables do not change, so there is no migration this time. The check asks your `db` for members with their loans, tools with their loans, and loans with their member and tool. It also has TypeScript look at whether a loan can be without them.",
+      "nextSteps": [
+        "Start with the loan: it holds both ids, so it knows who and what.",
+        "Add the other direction for members and for tools.",
+        "Open `src/db.ts` and give the relations to `drizzle`, next to the client.",
+        "Run `npm run demo`. Its first line says which tables `db.query` knows."
+      ],
+      "hints": [
+        "Each relation is on the side you start from. Ask for each table: does it have one of the other, or many?",
+        "The side that has one says which of its own columns points where. The side that has many needs nothing more. And a relation that is always there can say that it is not optional.",
+        "`loans: { member: r.one.members({ from: r.loans.memberId, to: ..., optional: false }), ... }`, `members: { loans: r.many.loans() }`, and `drizzle({ client: ..., relations })`."
+      ],
+      "docs": [
+        { "title": "Relations in Drizzle", "url": "https://orm.drizzle.team/docs/relations" }
+      ],
+      "videos": [
+        { "title": "One to one, one to many, many to many", "url": "https://www.youtube.com/watch?v=fPhvu65cI60" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "member-card",
+      "title": "Make the member card",
+      "file": "src/members.ts",
+      "description": "Implement `memberCard(id)` in `src/members.ts`. It returns the member with that id, all columns, and under `loans` every loan they ever made. Each loan has all its columns too, and its whole tool under `tool`. The loan that was lent last comes first.\n\nWhen there is no such member it returns `undefined`. A member who never borrowed anything has a card with an empty list.\n\nEverything comes from one statement. The check compares the card of a member with several loans, counts the statements, and asks for a member who is not there.",
+      "nextSteps": [
+        "Ask `db.query` for one member, by id.",
+        "Bring in the loans, and inside each loan its tool.",
+        "Put the loans in order. That belongs to the loans, not to the member.",
+        "Run `npm run demo` and read the first card."
+      ],
+      "hints": [
+        "The card has the same shape as your question: a member, inside it loans, inside each loan a tool.",
+        "One of the two find methods gives a single object, or `undefined` when nothing fits. What you want inside goes under `with`, and a `with` can hold another `with`.",
+        "`db.query.members.findFirst({ where: { id }, with: { loans: { orderBy: { ... }, with: { ... } } } })`"
+      ],
+      "docs": [
+        { "title": "Relational queries", "url": "https://orm.drizzle.team/docs/rqb" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "open-cards",
+      "title": "List everybody who has something out",
+      "file": "src/members.ts",
+      "description": "On Friday evening Odile calls everybody who has a tool at home. Implement `openCards()` in `src/members.ts`. It returns only the members who have something out, and for each only what she needs on the phone:\n\n```ts\n{ name: 'Tom Achebe', loans: [{ dueOn: '2026-05-22', tool: { name: 'Step ladder' } }] }\n```\n\n`loans` holds only the loans that are still open, the one that is due first at the top. The members go by name. No other fields, at any level.\n\nIt is one statement again, and the database picks the members. The check has members with open loans, with only old ones and with none at all.",
+      "nextSteps": [
+        "Start from all members, with their loans and tools.",
+        "Cut each level down to the columns Odile needs.",
+        "Keep only the open loans on each card.",
+        "Then look at who is in the list. Who should not be there?"
+      ],
+      "hints": [
+        "There are two questions here: which members are in the list, and which loans are on each card. Each needs its own condition.",
+        "A `where` inside `loans` only thins out the loans. To pick members by their loans, the `where` of the members can mention the relation itself. The lesson does it for pupils.",
+        "At the top: `columns`, `where: { loans: { returnedOn: ... } }`, `orderBy` and `with`. Inside `loans`: `columns`, the same condition on `returnedOn`, `orderBy`, and `with` for the tool, which has `columns` too."
+      ],
+      "docs": [
+        { "title": "Relational queries", "url": "https://orm.drizzle.team/docs/rqb" },
+        { "title": "Relations in Drizzle", "url": "https://orm.drizzle.team/docs/relations" }
+      ],
+      "points": 10
+    }
+  ]
+}

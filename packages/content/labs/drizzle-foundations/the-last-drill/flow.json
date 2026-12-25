@@ -1,0 +1,87 @@
+{
+  "scene": {
+    "nodes": [
+      { "id": "desks", "label": "Two desks", "kind": "story" },
+      { "id": "join", "label": "join()", "kind": "function", "mine": true, "fn": "join" },
+      { "id": "lend", "label": "lend()", "kind": "function", "mine": true, "fn": "lend" },
+      { "id": "all", "label": "lendAll()", "kind": "function", "mine": true, "fn": "lendAll" },
+      { "id": "rules", "label": "Rules", "kind": "file", "mine": true },
+      { "id": "db", "label": "library.db", "kind": "data" }
+    ],
+    "edges": [
+      { "from": "desks", "to": "join", "label": "new member" },
+      { "from": "desks", "to": "lend", "label": "one tool" },
+      { "from": "desks", "to": "all", "label": "a list" },
+      { "from": "join", "to": "rules", "label": "new row" },
+      { "from": "lend", "to": "rules", "label": "new row" },
+      { "from": "all", "to": "rules", "label": "all rows" },
+      { "from": "rules", "to": "db", "label": "if allowed" }
+    ],
+    "note": "Both computers write to one database, and the rules in it decide which rows get in."
+  },
+  "tasks": {
+    "join": {
+      "steps": [
+        {
+          "active": ["desks", "desks->join", "join"],
+          "value": { "kind": "array", "label": "goes in", "values": ["name", "email", "joinedOn"] },
+          "note": "Somebody at the desk signs up a new member."
+        },
+        {
+          "active": ["join", "join->rules", "rules"],
+          "note": "The row goes to the database, and the database looks whether the e-mail is there already."
+        },
+        {
+          "active": ["rules", "rules->db", "db"],
+          "note": "A new e-mail gets in. A taken one is refused, whichever computer asked first."
+        },
+        {
+          "active": ["join", "desks"],
+          "note": "The desk hears which of the two it was. Any other trouble is passed on as it is."
+        }
+      ]
+    },
+    "lend": {
+      "steps": [
+        {
+          "active": ["desks", "desks->lend", "lend"],
+          "value": { "kind": "array", "label": "goes in", "values": ["toolId", "memberId", "on", "dueOn"] },
+          "note": "Ines and Tom ask for the last drill at the same moment, each at a computer."
+        },
+        {
+          "active": ["lend", "db"],
+          "note": "Your code looks at the tool itself: does it work?"
+        },
+        {
+          "active": ["lend", "lend->rules", "rules"],
+          "note": "Both loans go to the database, which lets one open loan of a tool in."
+        },
+        {
+          "active": ["lend", "desks"],
+          "note": "One of them gets the drill, and the other hears that it is out."
+        }
+      ]
+    },
+    "lend-all": {
+      "steps": [
+        {
+          "active": ["desks", "desks->all", "all"],
+          "value": { "kind": "array", "label": "Wren's list", "values": ["Bench vice", "Circular saw", "Belt sander"] },
+          "note": "Wren wants three tools for one job."
+        },
+        {
+          "active": ["all", "all->rules", "rules"],
+          "note": "The tools are lent one after the other, but nothing is final yet."
+        },
+        {
+          "active": ["rules", "all"],
+          "note": "When one of them cannot be lent, the ones before it are taken back as well."
+        },
+        {
+          "active": ["all", "rules->db", "db", "desks"],
+          "note": "Either every loan of the list is in the file, or none is, and Wren hears which tool was in the way."
+        }
+      ]
+    }
+  }
+}

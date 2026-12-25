@@ -1,0 +1,44 @@
+{
+  "stations": [
+    {
+      "title": "Marek",
+      "say": "Which shelf is the leaf blower on?",
+      "note": "He painted a letter on every shelf."
+    },
+    {
+      "title": "Tools table",
+      "text": "Full of Odile's cards, with no shelf.",
+      "note": "A push would wipe the rows."
+    },
+    {
+      "title": "Your migrations",
+      "file": "schema.ts",
+      "mine": true,
+      "gap": "No safe way to change it",
+      "tasks": ["Write the table down", "Add the shelf", "Put the tools away"]
+    },
+    {
+      "title": "library.db",
+      "rows": [
+        ["Hedge trimmer", "garden"],
+        ["Leaf blower", "garden"],
+        ["Belt sander", "power"]
+      ],
+      "mark": 1,
+      "note": "Every card is still there."
+    }
+  ],
+  "ticket": {
+    "label": "Leaf blower",
+    "wrong": "card gone",
+    "why": "Rows wiped",
+    "right": "has a shelf"
+  },
+  "captions": [
+    "At Larkrise the shelves have letters now, and Marek asks where the leaf blower stands.",
+    "The table is full of cards, and changing it the old way would throw them all out.",
+    "You write each change down as a migration, so it can run on a library in use.",
+    "The leaf blower keeps its card, and the card says where it stands.",
+    "Marek finds his tools, and Odile does not have to type a single card again."
+  ]
+}
