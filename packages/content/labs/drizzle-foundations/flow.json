@@ -1,0 +1,20 @@
+{
+  "scene": {
+    "nodes": [
+      { "id": "desk", "label": "Odile's desk", "kind": "story" },
+      { "id": "bench", "label": "Marek's bench", "kind": "story" },
+      { "id": "api", "label": "Desk API", "kind": "file", "mine": true },
+      { "id": "queries", "label": "Your queries", "kind": "file", "mine": true },
+      { "id": "schema", "label": "schema.ts", "kind": "file", "mine": true },
+      { "id": "db", "label": "library.db", "kind": "data" }
+    ],
+    "edges": [
+      { "from": "desk", "to": "api", "label": "lends, returns" },
+      { "from": "bench", "to": "api", "label": "repairs" },
+      { "from": "api", "to": "queries", "label": "calls" },
+      { "from": "queries", "to": "db", "label": "SQL, rows" },
+      { "from": "schema", "to": "db", "label": "migrations" }
+    ],
+    "note": "Odile lends the tools and Marek repairs them, and everything you write sits between them and one SQLite file."
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "stations": [
+    {
+      "title": "Odile",
+      "say": "A label for every shelf, please.",
+      "note": "From the desk at Larkrise."
+    },
+    {
+      "title": "Card drawer",
+      "text": "Paper cards, some with no deposit on them.",
+      "note": "Nothing stops a half card."
+    },
+    {
+      "title": "Your code",
+      "file": "schema.ts",
+      "mine": true,
+      "gap": "No table for the tools",
+      "tasks": ["Describe the table", "Read every tool", "Type and shelf label"]
+    },
+    {
+      "title": "library.db",
+      "rows": [
+        ["Cordless drill", "power"],
+        ["Step ladder", "hand"],
+        ["Hedge trimmer", "garden"]
+      ],
+      "mark": 1
+    }
+  ],
+  "ticket": {
+    "label": "Step ladder",
+    "wrong": "on paper",
+    "why": "Half a card",
+    "right": "on file"
+  },
+  "captions": [
+    "At Larkrise Tool Library, Odile wants a label for every shelf, the ladder's too.",
+    "The tools live on paper cards, and nobody notices when one is only half filled in.",
+    "You describe the table in TypeScript, read it back, and take a type from it.",
+    "The step ladder is a row in library.db, with everything a card has to say.",
+    "Odile prints her labels, and a card with something missing cannot get in."
+  ]
+}

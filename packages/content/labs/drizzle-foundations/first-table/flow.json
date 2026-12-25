@@ -1,0 +1,77 @@
+{
+  "scene": {
+    "nodes": [
+      { "id": "drawer", "label": "Card drawer", "kind": "story" },
+      { "id": "schema", "label": "schema.ts", "kind": "file", "mine": true },
+      { "id": "table", "label": "Tools table", "kind": "data" },
+      { "id": "all", "label": "allTools()", "kind": "function", "mine": true, "fn": "allTools" },
+      { "id": "label", "label": "shelfLabel()", "kind": "function", "mine": true, "fn": "shelfLabel" },
+      { "id": "shelf", "label": "Shelf label", "kind": "story" }
+    ],
+    "edges": [
+      { "from": "drawer", "to": "schema", "label": "what a card says" },
+      { "from": "schema", "to": "table", "label": "push" },
+      { "from": "table", "to": "all", "label": "rows" },
+      { "from": "all", "to": "label", "label": "one tool" },
+      { "from": "label", "to": "shelf", "label": "text" }
+    ],
+    "note": "What a card says is written down once in schema.ts, and the database table and the type of a tool both come from it."
+  },
+  "tasks": {
+    "tools-table": {
+      "steps": [
+        {
+          "active": ["drawer", "drawer->schema", "schema"],
+          "value": { "kind": "array", "label": "on every card", "values": ["name", "kind", "depositPence"] },
+          "note": "Every card in Odile's drawer says the same three things, and you write them down as columns."
+        },
+        {
+          "active": ["schema", "schema->table", "table"],
+          "note": "drizzle-kit reads your description and makes a table with those columns in library.db."
+        },
+        {
+          "active": ["table"],
+          "note": "From now on the database itself refuses a card with something missing."
+        }
+      ]
+    },
+    "all-tools": {
+      "steps": [
+        {
+          "active": ["all", "table->all", "table"],
+          "note": "The desk asks for every tool, and your function sends that question to the tools table."
+        },
+        {
+          "active": ["table->all", "all"],
+          "value": { "kind": "array", "label": "one row", "values": ["id", "name", "kind", "depositPence"] },
+          "note": "The rows come back as a list of objects, one per tool, with a key for each column."
+        }
+      ]
+    },
+    "tool-type": {
+      "steps": [
+        {
+          "active": ["schema"],
+          "note": "The table already knows what one row looks like, so the type of a tool is taken from it."
+        },
+        {
+          "active": ["all->label", "label"],
+          "value": {
+            "kind": "map",
+            "label": "one tool",
+            "entries": [
+              { "key": "name", "value": "Step ladder" },
+              { "key": "kind", "value": "hand" },
+              { "key": "depositPence", "value": 2000 }
+            ]
+          },
+          "note": "One tool of that type goes into the label."
+        },
+        {
+          "active": ["label", "label->shelf", "shelf"],
+          "note": "The text for the shelf comes out, with the deposit in pounds."
+        }
+      ]
+    }
+  }
+}

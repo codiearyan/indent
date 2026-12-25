@@ -1,0 +1,18 @@
+{
+  "id": "drizzle-foundations",
+  "title": "Drizzle and a typed database",
+  "description": "Larkrise Tool Library lends drills, ladders and saws to its members, and every tool and every loan is on an index card in Odile's drawer. You move the cards into a SQLite database and reach it from TypeScript with Drizzle: tables you describe in code, queries whose rows have types, migrations that keep the data, relations, transactions, and a small API for the desk at the end. You learn to use an ORM without losing sight of the SQL it writes.",
+  "category": "Databases",
+  "language": "typescript",
+  "tags": ["Drizzle", "SQL"],
+  "kind": "project",
+  "format": 5,
+  "prerequisites": [
+    { "title": "Making a table", "lab": "sql-foundations", "chapter": "making-tables" },
+    { "title": "Two tables at once", "lab": "sql-foundations", "chapter": "first-join" },
+    { "title": "The shape of an object", "lab": "typescript-foundations", "chapter": "object-types" }
+  ],
+  "parts": [
+    { "title": "One table", "chapters": ["first-table"] }
+  ]
+}

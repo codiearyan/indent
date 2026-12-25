@@ -1,0 +1,81 @@
+{
+  "id": "first-table",
+  "title": "A first table",
+  "files": ["src/schema.ts", "src/tools.ts", "try.ts", "src/db.ts", "drizzle.config.ts", "src/cards.ts"],
+  "terminal": {
+    "description": "A shell in your workspace. The demo makes the database from your table, puts Odile's cards in it and prints them.",
+    "suggestedCommand": "npm run demo"
+  },
+  "tasks": [
+    {
+      "id": "tools-table",
+      "title": "Describe the tools table",
+      "file": "src/schema.ts",
+      "description": "The `tools` table in `src/schema.ts` only has an `id`. Give it the rest of an index card:\n\n- `name`: text\n- `kind`: text that is one of `'hand'`, `'power'` or `'garden'`\n- `depositPence`: a whole number\n\nEvery tool has all three, so the database must refuse a tool without one of them.\n\nThe check has drizzle-kit make the table in an empty database, looks at its columns, and has TypeScript look at which kinds the table accepts.",
+      "nextSteps": [
+        "Look at how `id` is written: a key, and a function that says what the column holds.",
+        "Add one key for each part of the card.",
+        "Say for each one that it can never be empty.",
+        "Run `npm run push` and read what drizzle-kit answers."
+      ],
+      "hints": [
+        "The import at the top of the file already brings the two column functions you need: one for text and one for whole numbers.",
+        "What a column holds comes first, and what must be true about it is chained after it. The lesson does both for the `plots` table.",
+        "`name: text().notNull()`. `kind` is the same, with `{ enum: [...] }` between the brackets of `text`, and `depositPence` starts from `integer()`."
+      ],
+      "docs": [
+        { "title": "Declaring a schema", "url": "https://orm.drizzle.team/docs/sql-schema-declaration" },
+        { "title": "SQLite column types", "url": "https://orm.drizzle.team/docs/column-types/sqlite" },
+        { "title": "drizzle-kit push", "url": "https://orm.drizzle.team/docs/drizzle-kit-push" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "all-tools",
+      "title": "Read every tool",
+      "file": "src/tools.ts",
+      "description": "Implement `allTools()` under `// Task 2` in `src/tools.ts`. It returns a list with every tool in the `tools` table, each with all its columns.\n\nThe check fills a database with tools of its own, calls `allTools()` and compares the list with the rows. It also asks a library that has no tools at all.",
+      "nextSteps": [
+        "`db` and `tools` are already imported at the top of the file.",
+        "Start a query on `db` and say which table it reads.",
+        "Return the result.",
+        "Run `npm run demo` and look at the table it prints."
+      ],
+      "hints": [
+        "A Drizzle query reads like the SQL it becomes. Which two words does the SQL for \"everything in tools\" start its two parts with?",
+        "Each of those words is a method on `db`, in the same order. The second one takes the table itself, not its name in quotes.",
+        "`return db.select().from(...)` with the table you described in Task 1."
+      ],
+      "docs": [
+        { "title": "Drizzle select", "url": "https://orm.drizzle.team/docs/select" },
+        { "title": "Drizzle with node:sqlite", "url": "https://orm.drizzle.team/docs/connect-node-sqlite" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "tool-type",
+      "title": "Take the type from the table",
+      "file": "src/tools.ts",
+      "description": "Two small pieces that belong together:\n\n- in `src/schema.ts`, make `Tool` the type of one row of the `tools` table, taken from the table and not written out by hand\n- in `src/tools.ts`, implement `shelfLabel(tool)`, which returns the text for the shelf, such as `Step ladder (hand), deposit £20.00`\n\nThe deposit is kept in pence and shown in pounds, always with two digits after the point.\n\nThe check makes the labels of tools of its own, and has TypeScript compare `Tool` with the table.",
+      "nextSteps": [
+        "Replace `unknown` in `src/schema.ts` with the type of a row.",
+        "Run `npm run types`: it knows the fields of a tool now.",
+        "Build the text from the name, the kind and the deposit.",
+        "Run `npm run demo` and read the labels."
+      ],
+      "hints": [
+        "The table already knows the type of its rows. The lesson takes that type from the `plots` table in one line.",
+        "For the money: pence divided by 100 gives pounds, and numbers have a method that writes them with a fixed number of digits.",
+        "`export type Tool = typeof tools.$inferSelect`, and in the label `(tool.depositPence / 100).toFixed(2)`."
+      ],
+      "docs": [
+        { "title": "Type helpers of Drizzle", "url": "https://orm.drizzle.team/docs/goodies#type-api" },
+        {
+          "title": "Number.prototype.toFixed()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/toFixed"
+        }
+      ],
+      "points": 10
+    }
+  ]
+}
