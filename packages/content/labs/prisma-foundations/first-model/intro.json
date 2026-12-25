@@ -1,0 +1,43 @@
+{
+  "stations": [
+    {
+      "title": "Rosalind",
+      "say": "The pitches on the board, please.",
+      "note": "From the desk at Skylark."
+    },
+    {
+      "title": "Paper diary",
+      "text": "Three summers old, copied out by hand.",
+      "note": "Once it had two Orchards."
+    },
+    {
+      "title": "Your code",
+      "file": "contract.prisma",
+      "mine": true,
+      "gap": "No table for the pitches",
+      "tasks": ["Describe a pitch", "Read every pitch", "The board's list"]
+    },
+    {
+      "title": "Board at the gate",
+      "rows": [
+        ["Orchard", "van"],
+        ["Fern", "cabin"],
+        ["Oak", "tent"]
+      ],
+      "mark": 0
+    }
+  ],
+  "ticket": {
+    "label": "Orchard",
+    "wrong": "twice",
+    "why": "Two of them",
+    "right": "just once"
+  },
+  "captions": [
+    "At Skylark Campsite, Rosalind wants the pitches on the board at the gate.",
+    "They are copied by hand from a paper diary that once had two pitches called Orchard.",
+    "You describe a pitch as a model, then read the pitches back from the database.",
+    "Orchard is on the board, and the database would refuse a second one.",
+    "The first page of the diary is a table now, and the board comes straight from it."
+  ]
+}

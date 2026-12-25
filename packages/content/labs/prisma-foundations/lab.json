@@ -1,0 +1,16 @@
+{
+  "id": "prisma-foundations",
+  "title": "Prisma and PostgreSQL",
+  "description": "Skylark Campsite books its pitches in a paper diary, and every August somebody arrives to find their pitch taken. You replace the diary with a PostgreSQL database and Prisma: models that describe the campsite, typed queries for guests and stays, migrations that keep the data, transactions that end the double bookings, and a small API at the end. You learn to work with an ORM on a real database, and to know what it asks of it.",
+  "category": "Databases",
+  "language": "typescript",
+  "tags": ["Prisma", "PostgreSQL"],
+  "kind": "project",
+  "format": 5,
+  "prerequisites": [
+    { "title": "Making a table", "lab": "sql-foundations", "chapter": "making-tables" },
+    { "title": "Two tables at once", "lab": "sql-foundations", "chapter": "first-join" },
+    { "title": "The shape of an object", "lab": "typescript-foundations", "chapter": "object-types" }
+  ],
+  "parts": [{ "title": "One model", "chapters": ["first-model"] }]
+}

@@ -1,0 +1,76 @@
+{
+  "id": "first-model",
+  "title": "A first model",
+  "files": ["src/prisma/contract.prisma", "src/pitches.ts", "try.ts", "src/prisma/db.ts", "prisma.config.ts", "src/diary.ts"],
+  "terminal": {
+    "description": "A shell in your workspace. npm run setup makes the database from your model, and npm run demo fills it from the diary and prints what your code reads.",
+    "suggestedCommand": "npm run setup"
+  },
+  "tasks": [
+    {
+      "id": "pitch-model",
+      "title": "Describe a pitch",
+      "file": "src/prisma/contract.prisma",
+      "description": "The model `Pitch` in `src/prisma/contract.prisma` only has an `id`. Add what the diary says about every pitch:\n\n- `name`: text, and no two pitches share a name\n- `kind`: one of `tent`, `van` or `cabin`, listed in an enum you call `PitchKind`\n- `nightPence`: a whole number\n\nEvery pitch has all three. Afterwards run `npx prisma contract emit`, so your code learns about the new fields.\n\nThe check makes the tables of your model in an empty database and looks at the columns and the rules in it.",
+      "nextSteps": [
+        "Look at how `id` is written: a name, a type, and what must be true about it.",
+        "Write the enum with the three kinds, next to the model.",
+        "Add one line to the model for each fact about a pitch.",
+        "Run `npx prisma contract emit`, then `npm run setup`."
+      ],
+      "hints": [
+        "A field is its name, then its type. Text and whole numbers each have a type of their own, and an enum you wrote can be used as a type too.",
+        "What must be true about a field comes after its type and starts with an `@`. The lesson has a boat whose name is never used twice.",
+        "`name String @unique`, then `kind PitchKind` below it. The enum is `enum PitchKind { ... }` with one kind on each line."
+      ],
+      "docs": [
+        { "title": "Modelling data in Prisma", "url": "https://www.prisma.io/docs/orm/data-modeling" },
+        { "title": "Prisma schema syntax", "url": "https://www.prisma.io/docs/orm/contract-authoring/psl-syntax" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "all-pitches",
+      "title": "Read every pitch",
+      "file": "src/pitches.ts",
+      "description": "Implement `allPitches()` under `// Task 2` in `src/pitches.ts`. It returns a list with every pitch, each with all its fields.\n\nThe check fills a database with pitches of its own, calls `allPitches()` and compares the list with the rows. It also asks a campsite that has no pitches at all.",
+      "nextSteps": [
+        "`db` is already imported. Your models are under `db.orm.public`.",
+        "Pick the model, and ask it for all of its rows.",
+        "Return the result.",
+        "Run `npm run demo` and look at the first table."
+      ],
+      "hints": [
+        "A query starts at the model you described in Task 1, by the name you gave it, and ends with a method that sends it.",
+        "The lesson reads every boat of a hire shop in one line. Only the name of the model differs here.",
+        "`return db.orm.public.Pitch` with the method that gives back all rows after it."
+      ],
+      "docs": [
+        { "title": "Reading data with Prisma", "url": "https://www.prisma.io/docs/orm/fundamentals/reading-data" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "price-list",
+      "title": "Write the board at the gate",
+      "file": "src/pitches.ts",
+      "description": "Implement `priceList()` under `// Task 3` in `src/pitches.ts`. It returns every pitch as `{ name, nightPence }`, the cheapest first.\n\nThe database should do both jobs: put the pitches in order, and send only those two fields.\n\nThe check fills in pitches of its own, compares the order and the fields, and looks at the SQL Prisma sent.",
+      "nextSteps": [
+        "Start from the same model as in Task 2.",
+        "Say which two fields you want.",
+        "Say which field decides the order, and in which direction.",
+        "Run `npm run demo` and look at the second table."
+      ],
+      "hints": [
+        "Between the model and the method that sends the query you can add more methods, and each one changes the question a little.",
+        "One method takes the names of the fields to send. Another takes a function that gets the model and says which field sorts it, and which way.",
+        "`.select('name', 'nightPence')` and `.orderBy((pitch) => pitch.nightPence.asc())`, before the method that sends the query."
+      ],
+      "docs": [
+        { "title": "Sorting and picking fields", "url": "https://www.prisma.io/docs/orm/fundamentals/reading-data" },
+        { "title": "SQL ORDER BY in PostgreSQL", "url": "https://www.postgresql.org/docs/current/queries-order.html" }
+      ],
+      "points": 10
+    }
+  ]
+}
