@@ -21,6 +21,7 @@ import {
 } from '../apps/desktop/src/main/services/packs.ts'
 import { checkFlow, tasksWithoutFlow } from '../apps/desktop/src/shared/flow.ts'
 import { checkIntro } from '../apps/desktop/src/shared/intro.ts'
+import { MAX_HINTS } from '../apps/desktop/src/shared/rules.ts'
 import { videoProblems } from '../apps/desktop/src/shared/video.ts'
 import { CODE_LANGUAGES, TOOL_IDS } from '../apps/desktop/src/shared/types.ts'
 import { packArchive, packVersion } from '../apps/desktop/src/main/packArchive.ts'
@@ -147,8 +148,8 @@ async function checkLanguage(dir, name, language, taskIds) {
   const tasks = existsSync(extra) ? (JSON.parse(readFileSync(extra, 'utf8')).tasks ?? {}) : {}
   for (const [id, task] of Object.entries(tasks)) {
     if (!taskIds.includes(id)) problems.push(`${where}/chapter.json: there is no task "${id}"`)
-    if (task.hints && task.hints.length !== 3) {
-      problems.push(`${where}/chapter.json: task "${id}" needs exactly three hints`)
+    if (task.hints && task.hints.length !== MAX_HINTS) {
+      problems.push(`${where}/chapter.json: task "${id}" needs exactly ${MAX_HINTS} hints`)
     }
   }
 }
