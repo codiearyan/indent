@@ -1,0 +1,17 @@
+{
+  "tasks": {
+    "ahead": {
+      "nextSteps": [
+        "Read \"When you do not need an effect\" in the lesson.",
+        "Work out the list from the props with `slice` and `indexOf`, in the body of `LineMap`. While `at` is `null` there is no stop to look for.",
+        "Remove the `ahead` state and the effect.",
+        "Watch the list follow the tram in the Browser panel."
+      ],
+      "hints": [
+        "Everything the list needs is already in the props on every draw.",
+        "The effect's own line already works the list out. It does not need state or an effect around it: a plain `const` while drawing is enough. If `at` is underlined, `indexOf` was handed a stop that may be `null`.",
+        "`const ahead = at === null ? stops : stops.slice(stops.indexOf(at) + 1)` in the body of `LineMap`, with the `useState` and `useEffect` lines removed."
+      ]
+    }
+  }
+}

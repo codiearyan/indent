@@ -4,6 +4,7 @@
   "description": "Brimwell Lido is a seawater pool on the harbour wall, and its desk screen, written in React over one busy spring, now lies to the staff a few times a day. Work through five tickets, each a bug that honest React code falls into: see it happen on the page, mend the cause, and make sure the fix keeps working while the desk is busy. You learn to spot state read from an old draw, state changed in place, keys that name a place, effects that do too much or too little, and answers that arrive out of order.",
   "category": "Interview bug cases",
   "language": "react",
+  "languages": ["javascript", "typescript"],
   "tags": ["React", "Debugging"],
   "kind": "bug-hunt",
   "prerequisites": [

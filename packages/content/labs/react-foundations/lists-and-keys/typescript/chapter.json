@@ -1,0 +1,12 @@
+{
+  "tasks": {
+    "every-item": {
+      "nextSteps": [
+        "Read \"An array of elements is a list\" in the lesson.",
+        "Keep the `ul` and delete the typed list items inside it.",
+        "In curly braces, map each item to an `li` with its two spans. The fields of an item are in the type `ShopItem` in `src/shop.ts`.",
+        "If the list comes out empty or the `map` is underlined, look at the brackets of your callback."
+      ]
+    }
+  }
+}

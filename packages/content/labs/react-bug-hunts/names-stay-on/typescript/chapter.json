@@ -1,0 +1,11 @@
+{
+  "tasks": {
+    "rest": {
+      "hints": [
+        "A new lane made from scratch has only the fields you wrote into it. TypeScript underlines it and names the fields that are missing.",
+        "Spread the old lane first and then write the one field that changes. Pick the swimmer to take off by their place in the list, not by their name.",
+        "`{ ...l, swimmers: l.swimmers.filter((_, i) => i !== index) }` keeps every field and takes off one place only."
+      ]
+    }
+  }
+}

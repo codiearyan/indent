@@ -1,0 +1,31 @@
+{
+  "tasks": {
+    "ask-once": {
+      "nextSteps": [
+        "Find where `workshops` is made in `App`, and turn it into state. Say what the list holds.",
+        "Decide where the request belongs: not in the body of the component, which runs on every render.",
+        "Send the request, read the answer as JSON, say what it is, and put the list into state.",
+        "Open the Browser panel's console: the stand-in writes one line for each request it gets."
+      ],
+      "hints": [
+        "The body of a component runs every time React draws it. A request sent from there is sent again on every render.",
+        "Talking to a server is a side effect, so it goes in `useEffect`. The array after the effect says when it runs again; an empty array means only after the first render. If the setter is underlined, look at the type of the state.",
+        "`useState<Workshop[]>([])`, then `useEffect(() => { fetch('/api/workshops').then((response) => response.json()).then((list: Workshop[]) => setWorkshops(list)) }, [])`"
+      ]
+    },
+    "show-workshops": {
+      "hints": [
+        "The screen draws again only when state changes. The answer arrives after the first render, so it has to end up in state.",
+        "`response.json()` reads the body and returns a promise of the parsed value. Wait for that promise before you put the value into state. If the editor speaks of `never`, the state does not know yet that it holds workshops.",
+        "`<ul className=\"workshops\">{workshops.map((workshop) => <WorkshopCard key={workshop.id} workshop={workshop} />)}</ul>`"
+      ]
+    },
+    "empty-week": {
+      "hints": [
+        "An empty array means \"we know there are none\". Before the answer, you do not know anything yet.",
+        "Start the state from a value that is not a list, such as `null`, and name both in its type. Then draw the list or the empty line only once it is a list.",
+        "`useState<Workshop[] | null>(null)`, then `{workshops !== null && workshops.length === 0 && <p className=\"empty-line\">No workshops this week.</p>}`"
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "tasks": {
+    "price": {
+      "nextSteps": [
+        "Read \"Providing and reading\" in the lesson.",
+        "Import `useContext` and `DiscountContext` in `Shop.tsx`.",
+        "Read the discount at the top of `Price`, and remove the `discount` prop from it, from its props type and from its tag in `ShopItem`.",
+        "The prices in the Browser panel stay full until the next task provides a discount."
+      ],
+      "hints": [
+        "Price is the only part of the shop that uses the discount. That is where it should come from the context.",
+        "`useContext` takes the context itself, the one exported from `discount.ts`, and returns the value of the nearest provider above, or the default. If `ShopItem` is underlined, it still passes `Price` a prop that `Price` no longer takes.",
+        "`export function Price({ pence }: { pence: number }) { const discount = useContext(DiscountContext); return ... }`, with `import { DiscountContext } from './discount.ts'`, and `<Price pence={item.pricePence} />` in `ShopItem`."
+      ]
+    },
+    "provide": {
+      "nextSteps": [
+        "Read \"What React says, and what it does not\" in the lesson.",
+        "In `ShopPage`, wrap the shelves in `DiscountContext` with a `value`.",
+        "Remove the `discount` prop from `Shelf` and `ShopItem`, where they take it, where they pass it and in their props types.",
+        "Tick Member in the Browser panel and watch every price."
+      ]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "tasks": {
+    "notice": {
+      "nextSteps": [
+        "Read the end of \"Return early\" in the lesson.",
+        "Write `Notice` below `RideList`, with its `text` prop and the type of it.",
+        "Return nothing at all when there is no text.",
+        "Import `notice` and `Notice` in `App.tsx`, and use them above the rides."
+      ],
+      "hints": [
+        "An empty paragraph is still on the page. When there is nothing to say, the component should put nothing there.",
+        "A component can return a value React draws as nothing. Both an empty string and a missing prop are falsy, and the type can say that a prop may be missing.",
+        "`Notice` takes `{ text }: { text?: string }`. Inside, `if (!text) return null`, then return the paragraph. In App: `<Notice text={notice} />`."
+      ]
+    }
+  }
+}

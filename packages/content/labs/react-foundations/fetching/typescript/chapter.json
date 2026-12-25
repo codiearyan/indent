@@ -1,0 +1,30 @@
+{
+  "tasks": {
+    "load": {
+      "nextSteps": [
+        "Read \"Asking for data\" and \"Async inside an effect\" in the lesson.",
+        "Write an async function inside the effect that calls `fetch` and then `json()`, and say that the data is a list of `Ride`.",
+        "Call it from the effect, and give the effect its dependency list.",
+        "Change the day in the Browser panel and watch the rides change."
+      ],
+      "hints": [
+        "Asking for data is talking to something outside React, so it belongs in an effect that runs again when the day changes.",
+        "`fetch` returns a promise of the answer, and the answer's `json()` returns a promise of the data. `await` both, inside an async function that the effect calls; the effect itself is not async. The data is `any` until you say what it holds.",
+        "`` useEffect(() => { async function load() { const response = await fetch(`/timetable/${day}.json`); const data: Ride[] = await response.json(); setRides(data) } load() }, [day]) ``."
+      ]
+    },
+    "failed": {
+      "nextSteps": [
+        "Read \"When it goes wrong\" in the lesson.",
+        "Check the answer's `ok` before reading its body.",
+        "Catch every failure, keep a problem in state, which is text or nothing, and switch loading off either way.",
+        "Pick Monday in the Browser panel: it has no file yet."
+      ],
+      "hints": [
+        "A request can fail in two ways, and `fetch` only rejects for one of them.",
+        "`response.ok` is false for an error status: throw an error yourself then, and one `catch` handles both. `finally` runs after either, which is a good place to switch loading off. If `setProblem` is underlined, the state was made from `null` alone and needs a type. Clear the problem when a new request goes out.",
+        "`if (!response.ok) throw new Error(...)` before `json()`, `catch { setProblem('The rides for this day could not be loaded.') }`, `finally { setLoading(false) }`, and `setProblem(null)` at the start of the effect, with `useState<string | null>(null)` for the problem."
+      ]
+    }
+  }
+}

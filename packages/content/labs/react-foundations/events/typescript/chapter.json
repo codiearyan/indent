@@ -1,0 +1,24 @@
+{
+  "tasks": {
+    "heard": {
+      "hints": [
+        "React hands your handler one argument that says what happened.",
+        "The event's `target` is the select itself, and a select's `value` is the option picked. If `event` is underlined, the function has a name of its own and needs the event's type.",
+        "`onChange={(event) => recordAnswer(event.target.value)}`"
+      ]
+    },
+    "ticket-button": {
+      "nextSteps": [
+        "Read \"Handlers as props\" in the lesson.",
+        "Write `TicketButton` below `Kiosk`, with a type for its two props.",
+        "Call `onChoose` with the kind when the button is pressed.",
+        "Use `TicketButton` in the kiosk's `map`, and check that the tickets still print."
+      ],
+      "hints": [
+        "The button should not know about the desk. It tells whoever drew it which ticket was chosen.",
+        "`onChoose` is a function from the props that takes the kind, and its type says so. Call it from a small function of the button's own. In the kiosk, hand `printTicket` over without calling it.",
+        "In the props type `onChoose: (kind: string) => void`, then `<button className=\"ticket\" onClick={() => onChoose(kind)}>{kind}</button>`, and in the kiosk `<TicketButton key={kind} kind={kind} onChoose={printTicket} />`."
+      ]
+    }
+  }
+}

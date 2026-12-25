@@ -1,0 +1,11 @@
+{
+  "tasks": {
+    "visits": {
+      "hints": [
+        "Mateo has a long history, so his visits take longer to come than Delphine's.",
+        "It is the same race as the search, with the member picked in place of the text typed. The effect's cleanup runs when another member is picked. If `chosen` is underlined in a function of your own inside the effect, read \"When you would rather use await\" in the lesson.",
+        "The same `ignore` flag in the visits effect, checked before `setVisits`."
+      ]
+    }
+  }
+}

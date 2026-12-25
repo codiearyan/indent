@@ -1,0 +1,56 @@
+{
+  "tasks": {
+    "hook": {
+      "nextSteps": [
+        "Read \"A hook is a function that calls hooks\" and \"What a hook returns\" in the lesson.",
+        "Copy the state and the effect from `Whereabouts` into a new exported function `useTramStop(number)`, with the imports they need, and give `number` a type.",
+        "Return the stop at the end, and write the return type: a stop, or nothing yet.",
+        "Leave the screens as they are for now: the next task changes them."
+      ],
+      "hints": [
+        "Everything the hook needs is already written, twice, in `Screens.tsx`.",
+        "A hook is a function whose name starts with `use` and which calls other hooks: here `useState` and `useEffect`, in the same order as in the component. What the component used from them, it now gets from the hook's return value. The parameter needs a type, and the return type says that there may be no stop yet.",
+        "`export function useTramStop(number: number): string | null { const [at, setAt] = useState<string | null>(null); useEffect(() => { setAt(null); return follow(number, setAt) }, [number]); return at }`, with the imports of `useEffect`, `useState` and `follow` at the top."
+      ]
+    },
+    "screens": {
+      "hints": [
+        "Each screen only needs the stop. Where does it get it once the copies are gone?",
+        "The hook returns what `at` was. One line in the place of each copy gives it back under the same name, and the rest of the component stays as it is. If the call in `PlatformSign` is underlined, look at where it stands: above the line about `null`, the number may still be `null`, and that is for the next task.",
+        "`const at = useTramStop(number)` where the state and the effect were, in `Whereabouts` and in `PlatformSign`, with `import { useTramStop } from './useTramStop.ts'`."
+      ],
+      "nextSteps": [
+        "Import `useTramStop` from `./useTramStop.ts` at the top of `Screens.tsx`.",
+        "In each screen, put one call of the hook where the state and the effect were. In `PlatformSign` that is still below the line about `null`: the next task moves it.",
+        "Remove the imports nothing uses any more.",
+        "Change trams in the Browser panel and read the console."
+      ]
+    },
+    "no-tram": {
+      "nextSteps": [
+        "Read \"The rules hooks follow\" in the lesson.",
+        "In the Browser panel, pick No tram for the platform, then a tram again, and read the console.",
+        "Let the hook accept `null` as well as a number, and in its effect, follow nothing when the number is `null`.",
+        "In `PlatformSign`, call the hook before the early return."
+      ],
+      "hints": [
+        "React matches a component's hooks by the order they are called. What happens to the sign's hooks on a draw that returns before reaching them?",
+        "Never call a hook less often: call it every time, and let it do nothing. An effect can return before it starts anything, and React still cleans up the run before it. If the call in `PlatformSign` is underlined, read what the hook's parameter accepts.",
+        "In the hook: `number: number | null` in the brackets, and `setAt(null); if (number === null) return; return follow(number, setAt)`. In `PlatformSign`: move `const at = useTramStop(number)` above `if (number === null)`."
+      ]
+    },
+    "board": {
+      "nextSteps": [
+        "Read the end of \"The rules hooks follow\" again.",
+        "Type the props of `DepartureBoard`, then map `numbers` to list items, with a key that belongs to each tram.",
+        "Let each item get its stop from a component that calls the hook once: `PlatformSign` already does.",
+        "Add the board to `App.tsx` and watch every tram move in the Browser panel."
+      ],
+      "hints": [
+        "A hook cannot be called once per item in a loop, because the number of items changes. A component can be drawn once per item.",
+        "Draw one `PlatformSign` inside each `li`. Each one calls `useTramStop` once for its own tram, so each has its own state. The key keeps that state with the right tram when the list changes.",
+        "`{ numbers }: { numbers: number[] }` for the props, and `<ul className=\"departures\">{numbers.map((number) => <li key={number}><PlatformSign number={number} /></li>)}</ul>`."
+      ]
+    }
+  }
+}
