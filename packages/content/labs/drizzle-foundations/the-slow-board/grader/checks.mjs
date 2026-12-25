@@ -174,6 +174,9 @@ export const checks = {
               return 'The deposits are added up, but the total is a text. Drizzle gives back what the database driver says for a sum, unless you tell it what to make of it.'
             if (value.some((row) => row?.member === 'Zed Bright'))
               return 'Zed has a tool out, but it is not due yet. Only members with something late belong in the list.'
+            const names = value.map((row) => row?.member)
+            if (new Set(names).size < names.length)
+              return 'A member is in the list more than once. One row stands for one member, with all their late tools in it. Look at what you group by.'
             const line = value.find((row) => row?.member === 'Orla Finch')
             if (line?.late === 3)
               return 'Orla has one late tool. The check also gave them a tool due today, which is still on time, and one that came back long ago.'
@@ -291,7 +294,8 @@ export const checks = {
     if (!results[0].passed) return results
     const again = inspect(dir, (db) => {
       try {
-        db.exec("INSERT INTO loans VALUES (9, 12, 8, '2025-03-02', '2025-03-09', '2025-03-08')")
+        // Back on a day it had come back before, because it was lent for an afternoon.
+        db.exec("INSERT INTO loans VALUES (9, 12, 8, '2025-02-08', '2025-02-15', '2025-02-08')")
       } catch (error) {
         return error.message
       }

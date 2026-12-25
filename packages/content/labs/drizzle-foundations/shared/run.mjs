@@ -32,7 +32,13 @@ function fill(rows) {
 
 const dump = () =>
   Object.fromEntries(
-    tables().map((table) => [table, own.prepare(`SELECT * FROM "${table}"`).all().map((r) => ({ ...r }))])
+    tables().map((table) => [
+      table,
+      own
+        .prepare(`SELECT * FROM "${table}"`)
+        .all()
+        .map((r) => ({ ...r }))
+    ])
   )
 
 // Every statement the learner's code hands to the database, whatever Drizzle call made it.
@@ -53,7 +59,9 @@ const problem = (e) => {
 }
 // JSON has no undefined, and a check has to tell it from null.
 const pack = (value) =>
-  value === undefined ? { kind: 'undefined' } : { kind: 'value', value: JSON.parse(JSON.stringify(value) ?? 'null') }
+  value === undefined
+    ? { kind: 'undefined' }
+    : { kind: 'value', value: JSON.parse(JSON.stringify(value) ?? 'null') }
 
 // A query nobody waited for may fail after its case; the other cases should still run.
 process.on('unhandledRejection', () => {})
@@ -68,7 +76,9 @@ for (const one of plan.cases) {
     if (typeof mod[one.fn] !== 'function') result = { missing: true }
     else {
       if (one.failOn) {
-        own.exec(`CREATE TRIGGER grader_stop BEFORE ${one.failOn} BEGIN SELECT RAISE(ABORT, 'disk full'); END`)
+        own.exec(
+          `CREATE TRIGGER grader_stop BEFORE ${one.failOn} BEGIN SELECT RAISE(ABORT, 'disk full'); END`
+        )
       }
       log = []
       result = pack(await mod[one.fn](...(one.args ?? [])))

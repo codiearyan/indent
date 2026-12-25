@@ -45,12 +45,12 @@ const describe = (value) =>
     ? `${value.name}: ${value.message}${value.cause instanceof Error ? `\n${value.cause.message}` : ''}`
     : String(value)
 
-async function send(base, { method = 'GET', path, json }) {
+async function send(base, { method = 'GET', path, json, raw = JSON.stringify(json) }) {
   try {
     const res = await fetch(base + path, {
       method,
-      headers: json === undefined ? {} : { 'content-type': 'application/json' },
-      body: json === undefined ? undefined : JSON.stringify(json),
+      headers: raw === undefined ? {} : { 'content-type': 'application/json' },
+      body: raw,
       signal: AbortSignal.timeout(3000)
     })
     const text = await res.text()
@@ -69,7 +69,10 @@ async function send(base, { method = 'GET', path, json }) {
   }
 }
 
-/** Plays `{ req, sql, rival }` cases on `rows`: `sql` runs before the request. */
+/**
+ * Plays `{ req, sql, rival }` cases on `rows`: `sql` runs before the request. Stops at the first
+ * request without an answer.
+ */
 export async function play(rows, cases) {
   const { db } = await import('../src/db.ts')
   const { createApp } = await import('../src/app.ts')
@@ -80,6 +83,8 @@ export async function play(rows, cases) {
   for (const name of ['error', 'log', 'warn', 'info']) {
     console[name] = (...parts) => logged.push(parts.map(describe).join(' '))
   }
+  // A promise nobody waited for fails after its case, and the other cases should still run.
+  process.on('unhandledRejection', (error) => logged.push(describe(error)))
   const server = app.listen(0, '127.0.0.1')
   try {
     await new Promise((resolve, reject) => server.once('listening', resolve).once('error', reject))
@@ -100,6 +105,8 @@ export async function play(rows, cases) {
         .all()
         .map((row) => ({ ...row }))
       results.push({ ...res, logged, loans })
+      // Waiting again for every case after this one would take longer than the check has.
+      if (res.error) break
     }
     return results
   } finally {

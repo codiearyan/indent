@@ -2,19 +2,40 @@
 import type { AddressInfo } from 'node:net'
 import { createApp } from './src/app.ts'
 
-const server = createApp().listen(0, '127.0.0.1')
+// Express prints the whole stack of an error nobody answers. The short form below is enough here.
+const app = createApp().set('env', 'test')
+const server = app.listen(0, '127.0.0.1')
 await new Promise((resolve) => server.once('listening', resolve))
 const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
 
+/** An answer on one line, or the page Express makes of an error, without the lines about Express. */
+const short = (text: string) =>
+  text.includes('<pre>')
+    ? text
+        .replace(/^[^]*<pre>|<\/pre>[^]*$/g, '')
+        .replaceAll('<br>', '\n')
+        .replaceAll('&nbsp;', ' ')
+        .replaceAll('&quot;', '"')
+        .replaceAll('&#39;', "'")
+        .split('\n')
+        .filter((line) => !/node_modules|node:internal/.test(line))
+        .join('\n ')
+    : text.length > 300
+      ? `${text.slice(0, 300)} ...`
+      : text
+
+console.log()
 async function ask(method: string, path: string, body?: unknown) {
+  console.log(`${method} ${path}${body ? ` ${JSON.stringify(body)}` : ''}`)
   const res = await fetch(base + path, {
     method,
     headers: { 'content-type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body)
-  })
-  const text = await res.text()
-  console.log(`${method} ${path}${body ? ` ${JSON.stringify(body)}` : ''}`)
-  console.log(`  ${res.status} ${text.length > 300 ? `${text.slice(0, 300)} ...` : text}`)
+    body: body === undefined ? undefined : JSON.stringify(body),
+    signal: AbortSignal.timeout(3000)
+  }).catch(() => undefined)
+  if (res) console.log(`  ${res.status} ${short(await res.text())}`)
+  else
+    console.log('  no answer within 3 seconds. Does every way through this route end in an answer?')
 }
 
 const loan = { toolId: 2, memberId: 4, on: '2026-06-15', dueOn: '2026-06-22' }

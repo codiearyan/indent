@@ -33,7 +33,7 @@
       "id": "search-tools",
       "title": "Search by a piece of the name",
       "file": "src/tools.ts",
-      "description": "Implement `searchTools(text)` under `// Task 2` in `src/tools.ts`. It returns every tool that has the text somewhere in its name, sorted by name.\n\n- Big and small letters are the same: `SAW` finds the `Circular saw`.\n- Every sign that is typed is just a sign. `%` finds the names with a percent sign in them, not every name, and the same goes for `_` and for the sign you escape with.\n\nThe database does the looking and the sorting can be done there too.\n\nThe check searches names of its own with letters, quotes, percent signs and other signs in them, and looks at the SQL your code sends.",
+      "description": "Implement `searchTools(text)` under `// Task 2` in `src/tools.ts`. It returns every tool that has the text somewhere in its name, sorted by name.\n\n- Big and small letters are the same: `SAW` finds the `Circular saw`.\n- Every sign that is typed is just a sign. `%` finds the names with a percent sign in them, not every name, and the same goes for `_` and for the sign you escape with.\n\nThe database does the looking, and it can do the sorting too.\n\nThe check searches names of its own with letters, quotes, percent signs and other signs in them, and looks at the SQL your code sends.",
       "nextSteps": [
         "Get it working for plain letters first: a pattern with the text in the middle.",
         "Sort by name, and run `npm run demo`. The search for `%` still finds every tool.",
@@ -43,7 +43,7 @@
       "hints": [
         "The lesson has a pattern for titles that start with a text. For a text somewhere in the name, what has to be allowed in front of it?",
         "Three signs need care: the percent sign, the underscore and the sign you escape with. Put your escape sign in front of each, and begin with the escape sign itself.",
-        "Make `plain` from `text` with three times `replaceAll`, the first one `replaceAll('!', '!!')`. Then the condition is ``sql`${tools.name} like ${...} escape '!'` ``, where the value is `plain` with a percent sign on both sides."
+        "Make `plain` from `text` by calling `replaceAll` three times, the first one `replaceAll('!', '!!')`. Then the condition is ``sql`${tools.name} like ${...} escape '!'` ``, where the value is `plain` with a percent sign on both sides."
       ],
       "docs": [
         { "title": "LIKE and ESCAPE in SQLite", "url": "https://www.sqlite.org/lang_expr.html#like" },

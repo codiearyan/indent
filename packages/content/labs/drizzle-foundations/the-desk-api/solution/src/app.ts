@@ -3,6 +3,7 @@
 // Task 3: take a tool back, and one answer for everything that breaks
 import express, { type ErrorRequestHandler, type Express, type Response } from 'express'
 import { brokenRule, FOREIGN_KEY } from './errors.ts'
+import { readJson } from './json.ts'
 import { lend, takeBack } from './loans.ts'
 import { tools } from './schema.ts'
 import { findTools, toolById } from './tools.ts'
@@ -16,7 +17,7 @@ const invalid = (res: Response, field: string) =>
 
 export function createApp(): Express {
   const app = express()
-  app.use(express.json())
+  app.use(readJson)
 
   // Task 1
   app.get('/tools', async (req, res) => {

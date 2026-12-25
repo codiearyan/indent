@@ -11,7 +11,7 @@
       "id": "first-migration",
       "title": "Write down the table as it is",
       "file": "src/schema.ts",
-      "description": "Until now `push` made the tools table, and nobody wrote down how. Have drizzle-kit make the first migration from `src/schema.ts` **as it is**, before anything changes, and call it `start`.\n\nYou end up with one folder in `drizzle/`, whose name ends in `_start`, with two files in it: `migration.sql` and `snapshot.json`. Open the SQL and read it: it is the table you know, in the database's own words.\n\nThe check runs your migration on an empty database, looks at the table it makes, and asks drizzle-kit whether anything is left to do.",
+      "description": "Until now `push` made the tools table, and nobody wrote down how. Have drizzle-kit make the first migration from `src/schema.ts` **as it is**, before anything changes, and call it `start`.\n\nYou end up with one folder in `drizzle/`, named after the moment you made it and the word `start`, with two files in it: `migration.sql` and `snapshot.json`. Open the SQL and read it: it is the table you know, in the database's own words.\n\nThe check runs your migration on an empty database, looks at the table it makes, and asks drizzle-kit whether anything is left to do.",
       "nextSteps": [
         "You write no code for this one: it is a command in the terminal. The lesson shows it for another table.",
         "Look at the new folder in the file list and open `migration.sql`.",

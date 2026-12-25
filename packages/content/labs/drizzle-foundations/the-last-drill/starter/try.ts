@@ -7,19 +7,19 @@ import { loans } from './src/schema.ts'
 const on = '2026-06-06'
 const dueOn = '2026-06-13'
 
-console.log('Somebody new, twice with the same e-mail:')
+console.log('\nSomebody new, twice with the same e-mail:')
 console.log(await join({ name: 'Ada Moss', email: 'ada@larkrise.example', joinedOn: on }))
 console.log(await join({ name: 'A. Moss', email: 'ada@larkrise.example', joinedOn: on }))
 
-console.log('Ines and Tom ask for the last drill at the same moment:')
+console.log('\nInes and Tom ask for the last drill at the same moment:')
 const answers = await Promise.all([
   lend({ toolId: 1, memberId: 1, on, dueOn }),
   lend({ toolId: 1, memberId: 2, on, dueOn })
 ])
 for (const answer of answers) console.log(answer)
 
-console.log('Wren wants the vice, the saw and the belt sander, or nothing:')
+console.log('\nWren wants the vice, the saw and the belt sander, or nothing:')
 console.log(await lendAll({ memberId: 3, toolIds: [7, 5, 8], on, dueOn }))
 
-console.log('Every loan in the file:')
+console.log('\nEvery loan in the file:')
 console.table(await db.select().from(loans))

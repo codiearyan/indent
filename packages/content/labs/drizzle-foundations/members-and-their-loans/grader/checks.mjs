@@ -74,9 +74,13 @@ const onError = (error) =>
     ? 'src/relations.ts does not load. The message below names the relation, and says what is wrong with it.'
     : /reading 'find/.test(error)
       ? 'db.query knows no tables. The relations from Task 1 have to reach drizzle in src/db.ts.'
-      : /Unknown relation/.test(error)
+      : /Unknown relation "/.test(error)
         ? 'A relation you ask for is not there. The message below says which one. Compare it with the names in src/relations.ts.'
-        : 'Your function threw an error. Its last line says what the database or Drizzle refused.'
+        : /Unknown relational/.test(error)
+          ? 'You use a name at a level that does not know it. The message below says which one. Which table do you stand on there, the member, the loan or the tool?'
+          : /Cannot convert undefined or null to object/.test(error)
+            ? 'A plain null stands where Drizzle wants a condition. A column with nothing in it needs a condition of its own, as in SQL.'
+            : 'Your function threw an error. Read it below.'
 
 /** The cases build on each other, so what comes after the first problem would only distract. */
 const upToFirstProblem = (results) => {
@@ -137,7 +141,13 @@ export const checks = {
           ok: (value) => ['loans', 'members', 'tools'].every((name) => value.includes(name)),
           hint: 'db.query knows no tables yet. Describing the relations is one half, and handing them to drizzle in src/db.ts is the other.'
         },
-        many('A member has loans', 'memberWithLoans', bram.id, [first, back, latest, oldest], 'A member'),
+        many(
+          'A member has loans',
+          'memberWithLoans',
+          bram.id,
+          [first, back, latest, oldest],
+          'A member'
+        ),
         one('A loan has a member', 'loanWithMember', 'member', bram),
         one('A loan has a tool', 'loanWithTool', 'tool', jigsaw),
         many('A tool has loans', 'toolWithLoans', jigsaw.id, [latest, oldest], 'A tool')
@@ -177,13 +187,24 @@ export const checks = {
             if (value === undefined || value === null) {
               return 'This member is in the library, and memberCard found nobody. Look at how you pick the member.'
             }
-            if (Array.isArray(value)) return 'memberCard should give back one member, and not a list.'
-            if (value.id !== bram.id) return 'This is the card of somebody else. Look at how you pick the member.'
-            if (!Array.isArray(value.loans)) return 'The card has no list called loans. Ask for the relation along with the member.'
+            if (Array.isArray(value))
+              return 'memberCard should give back one member, and not a list.'
+            if (value.id !== bram.id)
+              return 'This is the card of somebody else. Look at how you pick the member.'
+            if (!Array.isArray(value.loans))
+              return 'The card has no list called loans. Ask for the relation along with the member.'
             if (value.loans.length !== card.loans.length) {
-              return 'The number of loans is wrong. The card shows every loan of this member, returned or not, and nobody else\'s.'
+              return "The number of loans is wrong. The card shows every loan of this member, returned or not, and nobody else's."
             }
-            if (value.loans.some((l) => !same(l.tool, library.tools.find((x) => x.id === l.toolId)))) {
+            if (
+              value.loans.some(
+                (l) =>
+                  !same(
+                    l.tool,
+                    library.tools.find((x) => x.id === l.toolId)
+                  )
+              )
+            ) {
               return 'Each loan should come with its whole tool, under the key tool. Look at what you ask for inside loans.'
             }
             return same(sorted(value.loans), sorted(card.loans))
@@ -239,7 +260,8 @@ export const checks = {
           ok: (value) => same(value, expected),
           output: byLine,
           hint: ({ value }) => {
-            if (!Array.isArray(value)) return 'openCards should give back a list, one object per member.'
+            if (!Array.isArray(value))
+              return 'openCards should give back a list, one object per member.'
             if (value.some((m) => !same(Object.keys(m).sort(), ['loans', 'name']))) {
               return 'Each member should have two keys, name and loans, and nothing else. Say which columns you want.'
             }
@@ -248,8 +270,10 @@ export const checks = {
               return 'Somebody is in the list who has nothing out. A member belongs here because of a loan that is still open.'
             }
             const loans = value.flatMap((m) => m.loans)
-            if (names.length < 2) return 'A member who has a tool at home is missing. Look at how you pick the members.'
-            if (names.length > 2) return 'A member is in the list more than once. One card per member, with the loans inside.'
+            if (names.length < 2)
+              return 'A member who has a tool at home is missing. Look at how you pick the members.'
+            if (names.length > 2)
+              return 'A member is in the list more than once. One card per member, with the loans inside.'
             if (loans.length > library.loans.filter(open).length) {
               return 'A loan that came back is still on a card. Picking the members does not pick their loans: each has a condition of its own.'
             }
@@ -278,7 +302,10 @@ export const checks = {
           name: 'Only members with something out leave the database',
           file: PEEK,
           fn: 'openCards',
-          rows: { ...library, members: [...library.members, member(31, 'Edda Vale'), member(32, 'Finn Ash')] },
+          rows: {
+            ...library,
+            members: [...library.members, member(31, 'Edda Vale'), member(32, 'Finn Ash')]
+          },
           onError,
           ok: (rows) => rows <= library.loans.filter(open).length,
           output: ({ value }) =>

@@ -2,7 +2,7 @@
 
 ## What you will be able to do
 
-Until now one person at a time used your code. Larkrise has a second computer at the desk since last week, and two people can ask for the same thing in the same second. In this issue the database gets the last word. By the end you will be able to:
+Larkrise has a second computer at the desk since last week, and two people can ask for the same thing in the same second. In this issue the database gets the last word. By the end you will be able to:
 
 - put a rule in the database that holds for everybody who writes to it
 - turn a refusal of the database into an answer your code can give
@@ -16,9 +16,22 @@ It was a sunny Saturday, and both computers were busy.
 
 ## Why looking first is not enough
 
-The natural code looks first and writes after: is the drill in? Then lend it. Between those two lines there is a gap. If the other computer lends the drill in that gap, your look was right and your write is wrong. Making the gap smaller does not help. Only the database sees every write, so the rule belongs there.
+The natural code looks first and writes after: is the drill in? Then lend it. With two computers, this can happen:
 
-You know rules on a column, such as `notNull`. "No two rows alike" is a rule on an index. This garden society keeps one phone number per gardener, and one main plot each:
+| Odile's computer       | the other computer     |
+| ---------------------- | ---------------------- |
+| looks: the drill is in |                        |
+|                        | looks: the drill is in |
+| writes: Ines has it    |                        |
+|                        | writes: Tom has it     |
+
+Both looks were right, and the last write is wrong. See it happen with `npm run saturday`. It runs the code that was at the desk, for two people at once.
+
+Better code does not close the gap. You can look twice, or make the lines faster, and there is still a moment between the last look and the write. Neither computer can see what the other is about to do. Only the database sees every write, one after the other, so the rule belongs there. After Task 2, run `npm run saturday` again: the same code, and another ending.
+
+## A rule for every writer
+
+"No two rows alike" is a rule on an index. This garden society keeps one phone number per gardener, and one main plot each:
 
 ```ts
 export const gardeners = sqliteTable(
@@ -34,13 +47,13 @@ A `where` limits the rule to some of the rows. A gardener may have many plots, b
 uniqueIndex('one_main_plot').on(table.gardenerId).where(sql`${table.isMain} = 1`)
 ```
 
-Rows outside the condition are not in the index, so they never clash. `isNull(...)` works as a condition there too.
+Rows outside the condition never clash. `isNull(...)` works as a condition there too.
 
-There is also `.unique()` on the column itself. For a table that is in use, SQLite cannot add that later. drizzle-kit then writes a migration that builds the table again and throws the old one away, and the database refuses when other tables point at it. A unique index is added beside the table. So open the SQL before you run it. If it is not what you meant, and it has run nowhere yet, delete its folder and generate again.
+There is also `.unique()` on the column itself, but SQLite cannot add that to a table in use. drizzle-kit then builds the table again and drops the old one, and the database refuses when other tables point at it. A unique index is added beside the table. So read the SQL before you run it. If it is not what you meant and has run nowhere yet, delete its folder and generate again.
 
 ## A refusal is an answer
 
-When a rule is broken, the query throws. Drizzle wraps the error of the database in its own: the outside says which query failed, and `cause` says why. `src/errors.ts` has a small function that looks inside and gives you the number of the broken rule. Here is a harvest for a plot that may not exist:
+When a rule is broken, the query throws. Drizzle wraps the error of the database in its own, and `brokenRule` in `src/errors.ts` looks inside and gives you the number of the broken rule. Here is a harvest for a plot that may not exist:
 
 ```ts
 try {
@@ -52,7 +65,7 @@ try {
 }
 ```
 
-The last line matters as much as the one before it. You expected one error and you have an answer for it. A full disk is not "no such plot", so everything else goes on to whoever called you.
+The last line matters as much. A full disk is not "no such plot", so every error you did not expect goes on to whoever called you.
 
 Some rules are not about the row you write. Whether a plot is flooded is in the plots table, and there you do have to look first.
 
@@ -73,7 +86,7 @@ db.transaction((tx) => {
 })
 ```
 
-If the function ends, everything is kept. If it throws, everything is undone, the first box included. Leaving with `return` keeps what was written so far, so a refusal halfway has to leave with an error. Catch it outside the transaction if the caller should get an answer instead.
+If the function ends, everything is kept. If it throws, everything is undone. Leaving with `return` keeps what was written so far, so a refusal halfway has to leave with an error. Catch it outside the transaction if the caller should get an answer instead.
 
 Every query in there goes through `tx`, and none has an `await`. This database driver works at once: `.run()` runs a statement, `.get()` gives one row, `.all()` gives a list. The transaction ends when the function gives something back, and an `async` function gives back a promise the first time it waits. The writes after that would be on their own. That is why `npm run types` refuses it: "Sync drivers can't use async functions in transactions!"
 

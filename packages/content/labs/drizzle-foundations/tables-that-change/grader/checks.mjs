@@ -61,7 +61,12 @@ const has = (dir, name) => columns(dir).some((c) => c.name === name)
 const described = (dir) =>
   columns(dir)
     .map((c) =>
-      [c.name, c.type.toLowerCase(), c.notnull && 'NOT NULL', c.dflt_value && `DEFAULT ${c.dflt_value}`]
+      [
+        c.name,
+        c.type.toLowerCase(),
+        c.notnull && 'NOT NULL',
+        c.dflt_value && `DEFAULT ${c.dflt_value}`
+      ]
         .filter(Boolean)
         .join(' ')
     )
@@ -84,6 +89,10 @@ async function leftOver(t, dir) {
   const fresh = (await readdir(folder)).filter((name) => !before.includes(name))
   return ok && fresh.length === 0 ? undefined : said(output)
 }
+
+// A wrong column is easy to put right in schema.ts and then forgotten in the migration.
+const DRAFT = (name) =>
+  ` This is about what ${name} does. Nobody else has run it yet, so it is only a draft: once src/schema.ts is right, make it again as the lesson says.`
 
 const NONE = fail(
   'There is a migration',
@@ -230,14 +239,16 @@ export const checks = {
         name: 'The tools from before have a shelf',
         passed: after.every((row) => row.shelf === 'unsorted'),
         message:
-          'The task says which word the tools that are already there get, letter for letter. Look at what the database wrote down for them.',
+          'The task says which word the tools that are already there get, letter for letter. Look at what the database wrote down for them.' +
+          DRAFT(name),
         output: `After ${name}:\n${places(after)}`
       },
       {
         name: 'A shelf is never empty',
         passed: column.notnull === 1,
         message:
-          'The database would accept a tool with no shelf at all. The column should not allow that.',
+          'The database would accept a tool with no shelf at all. The column should not allow that.' +
+          DRAFT(name),
         output: table
       },
       {

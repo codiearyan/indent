@@ -2,7 +2,7 @@
 
 ## What you will be able to do
 
-Everything the desk can do lives in functions now. In this last issue you put a door in front of them, so that a phone can use them too. By the end you will be able to:
+In this last issue you put a door in front of your functions, so that a phone can use them too. By the end you will be able to:
 
 - turn the texts of a web request into values your queries can trust
 - give every refusal an answer with the right status, a refusal by the database included
@@ -14,11 +14,11 @@ A friend of Odile's is making a small app for the members.
 
 > **Odile:** People ring me to ask whether the ladder is in. The app could tell them, and they could take a tool and bring it back without queueing. But an app sends all sorts of things, I am told. If it sends nonsense, it should hear what was wrong. And if something breaks on our side, it need not hear our secrets.
 
-The queries are written: `src/tools.ts` and `lend` in `src/loans.ts` are the ones you know. What is missing is the part between them and the web.
+`findTools`, `toolById` and `lend` are written. What is missing is the part between them and the web.
 
 ## A route in Express
 
-Express calls your function when a request fits a method and an address. This is a route of a garden society:
+Express is a library that listens for web requests. You give it a method, an address and a function, and it calls the function when a request fits both. That is a **route**. This one belongs to a garden society:
 
 ```ts
 app.get('/plots/:number', async (req, res) => {
@@ -28,11 +28,15 @@ app.get('/plots/:number', async (req, res) => {
 })
 ```
 
-What the client sent is in three places: `req.params` for the parts of the address with a colon, `req.query` for what comes after the `?`, and `req.body` for the JSON of a POST. `res.json(value)` answers with status 200, and `res.status(...)` before it picks another one. After an answer, leave the function: the `return` in the third line does that.
+`req` is the request that came in. What the client sent is in three places: `req.params` for the parts of the address with a colon, `req.query` for what comes after the `?`, and `req.body` for the JSON of a POST. None of it is checked.
+
+`res` is your answer. `res.json(value)` sends it with status 200, and `res.status(...)` before it picks another one. Answer every request exactly once: without an answer the client keeps waiting, and after one you leave the function, as the `return` in the third line does.
+
+`app.use(...)` is for code that is not about one address. Express goes through `createApp` from top to bottom, so its place matters. `app.use(readJson)` stands before the routes: it fills `req.body`, and answers 400 by itself when a body is not JSON.
 
 ## Texts are not values
 
-In an address everything is text. `Number(req.params.number)` above trusts it too much: `Number('ten')` is `NaN`, and `Number('')` is `0`, which looks like a real answer. A filter given twice arrives as a list. So check first, and convert after:
+In an address everything is text. `Number(req.params.number)` trusts it too much: `Number('ten')` is `NaN`, and `Number('')` is `0`, which looks like a real answer. A filter given twice arrives as a list. So check first, and convert after:
 
 ```ts
 const digits = (text: unknown) =>
@@ -45,21 +49,23 @@ For a text that must be one of a few, the table knows the list. `plots.soil.enum
 const soil = plots.soil.enumValues.find((one) => one === req.query.soil)
 ```
 
-A filter that is missing and a filter that is wrong are two different things. The first is fine. The second gets a 400, with the name of the field, so whoever wrote the app knows where to look. Mind the `0` as well: it is a number like any other, and `if (metres)` skips it.
+A filter that is missing is fine. A filter that is wrong gets a 400, with the name of the field, so whoever wrote the app knows where to look. Mind the `0` as well: `if (metres)` skips it.
 
-A JSON body has real numbers, so there `Number.isInteger(value)` is the question. `isDay` in `src/values.ts` does the same for days. When a request has no body at all, `req.body` is `undefined`, and `req.body ?? {}` gives you something safe to take fields from.
+A JSON body has real numbers, so there `Number.isInteger(value)` is the question. `isDay` in `src/values.ts` does the same for days. Without a body, `req.body` is `undefined`, and `req.body ?? {}` gives you something safe to take fields from.
 
-## Every refusal has a status
+## Every answer has a status
 
+- **200**: it worked. **201**: it worked, and something new was made.
 - **400**: the request makes no sense.
 - **404**: the thing is not there.
 - **409**: it makes sense, but not in the state things are in.
+- **500**: something broke on our side.
 
-`lend` gives you some refusals as answers. One comes as an error: a tool or a member that is not there breaks a `FOREIGN_KEY` rule. You know `brokenRule` from the last issue, so you can give that one an answer and throw the rest again. Asking for the tool and the member before you lend is fine too.
+`lend` gives you some refusals as answers. One comes as an error: a tool or a member that is not there breaks a `FOREIGN_KEY` rule. `brokenRule` from the last issue finds it, and you throw the rest again. Asking for the tool and the member first is fine too.
 
 ## The condition goes into the change
 
-Two gardeners want plot 7, and only one can have it. Do not read it first and change it after. Say in the change what must still be true:
+Two gardeners want plot 7, and only one can have it. As with the last drill, looking first is not enough. Say in the change what must still be true:
 
 ```ts
 const [plot] = await db
@@ -69,7 +75,7 @@ const [plot] = await db
   .returning()
 ```
 
-The database does this in one go. The first gardener gets the row back. For the second nothing matches, nothing changes, and `plot` is `undefined`. Now you can look, calmly, at which reason it was: no such plot, or one that is taken.
+The first gardener gets the row back. For the second nothing matches, nothing changes, and `plot` is `undefined`. Now you can look at which reason it was: no such plot, or one that is taken.
 
 ## When something breaks
 
@@ -82,7 +88,7 @@ const onError: ErrorRequestHandler = (error, req, res, next) => {
 app.use(onError)
 ```
 
-The type comes from the same import as `Express`. The four parameters matter, used or not: that is how Express tells it from a route.
+The type comes from the same import as `Express`. Keep all four parameters, used or not: they are how Express tells it from a route.
 
 ## Your work in this issue
 

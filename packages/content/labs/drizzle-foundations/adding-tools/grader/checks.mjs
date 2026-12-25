@@ -13,7 +13,10 @@ const SQL = `CREATE TABLE tools (
 
 const COLUMNS = ['working', 'note', 'addedOn']
 const TYPE = { working: 'INTEGER', note: 'TEXT', addedOn: 'TEXT' }
-const WORDS = { TEXT: 'text', INTEGER: 'an integer column, as SQLite has no column for true and false' }
+const WORDS = {
+  TEXT: 'text',
+  INTEGER: 'an integer column, as SQLite has no column for true and false'
+}
 
 // Today by UTC or by the clock on the wall, and yesterday's for a check that runs at midnight.
 const isToday = (day) =>
@@ -26,9 +29,24 @@ const isToday = (day) =>
 const asTool = (row) => row && { ...row, working: row.working === 1 }
 const stored = (res, name) => asTool(res.tables.tools.find((row) => row.name === name))
 
-const early = { id: 40, name: 'Tile cutter', kind: 'hand', depositPence: 1800, working: true, note: null, addedOn: '2026-01-09' }
+const early = {
+  id: 40,
+  name: 'Tile cutter',
+  kind: 'hand',
+  depositPence: 1800,
+  working: true,
+  note: null,
+  addedOn: '2026-01-09'
+}
 const wrench = { name: 'Pipe wrench', kind: 'hand', depositPence: 1250 }
-const strimmer = { name: 'Strimmer', kind: 'garden', depositPence: 2650, working: false, note: 'Line runs out', addedOn: '2026-02-03' }
+const strimmer = {
+  name: 'Strimmer',
+  kind: 'garden',
+  depositPence: 2650,
+  working: false,
+  note: 'Line runs out',
+  addedOn: '2026-02-03'
+}
 
 const unfinished = (error) =>
   /no such column|has no column|NOT NULL constraint failed: tools\.(working|addedOn)/.test(error)
@@ -37,7 +55,10 @@ const unfinished = (error) =>
 
 function columnResults(columns, drizzleSaid) {
   const made = columns
-    .map((c) => `${c.name} ${c.type}${c.notnull ? ' NOT NULL' : ''}${c.dflt_value === null ? '' : ` DEFAULT ${c.dflt_value}`}`)
+    .map(
+      (c) =>
+        `${c.name} ${c.type}${c.notnull ? ' NOT NULL' : ''}${c.dflt_value === null ? '' : ` DEFAULT ${c.dflt_value}`}`
+    )
     .join('\n')
   return COLUMNS.map((name) => {
     const column = columns.find((c) => c.name === name)
@@ -160,9 +181,12 @@ export const checks = {
     const hint = (name) => (res) => {
       const { value, kind } = res
       const row = stored(res, name)
-      if (!row) return 'The tool is not in the table. A query is only sent when something awaits it.'
-      if (Array.isArray(value)) return 'A list came back. addTool adds one tool, so it should give back that tool itself.'
-      if (kind === 'undefined' || value === null) return 'The tool is in the table, but addTool gave nothing back.'
+      if (!row)
+        return 'The tool is not in the table. A query is only sent when something awaits it.'
+      if (Array.isArray(value))
+        return 'A list came back. addTool adds one tool, so it should give back that tool itself.'
+      if (kind === 'undefined' || value === null)
+        return 'The tool is in the table, but addTool gave nothing back.'
       if (Object.hasOwn(value, 'changes')) {
         return "This is SQLite's report about the insert, not the row. Look at how an insert can hand back the row it made."
       }
@@ -191,11 +215,11 @@ export const checks = {
           name: 'A card with everything on it is kept as it is',
           file: TOOLS,
           fn: 'addTool',
-          args: [strimmer],
+          args: [{ id: 17, ...strimmer }],
           rows: { tools: [early] },
           onError: unfinished,
           ok: (value, res) =>
-            same(value, { id: 41, ...strimmer }) && same(value, stored(res, strimmer.name)),
+            same(value, { id: 17, ...strimmer }) && same(value, stored(res, strimmer.name)),
           hint: hint(strimmer.name)
         }
       ]
@@ -255,8 +279,10 @@ export const checks = {
           fn: 'addTools',
           args: [[]],
           rows: { tools: [early] },
-          onError: () =>
-            'An empty box is no mistake, but your function threw an error for it. Read below what Drizzle says about a list with nothing in it.',
+          onError: (error) =>
+            /at least one value/.test(error)
+              ? 'An empty box is no mistake, but your function threw an error for it. Read below what Drizzle says about a list with nothing in it.'
+              : unfinished(error),
           output: (res) => `${show(res)}\nStatements sent: ${res.sql.length}`,
           ok: (value, res) => value === 0 && res.sql.length === 0 && res.tables.tools.length === 1,
           hint: (res) =>

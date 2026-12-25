@@ -10,11 +10,11 @@ Your code gives the right answers now. In this issue it learns to give them chea
 
 ## The request from Odile
 
-Larkrise has grown. There are 25 of every tool now, 40 members, and 2,000 loans in the file. Above the desk hangs a screen with every tool on it.
+Larkrise has grown. There are 25 of every tool now, 40 members, and 2,000 loans in the file. Above the desk hangs a screen with every tool on it, driven by the oldest computer they own.
 
 > **Odile:** The board was instant when we had eight tools. Now I open it and I can say good morning to somebody before it is there. Nothing on it is wrong, mind you. And while you are at it, the list of who is late takes its time as well.
 
-Run `npm run demo` first. It prints the board, and next to it what the board cost: how many statements were sent and how many rows came back.
+Run `npm run demo` first. On your computer it is quick, so do not wait to feel the problem. Read what is printed beside the board: how many statements were sent and how many rows came back.
 
 ## One question, not two hundred
 
@@ -26,7 +26,7 @@ for (const plot of await db.select().from(plots)) {
 }
 ```
 
-One statement for the plots, then one more for each plot. This is called the **N+1 problem**: N rows, N+1 statements. Each one is quick, but the number grows with the table. Here the database is a file beside your code. In most jobs it is another computer, and every statement is a trip there and back.
+One statement for the plots, then one more for each plot. This is called the **N+1 problem**: N rows, N+1 statements. Each one is quick, but the number grows with the table. Here the database is a file beside your code. In most jobs it is on another computer, and every statement is a trip there and back.
 
 The database can put the tables together itself. That is a join, in one statement:
 
@@ -54,7 +54,7 @@ const heaviest = await db
   .orderBy(desc(sum(harvests.grams)))
 ```
 
-The rows that come back are the answer, one per plot. You can join tables before you group, and use columns of all of them. Group by what makes a thing itself: two people can have one name, but never one id.
+The rows that come back are the answer, one per plot. You can join tables before you group, and use columns of all of them. Group by what makes a thing itself: two people can have one name, but never one id. All these functions come from `drizzle-orm`, and so does `lt`, which means less than.
 
 `mapWith(Number)` is there for a reason. Without it, `sum` gives you a text such as `'4200'`, because some databases have sums too large for a JavaScript number. The type `npm run types` sees is `number | null`: the sum of no rows at all is null.
 
@@ -66,7 +66,7 @@ Your query says what you want. The database decides how to find it, and `EXPLAIN
 SCAN harvests
 ```
 
-`SCAN` means it reads the whole table and looks at every row. An **index** is a second, sorted list of one column, with a pointer to each row, like the one at the back of a book. You describe it with the table, as the third argument:
+`SCAN` means it reads the whole table and looks at every row. An **index** is a second, sorted list of one column, with a pointer to each row, like the one at the back of a book. You describe it with the table, as the third argument, and `index` comes from the same import as `integer`:
 
 ```ts
 export const harvests = sqliteTable(

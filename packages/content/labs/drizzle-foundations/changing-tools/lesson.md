@@ -89,7 +89,7 @@ Two habits help. Write the `where` before you fill in the rest. And when you are
 
 ## Your work in this issue
 
-Everything is in `src/tools.ts`.
+Everything is in `src/tools.ts`. Import what you need from `drizzle-orm`, as before.
 
 1. `setWorking` marks a tool broken or fixed.
 2. `raiseDeposits` puts the deposit of one kind of tool up.

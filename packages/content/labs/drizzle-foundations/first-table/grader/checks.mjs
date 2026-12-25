@@ -1,3 +1,5 @@
+import { readFile, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { fail, inspect, judge, kit, same, sandbox, types } from '../../shared/checks-lib.mjs'
 
 const SCHEMA = 'src/schema.ts'
@@ -14,6 +16,29 @@ const chisel = { id: 31, name: 'Chisel set', kind: 'hand', depositPence: 1490 }
 
 const TYPE = { name: 'TEXT', kind: 'TEXT', depositPence: 'INTEGER' }
 const WORDS = { TEXT: 'text', INTEGER: 'a whole number' }
+
+/** Whether `Tool` grows with the table: a hand-written copy is right today and wrong tomorrow. */
+async function typeFollows(t) {
+  const dir = await t.sandbox({
+    'src/follows.check.ts': t.chapterPath('grader/types/follows.check.ts')
+  })
+  const file = join(dir, SCHEMA)
+  const source = await readFile(file, 'utf8')
+  const grown = source.replace(
+    /sqliteTable\(\s*(['"`])tools\1\s*,\s*\{/,
+    '$& graderColumn: integer(),'
+  )
+  await writeFile(file, grown)
+  const { output } = await t.typecheck(dir, ['src/follows.check.ts'])
+  const passed = grown === source || !output.includes('follows.check.ts')
+  return {
+    name: 'Tool follows the table',
+    passed,
+    message: passed
+      ? undefined
+      : 'Tool is right today, but it does not come from the table. The check gave the table one more column, and Tool knew nothing about it.'
+  }
+}
 
 export const checks = {
   async 'tools-table'(t) {
@@ -37,16 +62,20 @@ export const checks = {
     const made = columns.map((c) => `${c.name} ${c.type}${c.notnull ? ' NOT NULL' : ''}`).join('\n')
     const results = Object.entries(TYPE).map(([name, type]) => {
       const column = columns.find((c) => c.name === name)
-      const near = columns.find((c) => c.name.toLowerCase().replace(/_/g, '') === name.toLowerCase())
+      const near = columns.find(
+        (c) => c.name.toLowerCase().replace(/_/g, '') === name.toLowerCase()
+      )
       const message = !column
         ? near
           ? `The table has a column called ${near.name}. The rest of the code calls it ${name}, letter for letter.`
           : `The table has no column called ${name} yet.`
-        : column.type.toUpperCase() !== type
+        : !column.type.toUpperCase().startsWith(type)
           ? `${name} should hold ${WORDS[type]}. Look at which column function made it.`
           : !column.notnull
             ? `The database would accept a tool without a ${name}. A card always has one, so the column should not allow that.`
-            : undefined
+            : column.dflt_value !== null
+              ? `The database would take a tool without a ${name} and make one up. A card without it should be refused.`
+              : undefined
       return {
         name: `The column ${name}`,
         passed: message === undefined,
@@ -60,7 +89,8 @@ export const checks = {
       await types(t, SCHEMA, {
         'src/kinds.check.ts': {
           source: 'grader/types/kinds.check.ts',
-          message: 'kind should only accept the three kinds of the task, each spelled as it is there.'
+          message:
+            'kind should only accept the three kinds of the task, each spelled as it is there.'
         }
       })
     ]
@@ -75,7 +105,11 @@ export const checks = {
           file: TOOLS,
           fn: 'allTools',
           rows: { tools: [sander, rake, chisel] },
-          ok: (value) => same([...value].sort((a, b) => a.id - b.id), [sander, rake, chisel]),
+          ok: (value) =>
+            same(
+              [...value].sort((a, b) => a.id - b.id),
+              [sander, rake, chisel]
+            ),
           hint: ({ value }) =>
             !Array.isArray(value)
               ? 'allTools should give back a list with one object per tool. Look at what your function returns.'
@@ -121,15 +155,16 @@ export const checks = {
       ]
     })
     if (results.some((r) => !r.passed)) return results
-    return [
-      ...results,
-      await types(t, TOOLS, {
+    const [typed, follows] = await Promise.all([
+      types(t, TOOLS, {
         'src/tool.check.ts': {
           source: 'grader/types/tool.check.ts',
           message:
             'Tool should be exactly what a row of the tools table is: the same fields, the same types, and nothing missing. Take it from the table instead of writing it out, and finish Task 1 first.'
         }
-      })
-    ]
+      }),
+      typeFollows(t)
+    ])
+    return typed.passed ? [...results, typed, follows] : [...results, typed]
   }
 }

@@ -1,7 +1,7 @@
 {
   "id": "the-last-drill",
   "title": "The last drill",
-  "files": ["src/schema.ts", "src/members.ts", "src/loans.ts", "src/errors.ts", "try.ts", "src/seed.ts"],
+  "files": ["src/schema.ts", "src/members.ts", "src/loans.ts", "src/errors.ts", "try.ts", "saturday.ts", "src/seed.ts"],
   "terminal": {
     "description": "A shell in your workspace. The demo migrates an empty database and plays a busy day at the desk.",
     "suggestedCommand": "npm run demo"
@@ -34,12 +34,12 @@
       "id": "lend",
       "title": "Lend a tool only once",
       "file": "src/loans.ts",
-      "description": "A tool can be lent many times, but it can only be out once.\n\n- In `src/schema.ts`, add a rule to `loans` that a tool has at most one loan with no `returnedOn`, and make its migration.\n- In `src/loans.ts`, implement `lend({ toolId, memberId, on, dueOn })`. It adds the loan, with `on` as the day it was lent, and gives back one of:\n  - `{ loan }`, the whole new row\n  - `{ problem: 'out' }` when the tool is out\n  - `{ problem: 'broken' }` when the tool does not work\n\nA tool or a member that is not there is none of these. The database refuses such a loan, and that error goes on.\n\nThe check lends tools of its own, once while the other computer lends the same tool just before you.",
+      "description": "A tool can be lent many times, but it can only be out once.\n\n- In `src/schema.ts`, add a rule to `loans` that a tool has at most one loan with no `returnedOn`, and make its migration.\n- In `src/loans.ts`, implement `lend({ toolId, memberId, on, dueOn })`. It adds the loan, with `on` as the day it was lent, and gives back one of:\n  - `{ loan }`, the whole new row\n  - `{ problem: 'out' }` when the tool is out\n  - `{ problem: 'broken' }` when the tool does not work\n\nA tool or a member that is not there is none of these. The database refuses such a loan, and that error goes on.\n\nThe check lends tools of its own, once while another computer lends the same tool just after your code has looked.",
       "nextSteps": [
-        "Write the rule as an index on the loans, and say which loans it is about.",
+        "Run `npm run saturday` and see how both get the drill. Then write the rule as an index on the loans, and say which loans it is about.",
         "Generate the migration and read it.",
         "Which of the two problems can the loans table know about? The other one needs a look at another table.",
-        "Run `npm run demo`: Ines and Tom ask for the same drill at the same moment."
+        "Run `npm run saturday` and `npm run demo` again: Ines and Tom ask for the same drill at the same moment."
       ],
       "hints": [
         "The rule is like the one about main plots in the lesson: unique, but only among some of the rows. Which loans count here?",

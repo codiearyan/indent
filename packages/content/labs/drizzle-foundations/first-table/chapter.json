@@ -84,10 +84,10 @@
       "id": "tool-type",
       "title": "Take the type from the table",
       "file": "src/tools.ts",
-      "description": "Two small pieces that belong together:\n\n- in `src/schema.ts`, make `Tool` the type of one row of the `tools` table, taken from the table and not written out by hand\n- in `src/tools.ts`, implement `shelfLabel(tool)`, which returns the text for the shelf, such as `Step ladder (hand), deposit £20.00`\n\nThe deposit is kept in pence and shown in pounds, always with two digits after the point.\n\nThe check makes the labels of tools of its own, and has TypeScript compare `Tool` with the table.",
+      "description": "Two small pieces that belong together:\n\n- in `src/schema.ts`, make `Tool` the type of one row of the `tools` table, taken from the table and not written out by hand\n- in `src/tools.ts`, implement `shelfLabel(tool)`, which returns the text for the shelf, such as `Step ladder (hand), deposit £20.00`\n\nThe deposit is kept in pence and shown in pounds, always with two digits after the point.\n\nThe check makes the labels of tools of its own, has TypeScript compare `Tool` with the table, and gives the table one more column to see whether `Tool` follows.",
       "nextSteps": [
         "Replace `unknown` in `src/schema.ts` with the type of a row.",
-        "Run `npm run types`: it knows the fields of a tool now.",
+        "Use a field of `tool` and run `npm run types`: it knows them now, and stops at a misspelled one.",
         "Build the text from the name, the kind and the deposit.",
         "Run `npm run demo` and read the labels."
       ],

@@ -112,7 +112,7 @@ const onError = (error) =>
     ? 'A number comes back as a BigInt, such as 3n. That is what this driver gives for raw SQL in a select. Use the counting function of Drizzle, or tell the raw SQL that it holds a number.'
     : /no such column|undefined|null \(/i.test(error)
       ? 'Your function threw an error. When it is about a column of loans, look at the table from Task 1 first.'
-      : 'Your function threw an error. Its last line says what the database or Drizzle refused.'
+      : 'Your function threw an error. Read it below.'
 
 /** The cases build on each other, so what comes after the first problem would only distract. */
 async function finish(t, results) {
@@ -149,7 +149,8 @@ export const checks = {
       )
     }
     const run = async (which) => {
-      for (const name of which) await cp(join(waiting, name), join(folder, name), { recursive: true })
+      for (const name of which)
+        await cp(join(waiting, name), join(folder, name), { recursive: true })
       return kit(t, dir, 'migrate')
     }
     const before = await run(GIVEN)
@@ -194,7 +195,12 @@ export const checks = {
     const shape = Object.keys(COLUMNS).map((name) => {
       const message = columnProblem(columns, name)
       return message
-        ? { name: `The column ${name}`, passed: false, message, output: `The loans table:\n${made}` }
+        ? {
+            name: `The column ${name}`,
+            passed: false,
+            message,
+            output: `The loans table:\n${made}`
+          }
         : { name: `The column ${name}`, passed: true }
     })
     if (shape.some((r) => !r.passed)) return shape
@@ -210,6 +216,40 @@ export const checks = {
           'A tool that is there can be lent to a member who is there',
           'The database refused a loan where everything is right. Follow each reference: which column of which table does it point at?',
           `A loan of tool ${jigsaw.id} to member ${anya.id}, who are both there\n${refusal}`
+        )
+      ]
+    }
+    // The same tool again after it came back, and nothing said about returnedOn.
+    const { returnedOn, ...later } = loan(2, jigsaw.id, bram.id, '2026-02-12', '2026-02-19')
+    const lentAgain = inspect(dir, (db) => {
+      db.exec('BEGIN')
+      try {
+        insert(db, 'loans', { ...good, returnedOn: '2026-02-09' })
+        insert(db, 'loans', later)
+        return { back: db.query('SELECT returnedOn FROM loans WHERE id = 2')[0].returnedOn }
+      } catch (error) {
+        return { refusal: error.message }
+      } finally {
+        db.exec('ROLLBACK')
+      }
+    })
+    if (lentAgain.refusal) {
+      return [
+        ...shape,
+        ...fail(
+          'A tool can be lent again',
+          'The database refused the second loan of a tool that had come back. Over the years a tool has many loans, and so has a member. Which column says otherwise?',
+          `Tool ${jigsaw.id}, lent, returned, and lent again\n${lentAgain.refusal}`
+        )
+      ]
+    }
+    if (lentAgain.back !== null) {
+      return [
+        ...shape,
+        ...fail(
+          'returnedOn is empty while the tool is out',
+          'A new loan that says nothing about returnedOn should have nothing in it. The database fills something in.',
+          `A new loan has returnedOn ${JSON.stringify(lentAgain.back)}`
         )
       ]
     }
@@ -300,7 +340,9 @@ export const checks = {
           rows: openLoans,
           onError,
           ok: (value, res) =>
-            reads(res).length === 1 && /null/i.test(res.sql.join()) && /order\s+by/i.test(res.sql.join()),
+            reads(res).length === 1 &&
+            /null/i.test(res.sql.join()) &&
+            /order\s+by/i.test(res.sql.join()),
           output: (res) => `The SQL that was sent:\n${res.sql.join('\n\n')}`,
           hint: (res) =>
             reads(res).length > 1
@@ -356,17 +398,19 @@ export const checks = {
           onError,
           ok: (value) => same(value, expected),
           hint: ({ value }) => {
-            if (!Array.isArray(value)) return 'loanCounts should give back a list, one object per tool.'
+            if (!Array.isArray(value))
+              return 'loanCounts should give back a list, one object per tool.'
             if (value.some((row) => !same(Object.keys(row).sort(), ['times', 'tool']))) {
               return 'Each line should have two keys, tool and times, and nothing else. Look at what you select.'
             }
-            if (value.some((row) => typeof row.times !== 'number')) return 'times should be a number.'
+            if (value.some((row) => typeof row.times !== 'number'))
+              return 'times should be a number.'
             if (value.length === 1) {
               return 'All the tools ended up in one line. Counting makes one number of all the rows, until you say per what it should count.'
             }
             const times = (name) => value.find((row) => row.tool === name)?.times
             if (value.length < expected.length) {
-              return times('Mallet') === undefined
+              return times('Mallet') === undefined && times('Anvil') === undefined
                 ? 'Two tools in this library were never lent, and they are missing. Which kind of join keeps a tool that has no loan?'
                 : 'Not every tool is in the list. Look at what you group by.'
             }
@@ -410,7 +454,9 @@ export const checks = {
           rows: busy,
           onError,
           ok: (value, res) =>
-            reads(res).length === 1 && /count|sum/i.test(res.sql.join()) && /order\s+by/i.test(res.sql.join()),
+            reads(res).length === 1 &&
+            /count|sum/i.test(res.sql.join()) &&
+            /order\s+by/i.test(res.sql.join()),
           output: (res) => `The SQL that was sent:\n${res.sql.join('\n\n')}`,
           hint: (res) =>
             reads(res).length > 1

@@ -31,9 +31,9 @@ const plain = (html) =>
     .trim()
     .slice(0, 200)
 
-const show = ({ method = 'GET', path, json }, res) =>
+const show = ({ method = 'GET', path, json, raw = JSON.stringify(json) }, res) =>
   [
-    `${method} ${path}${json === undefined ? '' : ` ${JSON.stringify(json)}`}`,
+    `${method} ${path}${raw === undefined ? '' : ` ${raw}`}`,
     res.error ??
       `-> ${res.status} ${res.json === undefined ? plain(res.text) : res.text.slice(0, 500)}`,
     ...(res.logged.length
@@ -66,12 +66,9 @@ async function requests(t, cases) {
     cases.map(({ req, sql, rival }) => ({ req, sql, rival }))
   ])
   if (!r.ok)
-    return fail(
-      'The app starts',
-      'The check could not start your app. Read the error below.',
-      r.error
-    )
-  const unwritten = cases.findIndex(
+    return fail('The app runs', 'The check could not run your app. Read the error below.', r.error)
+  const played = cases.slice(0, r.value.length)
+  const unwritten = played.findIndex(
     (c, i) => !c.broken && /Not implemented/.test(r.value[i].logged.join() + r.value[i].text)
   )
   if (unwritten >= 0) {
@@ -81,7 +78,7 @@ async function requests(t, cases) {
       `${method} ${path} still ends in 'Not implemented'. Replace that line with your code.`
     )
   }
-  return cases.map((c, i) => {
+  return played.map((c, i) => {
     const res = r.value[i]
     const said = res.logged.join('\n')
     let passed = false
@@ -95,6 +92,9 @@ async function requests(t, cases) {
       passed = false
       message =
         'The answer was sent, and then the code went on and tried to answer again. Once a handler has answered, leave it.'
+    } else if (res.error) {
+      message =
+        'This request never got an answer, so whoever sent it keeps waiting. Every way through a route has to end in one.'
     } else if (!passed) {
       message =
         !c.broken && res.status === 500
@@ -252,9 +252,11 @@ export const checks = {
           }) &&
           res.loans.some((loan) => same(loan, res.json)),
         hint: (res) =>
-          res.status === 201
-            ? 'The body should be the new loan itself, as the table has it.'
-            : 'This tool is in and works, so the loan should be made and the answer should be 201.'
+          res.status === 201 && res.json === undefined
+            ? 'The answer has the right status and nothing in it. Does your code wait until the tool is lent?'
+            : res.status === 201
+              ? 'The body should be the new loan itself, as the table has it.'
+              : 'This tool is in and works, so the loan should be made and the answer should be 201.'
       },
       {
         name: 'A tool that is out',
@@ -314,6 +316,13 @@ export const checks = {
           res.status === 400 && res.json?.error?.code === 'invalid' && res.loans.length === 3,
         broken: true,
         hint: 'This request has no body, and then req.body is undefined in Express. That is a wrong request, so the answer should be 400.'
+      },
+      {
+        name: 'A body that is not JSON',
+        req: { method: 'POST', path: '/loans', raw: '{ "toolId": 31, "memberId": ' },
+        ok: (res) => isError(res, 400, 'invalid', 'body') && res.loans.length === 3,
+        broken: true,
+        hint: 'This body stops in the middle, so it is not JSON. src/json.ts answers that for you, as long as createApp uses it before the routes.'
       },
       {
         name: 'A disk that is full is not a missing tool',

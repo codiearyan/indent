@@ -88,6 +88,8 @@ db.select({ name: patients.name, visits: count(visits.id) })
 
 What you put between the brackets of `count` matters. `count()` counts rows, and P. Lindh has one row. `count(visits.id)` counts the rows where that column holds something, and P. Lindh has none.
 
+To sort by the number, give `orderBy` the same `count(...)` again, with `asc` or `desc` around it if you like.
+
 Group by the id rather than the name. Two patients can both be called M. Oduya, and a name would melt them into one.
 
 ## Your work in this issue

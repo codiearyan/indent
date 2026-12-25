@@ -2,13 +2,14 @@
 // Task 2: lend a tool
 // Task 3: take a tool back, and one answer for everything that breaks
 import express, { type Express } from 'express'
+import { readJson } from './json.ts'
 import { lend, takeBack } from './loans.ts'
 import { findTools, toolById } from './tools.ts'
 import { isDay } from './values.ts'
 
 export function createApp(): Express {
   const app = express()
-  app.use(express.json())
+  app.use(readJson)
 
   // Task 1
   app.get('/tools', async (req, res) => {

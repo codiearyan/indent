@@ -51,7 +51,9 @@ npx drizzle-kit push
 
 It finds both through `drizzle.config.ts`. At Larkrise the database is one file, `library.db`, and `src/db.ts` opens it with the SQLite that is built into Node. There is no server to start.
 
-`npm run push` in this workspace is the same command. The demo starts from an empty file every time, pushes your table, fills it with Odile's cards and prints what your code reads.
+`npm run push` in this workspace is the same command. When the table already has rows and your change would cost them, it stops and asks first. Here you can say yes: the cards are safe in `src/cards.ts`.
+
+The demo starts from an empty file every time, pushes your table, fills it with Odile's cards and prints what your code reads.
 
 ## Rows with a type
 
@@ -76,4 +78,4 @@ If you wrote the type by hand instead, it would be right today. The first time s
 2. In `src/tools.ts`, write `allTools`. Run `npm run demo`.
 3. Take the type `Tool` from the table, and use it to write `shelfLabel`.
 
-`npm run types` checks the types of the whole workspace. It complains until all three tasks are done, so read the lines about the file you are in.
+`npm run types` checks the types of the whole workspace. It complains until the first two tasks are done, so read the lines about the file you are in.

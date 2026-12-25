@@ -77,6 +77,14 @@ const accepts = (dir, sql) =>
     }
   })
 
+/** What to say when the broken rule was not turned into an answer. */
+const uncaught = (text) => (error) =>
+  /UNIQUE/.test(error)
+    ? text
+    : /circular/.test(error)
+      ? 'What comes back holds a query that never ran, not the row. A query runs when something waits for it.'
+      : undefined
+
 const asRow = (value) => value !== null && typeof value === 'object'
 
 export const checks = {
@@ -103,6 +111,7 @@ export const checks = {
           fn: 'join',
           args: [bo],
           rows: { members: [orla] },
+          onError: uncaught(undefined),
           ok: (value, res) =>
             same(value, { member: { id: value.member.id, ...bo } }) &&
             res.tables.members.length === 2 &&
@@ -118,8 +127,9 @@ export const checks = {
           rows: { members: [orla] },
           ok: (value, res) =>
             same(value, { problem: 'email_taken' }) && res.tables.members.length === 1,
-          onError: () =>
-            'The database refused the second member, as it should, and the error went on to whoever called join. Turn that one error into the answer the task describes.',
+          onError: uncaught(
+            'The database refused the second member, as it should, and the error went on to whoever called join. Turn that one error into the answer the task describes.'
+          ),
           hint: "This e-mail belongs to another member, so join should give back { problem: 'email_taken' } and leave the table as it was.",
           output: after('members')
         },
@@ -130,8 +140,9 @@ export const checks = {
           args: [bo],
           rows: { members: [orla] },
           ok: (value) => same(value, { problem: 'email_taken' }),
-          onError: () =>
-            'The check let another computer add the same e-mail right before your INSERT. Looking first did not see it, the database refused your row, and nobody turned that error into an answer.',
+          onError: uncaught(
+            'The check let another computer add the same e-mail right before your INSERT. Looking first did not see it, the database refused your row, and nobody turned that error into an answer.'
+          ),
           hint: "The check let another computer add the same e-mail right before your INSERT, so the answer should be { problem: 'email_taken' }.",
           output: after('members')
         },
@@ -173,7 +184,7 @@ export const checks = {
         name: 'The database refuses a second open loan of a tool',
         passed: !accepts(dir, second),
         message:
-          'After your migrations, the database still takes a loan of a tool that is out. Put that rule on the loans table in src/schema.ts, with its migration. A check in your code alone cannot see what the other computer does in the meantime.',
+          'After your migrations, the database still takes a loan of a tool that another member has. That rule belongs on the loans table in src/schema.ts, with its migration. If you wrote one, ask what has to be alike before it says no: the member may differ, and two empty values never count as alike.',
         output: `${second}\nThe database accepted this row, and tool 47 had an open loan already.`
       },
       {
@@ -218,13 +229,17 @@ export const checks = {
         ask(lathe.id, {
           name: 'A tool that came back can be lent too',
           ok: (value, res) => lent(value, res, lathe.id),
-          hint: 'The mini lathe was lent before and is back, so it can go out again. Look at which loans you count as open.'
+          hint: ({ value }) =>
+            value?.loan
+              ? 'The mini lathe was lent before and is back. It was lent again, and something in the new row is not what was asked for: the tool, the member, the day it was lent and the day it is due.'
+              : 'The mini lathe was lent before and is back, so it can go out again. Look at which loans you count as open.'
         }),
         ask(scythe.id, {
           name: 'A tool that is out is refused',
           ok: refuses('out'),
-          onError: () =>
-            'The scythe is out and the database refused a second loan, and the error went on to whoever called lend. Turn that one error into the answer the task describes.',
+          onError: uncaught(
+            'The scythe is out and the database refused a second loan, and the error went on to whoever called lend. Turn that one error into the answer the task describes.'
+          ),
           hint: ({ value, tables }) =>
             tables.loans.length > 2
               ? 'The scythe is out, and it was lent a second time.'
@@ -244,8 +259,9 @@ export const checks = {
           name: 'Two desks, one tool: only one of them gets it',
           file: RIVAL,
           ok: (value) => same(value, { problem: 'out' }),
-          onError: () =>
-            'The check let another computer lend the same tool right before your INSERT. Your look beforehand did not see it, the database refused your loan, and nobody turned that error into an answer.',
+          onError: uncaught(
+            'The check let another computer lend the same tool right before your INSERT. Your look beforehand did not see it, the database refused your loan, and nobody turned that error into an answer.'
+          ),
           hint: "The check let another computer lend the same tool right before your INSERT, so the answer should be { problem: 'out' }."
         }),
         ask(awl.id, {

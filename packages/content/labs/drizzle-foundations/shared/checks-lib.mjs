@@ -52,7 +52,11 @@ export function inspect(dir, read) {
   const db = new DatabaseSync(join(dir, 'library.db'))
   try {
     return read({
-      query: (sql, ...params) => db.prepare(sql).all(...params).map((row) => ({ ...row })),
+      query: (sql, ...params) =>
+        db
+          .prepare(sql)
+          .all(...params)
+          .map((row) => ({ ...row })),
       exec: (sql) => db.exec(sql)
     })
   } finally {
@@ -89,7 +93,11 @@ export async function judge(t, { sql, dir, cases }) {
   const at = dir ?? (await sandbox(t, sql))
   const { results, crashed } = await run(t, at, cases)
   if (crashed) {
-    return fail('Your code runs', 'The check could not run your code. Read the error below.', crashed)
+    return fail(
+      'Your code runs',
+      'The check could not run your code. Read the error below.',
+      crashed
+    )
   }
   const missing = results.findIndex((res) => res.missing)
   if (missing >= 0) {
@@ -101,6 +109,14 @@ export async function judge(t, { sql, dir, cases }) {
     return fail(
       `${fn} is written`,
       `Something ${fn} runs in ${file} still throws 'Not implemented'. Replace that line with your code.`
+    )
+  }
+  const unread = results.findIndex((res) => /^(SyntaxError|ParseError)/.test(res.error ?? ''))
+  if (unread >= 0) {
+    return fail(
+      'Node can read your file',
+      `Node stopped while it read ${cases[unread].file} or a file it imports. Look for a bracket, a quote or a comma that is missing, or run it in your terminal to see the line.`,
+      results[unread].error
     )
   }
   return cases.map((c, i) => {
@@ -119,9 +135,11 @@ export async function judge(t, { sql, dir, cases }) {
       message: passed
         ? undefined
         : res.error && !c.throws
-          ? (c.onError?.(res.error) ?? 'Your function threw an error. Its last line says what the database or Drizzle refused.')
+          ? (c.onError?.(res.error) ?? 'Your function threw an error. Read it below.')
           : hint,
-      output: passed ? undefined : clip(`${called(c)}\n${res.error ?? c.output?.(res) ?? show(res)}`)
+      output: passed
+        ? undefined
+        : clip(`${called(c)}\n${res.error ?? c.output?.(res) ?? show(res)}`)
     }
   })
 }
@@ -149,14 +167,20 @@ export async function types(t, file, extra = {}) {
         : extra[first.path].message
       : undefined,
     output: first
-      ? errors.filter((e) => e.path === file).slice(0, 3).map((e) => `${e.path}:${e.line} ${e.text}`).join('\n') || undefined
+      ? errors
+          .filter((e) => e.path === file)
+          .slice(0, 3)
+          .map((e) => `${e.path}:${e.line} ${e.text}`)
+          .join('\n') || undefined
       : undefined
   }
 }
 
 async function compile(t, extra) {
   const dir = await t.sandbox(
-    Object.fromEntries(Object.entries(extra).map(([path, { source }]) => [path, t.chapterPath(source)]))
+    Object.fromEntries(
+      Object.entries(extra).map(([path, { source }]) => [path, t.chapterPath(source)])
+    )
   )
   await writeFile(
     join(dir, 'tsconfig.check.json'),
@@ -174,9 +198,13 @@ async function compile(t, extra) {
       include: ['*.ts', 'src', ...Object.keys(extra)]
     })
   )
-  const r = await t.node(dir, [bin(dir, 'typescript', 'bin/tsc'), '-p', 'tsconfig.check.json', '--pretty', 'false'], {
-    timeoutMs: 40000
-  })
+  const r = await t.node(
+    dir,
+    [bin(dir, 'typescript', 'bin/tsc'), '-p', 'tsconfig.check.json', '--pretty', 'false'],
+    {
+      timeoutMs: 40000
+    }
+  )
   return r.stdout.split(/\r?\n/).flatMap((line) => {
     const m = /^(.+?)\((\d+),\d+\): error TS\d+: (.*)$/.exec(line)
     return m ? [{ path: m[1].replaceAll('\\', '/'), line: Number(m[2]), text: m[3] }] : []

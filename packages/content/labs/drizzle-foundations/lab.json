@@ -25,6 +25,11 @@
       "title": "The shape of an object",
       "lab": "typescript-foundations",
       "chapter": "object-types"
+    },
+    {
+      "title": "HTTP requests",
+      "lab": "how-the-web-works",
+      "chapter": "requests"
     }
   ],
   "parts": [
