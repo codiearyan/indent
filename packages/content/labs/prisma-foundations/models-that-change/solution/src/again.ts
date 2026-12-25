@@ -4,6 +4,7 @@
 import { spawnSync } from 'node:child_process'
 import { readdirSync, readFileSync, rmSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { emptyLocalDatabase } from 'prisma/local-database'
 
 const FOLDER = 'migrations/app'
 const prisma = fileURLToPath(new URL('./cli.mjs', import.meta.resolve('prisma/package.json')))
@@ -36,7 +37,7 @@ if (process.argv.includes('--undo')) {
   }
 }
 
-rmSync('.indent/database', { recursive: true, force: true })
+emptyLocalDatabase()
 if (migrations.length === 0) {
   rmSync(`${FOLDER}/refs`, { recursive: true, force: true })
   console.log('The database is empty, and there is no migration to run on it.')

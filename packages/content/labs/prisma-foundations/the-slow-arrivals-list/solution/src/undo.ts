@@ -3,6 +3,7 @@
 import { spawnSync } from 'node:child_process'
 import { readdirSync, readFileSync, rmSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { emptyLocalDatabase } from 'prisma/local-database'
 
 const FOLDER = 'migrations/app'
 // These came with the issue, and the database at Skylark has them already.
@@ -24,6 +25,6 @@ if (!newest) {
   const { status, stderr } = spawnSync(process.execPath, args, { encoding: 'utf8' })
   if (status !== 0) throw new Error(stderr)
   rmSync(`${FOLDER}/${newest.name}`, { recursive: true })
-  rmSync('.indent/database', { recursive: true, force: true })
+  emptyLocalDatabase()
   console.log(`Threw away ${newest.name}. Correct the contract, then emit, plan and migrate again.`)
 }
