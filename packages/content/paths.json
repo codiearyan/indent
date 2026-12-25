@@ -90,7 +90,8 @@
           "sql-foundations",
           "sql-basics",
           "sql-bug-hunts",
-          "drizzle-foundations"
+          "drizzle-foundations",
+          "prisma-foundations"
         ]
       },
       {
@@ -208,6 +209,7 @@
           "sql-basics",
           "sql-bug-hunts",
           "drizzle-foundations",
+          "prisma-foundations",
           "build-a-key-value-database"
         ]
       },

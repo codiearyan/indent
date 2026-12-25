@@ -1,7 +1,14 @@
 {
   "id": "first-model",
   "title": "A first model",
-  "files": ["src/prisma/contract.prisma", "src/pitches.ts", "try.ts", "src/prisma/db.ts", "prisma.config.ts", "src/diary.ts"],
+  "files": [
+    "src/prisma/contract.prisma",
+    "src/pitches.ts",
+    "try.ts",
+    "src/prisma/db.ts",
+    "prisma.config.ts",
+    "src/diary.ts"
+  ],
   "terminal": {
     "description": "A shell in your workspace. npm run setup makes the database from your model, and npm run demo fills it from the diary and prints what your code reads.",
     "suggestedCommand": "npm run setup"
@@ -24,10 +31,22 @@
         "`name String @unique`, then `kind PitchKind` below it. The enum is `enum PitchKind { ... }` with one kind on each line."
       ],
       "docs": [
-        { "title": "Modelling data in Prisma", "url": "https://www.prisma.io/docs/orm/data-modeling" },
-        { "title": "Prisma schema syntax", "url": "https://www.prisma.io/docs/orm/contract-authoring/psl-syntax" }
+        {
+          "title": "Modelling data in Prisma",
+          "url": "https://www.prisma.io/docs/orm/data-modeling"
+        },
+        {
+          "title": "Prisma schema syntax",
+          "url": "https://www.prisma.io/docs/orm/contract-authoring/psl-syntax"
+        }
       ],
-      "points": 10
+      "points": 10,
+      "videos": [
+        {
+          "title": "Tables, columns and rows",
+          "url": "https://www.youtube.com/watch?v=9jnfWJIw97I"
+        }
+      ]
     },
     {
       "id": "all-pitches",
@@ -46,7 +65,10 @@
         "`return db.orm.public.Pitch` with the method that gives back all rows after it."
       ],
       "docs": [
-        { "title": "Reading data with Prisma", "url": "https://www.prisma.io/docs/orm/fundamentals/reading-data" }
+        {
+          "title": "Reading data with Prisma",
+          "url": "https://www.prisma.io/docs/orm/fundamentals/reading-data"
+        }
       ],
       "points": 10
     },
@@ -67,8 +89,14 @@
         "`.select('name', 'nightPence')` and `.orderBy((pitch) => pitch.nightPence.asc())`, before the method that sends the query."
       ],
       "docs": [
-        { "title": "Sorting and picking fields", "url": "https://www.prisma.io/docs/orm/fundamentals/reading-data" },
-        { "title": "SQL ORDER BY in PostgreSQL", "url": "https://www.postgresql.org/docs/current/queries-order.html" }
+        {
+          "title": "Sorting and picking fields",
+          "url": "https://www.prisma.io/docs/orm/fundamentals/reading-data"
+        },
+        {
+          "title": "SQL ORDER BY in PostgreSQL",
+          "url": "https://www.postgresql.org/docs/current/queries-order.html"
+        }
       ],
       "points": 10
     }
