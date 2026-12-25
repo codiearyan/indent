@@ -1,8 +1,16 @@
 import { useLayoutEffect } from 'react'
 import type { WorkspaceFile } from '@shared/types'
 import { useWorkspace } from '@/stores/workspace'
-import { languageFor, monaco, pathOf, restartTypeChecker, uriFor } from './monaco'
+import {
+  languageFor,
+  monaco,
+  pathOf,
+  reportImplicitAny,
+  restartTypeChecker,
+  uriFor
+} from './monaco'
 import { addReactTypes } from './reactTypes'
+import { importsUntyped } from './untypedImports'
 
 // The models outlive the editor pane, which goes away while an issue is worked on in an IDE. What
 // their listeners read is kept here, so a model made by an earlier pane still reads today's values.
@@ -55,7 +63,10 @@ export function useModels(files: WorkspaceFile[], onEdit: () => void): void {
     for (const model of monaco.editor.getModels()) {
       if (model.uri.scheme === 'file' && !wanted.has(model.uri.toString())) model.dispose()
     }
-    if (added) restartTypeChecker()
+    if (added) {
+      reportImplicitAny(!importsUntyped(files))
+      restartTypeChecker()
+    }
   }, [files])
 }
 

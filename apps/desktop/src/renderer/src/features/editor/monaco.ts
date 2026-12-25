@@ -38,11 +38,20 @@ const compilerOptions: monaco.typescript.CompilerOptions = {
   resolveJsonModule: true
 }
 // Learner code imports npm packages (openai, vitest) and Node globals whose types are not loaded.
-const diagnosticCodesToIgnore = [2307, 2792, 7016, 2580, 2591, 2593]
+const missingTypes = [2307, 2792, 7016, 2580, 2591, 2593]
+// "Implicitly has an 'any' type", for a parameter.
+const implicitAny = [7006, 7019, 7031]
 for (const defaults of [typescript.typescriptDefaults, typescript.javascriptDefaults]) {
   defaults.setCompilerOptions(compilerOptions)
-  defaults.setDiagnosticsOptions({ diagnosticCodesToIgnore })
+  defaults.setDiagnosticsOptions({ diagnosticCodesToIgnore: missingTypes })
   defaults.setEagerModelSync(true)
+}
+
+/** Whether a parameter without a type is reported; see importsUntyped. */
+export function reportImplicitAny(report: boolean): void {
+  typescript.typescriptDefaults.setDiagnosticsOptions({
+    diagnosticCodesToIgnore: report ? missingTypes : [...missingTypes, ...implicitAny]
+  })
 }
 
 /**
