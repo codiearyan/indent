@@ -1,124 +1,296 @@
 {
   "scene": {
     "nodes": [
-      { "id": "imogen", "label": "Imogen", "kind": "story" },
-      { "id": "price", "label": "tinPrice()", "kind": "function", "mine": true, "fn": "tinPrice" },
-      { "id": "label", "label": "tinLabel()", "kind": "function", "mine": true, "fn": "tinLabel" },
-      { "id": "packed", "label": "packedLine()", "kind": "function", "mine": true, "fn": "packedLine" },
-      { "id": "shipping", "label": "shippingFor()", "kind": "function", "mine": true },
-      { "id": "table", "label": "Packing table", "kind": "story" }
+      {
+        "id": "imogen",
+        "label": "Imogen",
+        "kind": "story"
+      },
+      {
+        "id": "price",
+        "label": "tinPrice()",
+        "kind": "function",
+        "mine": true,
+        "fn": "tinPrice"
+      },
+      {
+        "id": "label",
+        "label": "tinLabel()",
+        "kind": "function",
+        "mine": true,
+        "fn": "tinLabel"
+      },
+      {
+        "id": "shipping",
+        "label": "shippingFor()",
+        "kind": "function",
+        "mine": true,
+        "fn": "shippingFor"
+      },
+      {
+        "id": "total",
+        "label": "orderTotal()",
+        "kind": "function",
+        "mine": true,
+        "fn": "orderTotal"
+      },
+      {
+        "id": "table",
+        "label": "Packing table",
+        "kind": "story"
+      }
     ],
     "edges": [
-      { "from": "imogen", "to": "price", "label": "grams, price" },
-      { "from": "imogen", "to": "label", "label": "blend, grams?" },
-      { "from": "imogen", "to": "shipping", "label": "grams, express" },
-      { "from": "imogen", "to": "packed", "label": "order, tins" },
-      { "from": "label", "to": "table", "label": "label" },
-      { "from": "packed", "to": "table", "label": "line" }
+      {
+        "from": "imogen",
+        "to": "label",
+        "label": "blend, grams?"
+      },
+      {
+        "from": "imogen",
+        "to": "total",
+        "label": "the order"
+      },
+      {
+        "from": "total",
+        "to": "price",
+        "label": "grams, price"
+      },
+      {
+        "from": "total",
+        "to": "shipping",
+        "label": "grams, express"
+      },
+      {
+        "from": "label",
+        "to": "table",
+        "label": "label"
+      },
+      {
+        "from": "total",
+        "to": "table",
+        "label": "total"
+      }
     ],
-    "note": "Each pricing function says what it takes and what it gives back, so the compiler checks every call Imogen makes before a price or a label goes out."
+    "note": "Each function on the price list says what it takes and what it gives back, so a call with something missing is refused before a label or a total goes out."
   },
   "tasks": {
-    "price": {
-      "trace": { "file": "src/pricing.ts", "call": "tinPrice", "args": [125, 800] },
+    "tin-price": {
+      "trace": {
+        "file": "src/pricing.ts",
+        "call": "tinPrice",
+        "args": [
+          125,
+          800
+        ]
+      },
       "steps": [
         {
-          "active": ["imogen", "imogen->price"],
+          "active": [
+            "total->price"
+          ],
           "value": {
             "kind": "map",
             "label": "what goes in",
             "entries": [
-              { "key": "grams", "value": "number" },
-              { "key": "pencePer100g", "value": "number" }
+              {
+                "key": "grams",
+                "value": "number"
+              },
+              {
+                "key": "pencePer100g",
+                "value": "number"
+              }
             ]
           },
-          "note": "Imogen asks the price of a 125 g tin of a blend sold by the 100 g."
+          "note": "An order for a 125 g tin needs its price."
         },
         {
-          "active": ["price"],
-          "note": "With both parameters typed, the compiler refuses a call that passes a weight as text."
+          "active": [
+            "price"
+          ],
+          "note": "Both parameters are numbers, so the compiler refuses a weight that is still text."
         },
         {
-          "active": ["price", "imogen->price", "imogen"],
+          "active": [
+            "price",
+            "total->price"
+          ],
           "value": {
             "kind": "map",
             "label": "what comes back",
-            "entries": [{ "key": "price", "value": "number" }]
+            "entries": [
+              {
+                "key": "price",
+                "value": "number"
+              }
+            ]
           },
-          "note": "The written result type promises a number of pence, and the body is checked against it."
+          "note": "The price goes back as whole pence, ready to be added up."
         }
       ]
     },
-    "label": {
-      "trace": { "file": "src/pricing.ts", "call": "tinLabel", "args": ["Morning Keemun"] },
+    "tin-label": {
+      "trace": {
+        "file": "src/pricing.ts",
+        "call": "tinLabel",
+        "args": [
+          "Morning Keemun"
+        ]
+      },
       "steps": [
         {
-          "active": ["imogen", "imogen->label"],
-          "value": {
-            "kind": "map",
-            "label": "what goes in",
-            "entries": [{ "key": "blend", "value": "text" }]
-          },
-          "note": "Imogen asks for a label for Morning Keemun and leaves the size out."
-        },
-        {
-          "active": ["label"],
-          "note": "The grams are a parameter a call may leave out, so the compiler allows the call, and the usual size takes their place."
-        },
-        {
-          "active": ["label", "label->table", "table"],
-          "note": "The label for a tin of the usual size reaches the packing table."
-        }
-      ]
-    },
-    "packed": {
-      "trace": { "file": "src/pricing.ts", "call": "packedLine", "args": ["OK-1042", 3] },
-      "steps": [
-        {
-          "active": ["imogen", "imogen->packed", "packed"],
-          "note": "The packing slip asks for the line that says what was packed for order OK-1042."
-        },
-        {
-          "active": ["packed"],
-          "note": "A function that only prints gives back nothing, and the compiler calls that void."
-        },
-        {
-          "active": ["packed", "packed->table", "table"],
-          "value": {
-            "kind": "map",
-            "label": "what comes back",
-            "entries": [{ "key": "line", "value": "text" }]
-          },
-          "note": "Once it gives the line back, the slip can print it."
-        }
-      ]
-    },
-    "shipping": {
-      "steps": [
-        {
-          "active": ["imogen", "imogen->shipping"],
+          "active": [
+            "imogen",
+            "imogen->label"
+          ],
           "value": {
             "kind": "map",
             "label": "what goes in",
             "entries": [
-              { "key": "grams", "value": "number" },
-              { "key": "express", "value": "true or false" }
+              {
+                "key": "blend",
+                "value": "text"
+              }
             ]
           },
-          "note": "Imogen asks what a 750 g order costs to send express."
+          "note": "Imogen asks for a label and leaves the size out, the way she did for forty tins."
         },
         {
-          "active": ["shipping"],
+          "active": [
+            "label"
+          ],
+          "note": "The function says the grams may be missing and what to use then, so the call is allowed."
+        },
+        {
+          "active": [
+            "label",
+            "label->table",
+            "table"
+          ],
+          "note": "A label with a real size reaches the packing table."
+        }
+      ]
+    },
+    "shipping-cost": {
+      "trace": {
+        "file": "src/pricing.ts",
+        "call": "shippingFor",
+        "args": [
+          750,
+          true
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "total->shipping"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "grams",
+                "value": "number"
+              },
+              {
+                "key": "express",
+                "value": "true or false"
+              }
+            ]
+          },
+          "note": "A 750 g order should go out express."
+        },
+        {
+          "active": [
+            "shipping"
+          ],
           "note": "The weight picks one of three prices, and express adds to it."
         },
         {
-          "active": ["shipping", "imogen->shipping", "imogen"],
+          "active": [
+            "shipping",
+            "total->shipping"
+          ],
           "value": {
             "kind": "map",
             "label": "what comes back",
-            "entries": [{ "key": "shipping", "value": "number of pence" }]
+            "entries": [
+              {
+                "key": "shipping",
+                "value": "number of pence"
+              }
+            ]
           },
-          "note": "The shipping comes back as a number, and every type on the way is one you wrote."
+          "note": "Every weight ends in a number, or the compiler would refuse the function."
+        }
+      ]
+    },
+    "order-total": {
+      "trace": {
+        "file": "src/pricing.ts",
+        "call": "orderTotal",
+        "args": [
+          125,
+          800,
+          false,
+          500
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "imogen",
+            "imogen->total"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "grams",
+                "value": "number"
+              },
+              {
+                "key": "pencePer100g",
+                "value": "number"
+              },
+              {
+                "key": "express",
+                "value": "true or false"
+              },
+              {
+                "key": "voucher",
+                "value": "number, or nothing"
+              }
+            ]
+          },
+          "note": "Imogen adds up an order that came with a voucher. Most come without one."
+        },
+        {
+          "active": [
+            "total",
+            "total->price",
+            "price"
+          ],
+          "note": "The total asks for the price of the tea first."
+        },
+        {
+          "active": [
+            "total",
+            "total->shipping",
+            "shipping"
+          ],
+          "note": "Then it asks what the same order costs to send."
+        },
+        {
+          "active": [
+            "total",
+            "total->table",
+            "table"
+          ],
+          "note": "The voucher comes off when there is one, and the total goes on the slip."
         }
       ]
     }

@@ -1,27 +1,29 @@
 {
   "id": "unions-and-literals",
   "title": "One of a few kinds",
-  "files": ["src/delivery.ts"],
+  "files": [
+    "src/delivery.ts"
+  ],
   "terminal": {
-    "description": "A shell in your workspace. `node src/delivery.ts` runs the delivery code, and `npm run types` checks its types.",
+    "description": "A shell in your workspace. `npm run types` lists what is still missing, and `node src/delivery.ts` runs the delivery code.",
     "suggestedCommand": "npm run types"
   },
   "tasks": [
     {
-      "id": "refs",
-      "title": "Take old and new order refs",
+      "id": "ref-line",
+      "title": "List refs of both kinds",
       "file": "src/delivery.ts",
-      "description": "Under `// Task 1` in `src/delivery.ts`, give the parameter of `refLine` a type that takes an old ref, which is a number like `977`, or a new one, which is text like `'OK-1042'`. Write its result type, and leave its body as it is. Then write the type of `todaysRefs`: a list in which each entry is a ref of either kind.\n\nCheck reads your lines for the result type of `refLine` and the type of `todaysRefs`. It compiles code of its own: refs of both kinds passed to `refLine` and added to `todaysRefs` must compile, while true or false, a list passed as one ref, a ref line used as a number or true or false added to the list must be refused. It calls `refLine` with refs of its own.",
+      "description": "Write `refLine(refs)`. It takes the refs Bryn has to pack today, a list that may mix old refs (numbers) and new ones (text), and gives back one line.\n\n```ts\nrefLine([977, 'OK-1042', 'OK-1043']) // 'To pack: 977, OK-1042, OK-1043'\nrefLine([])                          // 'Nothing to pack'\n```\n\nCheck tries lists of one kind and of both, and an empty one.",
       "nextSteps": [
-        "Write a union of the two types after the parameter of `refLine`, and its result type after the round brackets.",
-        "Write the type of `todaysRefs` after its name: a list of that union.",
-        "If the compiler refuses an entry of the list, or says the list is not assignable, read the lesson's part on brackets.",
-        "Run both commands again."
+        "Write the type of one ref first: what may it be?",
+        "Make it a list, and mind the brackets.",
+        "Deal with the empty list, then join the refs into one line.",
+        "Run `npm run types`: the error for Task 1 should be gone."
       ],
       "hints": [
-        "A union type is two or more types with `|` between them, read as \"or\". A value of any one of them fits.",
-        "`string | number[]` means text, or a list of numbers. For a list whose entries can be either, the union needs round brackets around it before the `[]`.",
-        "`refLine(ref: string | number): string` and `todaysRefs: (string | number)[]`."
+        "Each entry of the list may be one of two types. The lesson joins two types with one character.",
+        "`string | number[]` is text, or a list of numbers. For a list whose entries may be either, the union needs round brackets of its own. A list has a method that glues its entries together.",
+        "It starts `export function refLine(refs: (string | number)[]): string {`."
       ],
       "docs": [
         {
@@ -31,25 +33,29 @@
         {
           "title": "Arrays",
           "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#arrays"
+        },
+        {
+          "title": "Array join()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/join"
         }
       ],
       "points": 10
     },
     {
-      "id": "zone",
-      "title": "Allow exactly three zones",
+      "id": "zone-fee",
+      "title": "Work out the fee for a zone",
       "file": "src/delivery.ts",
-      "description": "Under `// Task 2`, write a type called `Zone`, with `export` in front, that allows exactly the three words `'local'`, `'national'` and `'europe'`, and nothing else. Use it as the type of the parameter of `zoneFee`, and leave its body as it is. Then read what the compiler says about the calls under it, and fix the one it points at.\n\nCheck reads `zoneFee` for `Zone` in its parameter. It compiles code of its own: each of the three zones must compile, while `'Local'` with a capital, a zone the courier does not know, or a value typed as any text, must be refused. It calls `zoneFee` with zones of its own.",
+      "description": "Write a type called `Zone` that allows exactly the three words in the table. Then write `zoneFee(zone, grams)`, which gives back the fee in pence.\n\n| Zone | Fee |\n| --- | --- |\n| `'local'` | 295 |\n| `'national'` | 450 |\n| `'europe'` | 1200 |\n\nMore than 2000 g costs 300 on top, except locally, because Bryn takes those by bike. So `zoneFee('national', 2600)` gives `750`.\n\nCheck tries every zone, light and heavy, and makes sure a word that is not a zone is refused.",
       "nextSteps": [
-        "Write the type alias above `zoneFee`, with the three words joined by `|`.",
-        "Use `Zone` on the parameter of `zoneFee`.",
-        "Run `npm run types` and read the error for the second call.",
-        "Fix that call, and run both commands again."
+        "Write `Zone` above the function, with the three words joined into one type.",
+        "Use it as the type of the first parameter, and give the grams and the result their types.",
+        "Work out the fee zone by zone, then the extra for a heavy parcel.",
+        "Call it with `'Local'` and read what the compiler says, then take that line out again."
       ],
       "hints": [
-        "A word in quotes can be a type of its own: the type that allows exactly that text and nothing else.",
-        "Join the three word types with `|`, as in any union. Text that only looks like a zone, with a capital or a space, is then refused.",
-        "`export type Zone = 'local' | 'national' | 'europe'`, then `zoneFee(zone: Zone)`, and the call becomes `zoneFee('local')`."
+        "A word in quotes can be a type. Which three does a zone allow?",
+        "Compare the zone with `===`, as you would in JavaScript. Local parcels never pay the extra, so they can be done with first. Once two zones are dealt with only one is left, so its `return` needs no `if`.",
+        "The type is `export type Zone = 'local' | 'national' | 'europe'`. Then `if (zone === 'local') return 295`, before you look at the grams."
       ],
       "docs": [
         {
@@ -57,27 +63,27 @@
           "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#literal-types"
         },
         {
-          "title": "Literal inference",
-          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#literal-inference"
+          "title": "Type aliases",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#type-aliases"
         }
       ],
       "points": 10
     },
     {
-      "id": "status",
-      "title": "Give back only a real status",
+      "id": "next-status",
+      "title": "Move an order along",
       "file": "src/delivery.ts",
-      "description": "Under `// Task 3`, write a type called `Status`, with `export` in front, that allows exactly `'paid'`, `'packed'` and `'sent'`. Use it for the parameter of `nextStatus` and as its result type. Then read what the compiler says about the body, and fix the line it points at. `nextStatus` gives `'packed'` after `'paid'`, `'sent'` after `'packed'`, and `'sent'` after `'sent'`.\n\nCheck reads `nextStatus` for `Status` in its parameter and for its result type. It compiles code of its own: each of the three statuses must compile, and so must what `nextStatus` gives back used as one of the three words, while a status the shop does not use, `'Sent'` with a capital or a status used as a number must be refused. It calls `nextStatus` with each status.",
+      "description": "Write a type called `Status` with the four words the shop uses, and `nextStatus(status)`, which gives back the status that comes after.\n\n| Now | Next |\n| --- | --- |\n| `'on hold'` | `'paid'` |\n| `'paid'` | `'packed'` |\n| `'packed'` | `'sent'` |\n| `'sent'` | `'sent'` |\n\nCheck tries all four, and makes sure that what comes back is one of the four words and not just any text.",
       "nextSteps": [
-        "Write `Status` above `nextStatus`, like `Zone` in the task before.",
-        "Use it after the parameter and after the round brackets.",
-        "Run `npm run types` and read the error inside the body.",
-        "Fix that line, and run both commands again."
+        "Write `Status`, like `Zone` in the task before.",
+        "A status goes in and a status comes out, so use the name twice.",
+        "Return the next word for each status.",
+        "Misspell one of the words you return and run `npm run types`, to see where the error lands."
       ],
       "hints": [
-        "A result type checks every `return` in the body. With a result type of three words, a fourth word is refused.",
-        "`Type '\"shipped\"' is not assignable to type 'Status'` means one `return` gives a word that is not one of the three.",
-        "The first line is `export function nextStatus(status: Status): Status {`, and the second `return` gives `'sent'`."
+        "Every value in the table is one of four words, on the left and on the right.",
+        "With `Status` as the result type, the compiler reads the word in every `return`. Two rows of the table give the same answer, so one `return` at the end, without an `if`, can serve both.",
+        "The first line is `export function nextStatus(status: Status): Status {`, and a row of the table looks like `if (status === 'paid') return 'packed'`."
       ],
       "docs": [
         {
@@ -92,20 +98,20 @@
       "points": 10
     },
     {
-      "id": "delivery",
-      "title": "Write the delivery type whole",
+      "id": "delivery-type",
+      "title": "Decide how a parcel goes",
       "file": "src/delivery.ts",
-      "description": "Under `// Task 4`, write a type called `Delivery`, with `export` in front, from the word `type` to its end. It is one of three object shapes:\n\n- by post: `kind` is `'post'`, and `address` is text\n- to a parcel locker: `kind` is `'locker'`, and `locker` is the locker's number, as text\n- collected at the shop: `kind` is `'collect'`, and nothing else\n\nThen write the type of `todaysDeliveries`: a list of `Delivery`. Read what the compiler says about it, and fix the entry it points at, keeping its locker number.\n\nCheck reads your lines for the type of `todaysDeliveries`. It compiles code of its own: a delivery of each kind, with what that kind needs, and its kind read as one of the three words, which must compile, and a locker delivery without its number, a post delivery with a locker number, a kind the shop does not use, `'Locker'` with a capital or text added to the list, which must be refused. It reads `todaysDeliveries` after your lines.",
+      "description": "Write a type called `Delivery`, which is one of the three shapes below. Then write `deliveryFor(address, locker)`. It takes the two boxes of the order form, both text, and an empty box is `''`. A locker goes first, then an address, and with neither the customer collects.\n\n```ts\ndeliveryFor('', 'L-17')                  // { kind: 'locker', locker: 'L-17' }\ndeliveryFor('4 Mill Lane, Bramwell', '') // { kind: 'post', address: '4 Mill Lane, Bramwell' }\ndeliveryFor('', '')                      // { kind: 'collect' }\n```\n\nCheck fills in either box, both and neither, and makes sure a half-finished delivery is refused.",
       "nextSteps": [
-        "Write one object shape for each way, each with its own exact `kind`.",
-        "Join the three shapes into one type with `|`.",
-        "Write the type of `todaysDeliveries`, then run `npm run types` and read the error for the list.",
-        "Fix that entry, and run both commands again."
+        "Write one object shape for each kind, each with its own exact word.",
+        "Join the three shapes into one type.",
+        "In the function, look at the locker first and return the right shape for each case.",
+        "Leave the locker out of one of your objects and run `npm run types`, to see what the compiler says."
       ],
       "hints": [
-        "The kind of each shape is a word type, so each shape allows only its own word. That is how the compiler tells the three apart.",
-        "A union can join object shapes, just as it joins words. A value fits when it fits one of the shapes whole: its kind, and the property that kind needs.",
-        "`export type Delivery = { kind: 'post'; address: string } | { kind: 'locker'; locker: string } | { kind: 'collect' }`, and the second entry gets `locker:` instead of `address:`."
+        "The three results in the example are the three shapes. What does each have that the others do not?",
+        "A union joins object shapes the same way it joins words. The kind of each shape is a word type, not `string`.",
+        "Two of the three are `{ kind: 'post'; address: string } | { kind: 'collect' }`. In the function, start with `if (locker !== '') return { kind: 'locker', ... }`."
       ],
       "docs": [
         {
@@ -115,6 +121,10 @@
         {
           "title": "Discriminated unions",
           "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions"
+        },
+        {
+          "title": "Literal inference",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#literal-inference"
         }
       ],
       "videos": [

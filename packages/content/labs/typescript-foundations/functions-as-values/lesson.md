@@ -2,86 +2,72 @@
 
 ## What you will be able to do
 
-In JavaScript a function is a value. You pass one to `map`, keep one in a variable, give one back from another function. TypeScript gives that value a type, like any other: what the function takes and what it gives back. Then every function passed in is checked before it runs. By the end of this issue you will be able to:
+In JavaScript a function is a value. You pass one to `map`, or keep one in a variable. In TypeScript that value has a type. Write it down, and every function handed to your code is checked before it runs. By the end of this issue you will be able to:
 
-- write the type of a function, and of a callback parameter
-- give a function type a name with a type alias
-- say when a callback may take fewer values, and why a question mark there is a trap
-- write a function that gives back a function, with every type
+- write the type of a callback
+- give a function type a name, and use a list of them
+- say how many values a callback gets, and why a question mark there is a trap
+- write a function that makes other functions
 
 ## The request from Imogen
 
-> **Imogen:** I want to try offers without asking Rafe for new code each time: ten percent off on Friday, fifty pence off a tin. Rafe says his code takes the offer as a function. Last week someone passed one that gave back the price as text, and the till showed the price as NaN. I want the compiler to refuse that kind of offer.
+> **Imogen:** Friday was going to be ten percent off. Someone wrote the offer as a function, the function gave back the price as text, and the till asked a customer for NaN pounds. She had it in coins. I want to make up my own offers, and I want the silly ones turned away before the shop opens.
 
-All four tasks are in `src/offers.ts`.
+All five tasks are in `src/offers.ts`.
 
 ## The type of a function
 
-A function type looks like an arrow function with types and no body: the parameters in round brackets, an arrow, then the type of what it gives back.
+A function type looks like an arrow function without a body: what goes in between the brackets, an arrow, then the type of what comes out.
 
 ```ts
-function bakeAll(trays: number[], bake: (tray: number) => string): string[] {
-  return trays.map(bake)
+function bakeTray(scones: number, bake: (scones: number) => string): string {
+  return `Tray 1: ${bake(scones)}`
 }
+
+bakeTray(12, (scones) => `${scones} golden scones`) // 'Tray 1: 12 golden scones'
 ```
 
-`bake` is any function that takes a number and gives back text. Without that type, `bake` is a parameter like any other with no type, and you know the message: `Parameter 'bake' implicitly has an 'any' type`.
-
-The names inside a function type are only labels. A function with its parameter called `n` fits `(tray: number) => string` just as well. What counts is the types, in order.
-
-A wrong function is refused where it is passed:
+`bake` can be any function that takes a number and gives back text. The name inside the brackets is only a label; the types are what counts. A function that does not fit is refused where it is passed. `bakeTray(12, (scones) => scones * 2)` gets:
 
 ```
 error TS2322: Type 'number' is not assignable to type 'string'.
 ```
 
-That is what `bakeAll(trays, (tray) => tray * 2)` gets: the arrow gives back a number where text was promised.
+Look at the arrow again: `scones` has no type there, and nobody complains. The compiler takes it from the type of `bake`. So write the type once, on the parameter, and every arrow you pass is typed for free.
 
-## The callback gets its types for free
-
-Look at that arrow again: `(tray) => tray * 2`. `tray` has no type written, and yet the compiler knows it is a number. When a function is passed where a function type is expected, its parameters take their types from that function type. This is called **contextual typing**.
-
-So when a function's parameter has no type, you see two kinds of errors: one on the parameter, and one on each arrow passed to it, `Parameter 'tray' implicitly has an 'any' type`. Write the type of the parameter, and the errors on the arrows go too.
-
-## A name for a function type
-
-A function type can get a name with a type alias, like an object type:
+A type you need more than once deserves a name:
 
 ```ts
 type Topping = (scone: string) => string
 
 const jam: Topping = (scone) => `${scone} with jam`
-
-function topAll(scones: string[], toppings: Topping[]): string[] {
-  return scones.map((scone) => toppings.reduce((s, top) => top(s), scone))
-}
 ```
 
-The name says what the function is for, it is written once, and a list of them is `Topping[]`. On `jam`, the alias gives `scone` its type, so the arrow needs none.
+A list of them is `Topping[]`, and you go through it like any other list. Each item is a function you can call.
 
-## Fewer values are fine, a question mark is not
+## How many values a callback gets
 
-`map` passes three values to its callback: the item, its position and the whole list. Yet `trays.map((tray) => ...)` is fine. A function that takes fewer parameters fits a function type with more: JavaScript passes the extra values, and the function ignores them. The other way round is refused: a callback that needs three values, where the function type passes two, gets `Target signature provides too few arguments. Expected 3 or more, but got 2.`
+`map` passes three values to its callback: the item, its position and the whole list. Most callbacks use only the first, and that is fine. A function that takes fewer values fits a type with more, because JavaScript lets it ignore the rest.
 
-So when you write a callback type, write every value your code always passes, with no question mark. It is tempting to write `index?: number` because some callbacks do not use it, but that says something else: "I might not pass it". Then every callback that uses it is refused:
+So a callback type lists what your code *passes*, not what every callback uses. It is tempting to put a question mark on a value some callbacks skip:
 
 ```ts
-function shelfLabels(names: string[], label: (name: string, shelf?: number) => string): string[] {
-  return names.map((name, i) => label(name, i + 1))
+function trayLine(flavour: string, write: (flavour: string, tray?: number) => string): string {
+  return write(flavour, 7)
 }
 
-shelfLabels(['Cheese'], (name, shelf) => `${shelf.toFixed(0)}: ${name}`)
+trayLine('cheese', (flavour, tray) => `${flavour}, tray ${tray + 1}`)
 ```
 
 ```
-error TS18048: 'shelf' is possibly 'undefined'.
+error TS18048: 'tray' is possibly 'undefined'.
 ```
 
-Take the question mark away, and both kinds of callback fit.
+The question mark says "I might not pass this one", so every callback has to be ready for nothing. But `trayLine` always passes a tray. Take the question mark away, and both kinds of callback fit.
 
-## Functions that give back functions
+## A function that gives back a function
 
-A function can make a function and give it back. The result type is then a function type:
+A function can make another function and give it back. Its result type is then a function type, or the name of one:
 
 ```ts
 function extraScones(extra: number): (ordered: number) => number {
@@ -92,8 +78,16 @@ const bakersDozen = extraScones(1)
 bakersDozen(12) // 13
 ```
 
-The arrow inside uses `extra`, which belongs to the call of `extraScones` that made it. Each call makes a new function with its own `extra`, so `extraScones(1)` and `extraScones(6)` do not get in each other's way.
+There are two calls here. The first, `extraScones(1)`, bakes nothing. It gives you a function that remembers its `extra`. The second, `bakersDozen(12)`, gives you the number. You can write both in one go: `extraScones(6)(12)` is 18.
+
+If you mix them up and give back the number too early, the result type catches it:
+
+```
+error TS2322: Type 'number' is not assignable to type '(ordered: number) => number'.
+```
 
 ## Your work in this issue
 
-Open `src/offers.ts`. Type the label callback, name a price rule, type the numbered callback, and write a function that makes price rules. Run `npm run types` and `node src/offers.ts` after each change. Check passes your functions callbacks of its own, and does not accept `any` or `as`.
+Open `src/offers.ts` and run `npm run types`. The functions are empty, so the compiler complains about each call, and about the arrows passed in it too. Leave those arrows alone: they go quiet once your parameters have their types.
+
+Start with the labels, then name a price rule and run a list of them. Task 5 uses that name again, together with the rules your Task 4 makes, so do the tasks in order. `node src/offers.ts` prints what your functions give back.

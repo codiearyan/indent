@@ -1,9 +1,8 @@
 import { call, judge } from '../../grading.mjs'
 
 const FILE = 'src/stock.ts'
-const RUNNER = 'grader/run.mjs'
-const SWITCH = (setting) =>
-  `With ${setting} on, as this task asks, the compiler refuses a line of it. Have it on in tsconfig.json, run npm run types, read the message for that line, and fix what it points at.`
+const compiles = (setting) =>
+  `With ${setting} on, as this task asks, the compiler refuses a line of it. Run npm run types with the setting on in tsconfig.json, and read the message for that line.`
 
 const yunnan = { blend: 'Golden Yunnan', tins: 4, reorderAt: 6 }
 const keemun = { blend: 'Morning Keemun', tins: 15, reorderAt: 5 }
@@ -17,92 +16,97 @@ try {
   reason = error.message
 }
 
+const types = (task) => ({
+  uses: `grader/types/${task}.uses.ts`,
+  misuse: `grader/types/${task}.misuse.ts`
+})
+
 export const checks = {
-  params(t) {
+  'no-implicit-any'(t) {
     return judge(t, {
       file: FILE,
       task: 1,
       flags: ['--strict', 'false', '--noImplicitAny'],
       tsconfig: { need: ['noImplicitAny'] },
-      uses: 'grader/types/params.uses.ts',
-      misuse: 'grader/types/params.misuse.ts',
-      messages: {
-        compiles: SWITCH('noImplicitAny'),
-        misuse:
-          "Check's own code passes tinsToOrder or shelfLine a value of the wrong type, and the compiler lets it through. Every parameter should have a type that says what it takes. The output says which use."
-      },
+      results: ['tinsToOrder'],
+      ...types('no-implicit-any'),
+      messages: { compiles: compiles('noImplicitAny') },
       cases: [
         call(
           'tinsToOrder',
           [yunnan, 10],
           6,
-          'tinsToOrder should give the tins it takes to bring the shelf up to the number given. Read what the compiler finds in its body.'
+          'tinsToOrder should give the tins that are missing on the shelf. NaN means it read a property that a shelf does not have.'
+        ),
+        call(
+          'tinsToOrder',
+          [nilgiri, 8],
+          8,
+          'This shelf is empty, so the whole target has to be ordered. Look at what your code does with a 0.'
         ),
         call(
           'tinsToOrder',
           [keemun, 10],
           0,
-          'For a shelf that already has enough tins, tinsToOrder should give 0. Leave the rest of its body as it is.'
-        ),
-        call(
-          'shelfLine',
-          [nilgiri],
-          'Nilgiri Frost: 0 tins',
-          'shelfLine should give the line as before. Leave its body as it is.'
+          'This shelf has more tins than the target, and nobody can order a negative number of tins.'
         )
       ]
     })
   },
 
-  nulls(t) {
+  'strict-nulls'(t) {
+    const none = (name, run, tins, hint) => ({
+      name,
+      call: 'reorderNote',
+      run,
+      setup: `reorderNote([{ blend: 'Golden Yunnan', tins: ${tins}, reorderAt: 6 }], 'Golden Yunnan')`,
+      expected: true,
+      hint
+    })
     return judge(t, {
       file: FILE,
       task: 2,
-      runner: RUNNER,
+      runner: 'grader/run.mjs',
       nonNull: true,
       flags: ['--strict', 'false', '--noImplicitAny', '--strictNullChecks'],
       tsconfig: { need: ['strictNullChecks'] },
-      uses: 'grader/types/nulls.uses.ts',
-      misuse: 'grader/types/nulls.misuse.ts',
+      results: ['reorderNote'],
+      ...types('strict-nulls'),
       messages: {
-        compiles: SWITCH('strictNullChecks'),
-        uses: "Check's own code uses what tinsOf gives as a number, and what reorderNote gives as text or undefined, and the compiler refuses it. The output says which use.",
+        compiles: compiles('strictNullChecks'),
         misuse:
-          "Check's own code uses what reorderNote gives as text that is always there, and the compiler lets it through. For a full shelf there is no note, so its result type should say it may be undefined."
+          "Check's own code uses reorderNote the wrong way, and the compiler lets it through. The output shows how. A shelf that is not low gets no note, and both the types of the parameters and the type of the result should say what is true."
       },
       cases: [
         call(
-          'tinsOf',
-          [[yunnan, keemun], 'Morning Keemun'],
-          15,
-          'tinsOf should give the tins on the shelf of that blend.'
+          'reorderNote',
+          [[keemun, nilgiri], 'Nilgiri Frost'],
+          'Reorder Nilgiri Frost',
+          'This shelf has fewer tins than its reorderAt, so it should get the note for a low shelf.'
         ),
-        call(
-          'tinsOf',
-          [[yunnan, keemun], 'Smoky Lapsang'],
-          0,
-          'For a blend that has no shelf, tinsOf should give 0.'
-        ),
-        call('tinsOf', [[], 'Golden Yunnan'], 0, 'With no shelves at all, tinsOf should give 0.'),
         call(
           'reorderNote',
-          [nilgiri],
-          'Reorder Nilgiri Frost',
-          'reorderNote should give the note for a low shelf as before.'
+          [[keemun, nilgiri], 'Golden Yunnan'],
+          'No shelf for Golden Yunnan',
+          'No shelf in this list has that blend, and the note should say so.'
         ),
-        {
-          name: 'reorderNote gives undefined for a full shelf',
-          call: 'reorderNote',
-          run: 'fullHasNoNote',
-          setup: "reorderNote({ blend: 'Golden Yunnan', tins: 9, reorderAt: 6 }) === undefined",
-          expected: true,
-          hint: 'For a shelf that is not low, reorderNote should keep giving undefined, as before. Say so in its result type instead of changing what it gives.'
-        }
+        none(
+          'reorderNote gives no note for a full shelf',
+          'full',
+          9,
+          'This shelf has plenty of tins, so there is nothing to say about it, not even an empty text.'
+        ),
+        none(
+          'reorderNote gives no note on the edge',
+          'onTheEdge',
+          6,
+          'This shelf has exactly as many tins as its reorderAt. Read in the task when a shelf is low.'
+        )
       ]
     })
   },
 
-  strict(t) {
+  'all-of-strict'(t) {
     return judge(t, {
       file: FILE,
       task: 3,
@@ -111,32 +115,39 @@ export const checks = {
         need: ['strict'],
         messages: {
           strict:
-            'Task 3 asks for strict on in tsconfig.json, with every check it turns on. The output names those that are off: one switched off on its own line stays off even with strict on.'
+            'This task asks for strict on in tsconfig.json, with every check it brings. The output names the ones that are off: a check switched off on a line of its own stays off, whatever strict says.'
         }
       },
-      uses: 'grader/types/strict.uses.ts',
+      results: ['countLine'],
+      ...types('all-of-strict'),
       messages: {
-        compiles: SWITCH('strict'),
-        real: 'Keep error unknown, and find out what it is before you read from it, as the lesson shows.'
+        compiles: compiles('strict'),
+        real: 'Find out what was thrown before you read from it, as the lesson shows.'
       },
       cases: [
         call(
           'countLine',
           ['{"blend":"Golden Yunnan","tins":4}'],
           'Golden Yunnan: 4 tins',
-          'countLine should give the line for a count it can read, as before.'
+          'countLine should turn a count it can read into one line: the blend, a colon and the tins.'
+        ),
+        call(
+          'countLine',
+          ['{"blend":"Nilgiri Frost","tins":0}'],
+          'Nilgiri Frost: 0 tins',
+          'An empty shelf is a count like any other. Look at what your code does with a 0.'
         ),
         call(
           'countLine',
           [unreadable],
           `Could not read the count: ${reason}`,
-          'For text it cannot read, countLine should give "Could not read the count: " and the message of the error, without the name of the error in front.'
+          'For text it cannot read, countLine should give the words of the task and then the message of the error that was thrown, without the name of the error.'
         )
       ]
     })
   },
 
-  index(t) {
+  'unchecked-index'(t) {
     return judge(t, {
       file: FILE,
       task: 4,
@@ -146,29 +157,36 @@ export const checks = {
         need: ['noUncheckedIndexedAccess', 'strictNullChecks'],
         messages: {
           strictNullChecks:
-            'noUncheckedIndexedAccess says an item read from a list may be undefined, and only strictNullChecks makes the compiler check that. Keep it on, with strict.'
+            'noUncheckedIndexedAccess says that an item of a list may be undefined, and the compiler only cares about undefined with strictNullChecks on. Keep it on, with strict.'
         }
       },
-      uses: 'grader/types/index.uses.ts',
-      messages: { compiles: SWITCH('noUncheckedIndexedAccess') },
+      results: ['nextToCount'],
+      ...types('unchecked-index'),
+      messages: { compiles: compiles('noUncheckedIndexedAccess') },
       cases: [
         call(
-          'firstToReorder',
-          [[keemun, yunnan, nilgiri]],
+          'nextToCount',
+          [['Golden Yunnan', 'Morning Keemun', 'Nilgiri Frost'], 'Morning Keemun'],
+          'Nilgiri Frost',
+          'nextToCount should give the blend that comes right after the last one that was counted.'
+        ),
+        call(
+          'nextToCount',
+          [['Golden Yunnan', 'Morning Keemun', 'Nilgiri Frost'], 'Nilgiri Frost'],
           'Golden Yunnan',
-          'firstToReorder should give the blend of the first shelf below its reorder point.'
+          'This blend is the last of the list, so the count starts again from the front.'
         ),
         call(
-          'firstToReorder',
-          [[keemun]],
-          'Nothing to reorder',
-          "When no shelf is low, firstToReorder should give 'Nothing to reorder'."
+          'nextToCount',
+          [['Golden Yunnan', 'Morning Keemun'], 'Smoky Lapsang'],
+          'Golden Yunnan',
+          'This blend is not on the list. Read in the task what comes after it.'
         ),
         call(
-          'firstToReorder',
-          [[]],
-          'Nothing to reorder',
-          "With no shelves at all, firstToReorder should give 'Nothing to reorder'."
+          'nextToCount',
+          [[], 'Golden Yunnan'],
+          'Nothing to count',
+          'On an empty list there is no first blend either, and the answer is the text the task gives for that.'
         )
       ]
     })

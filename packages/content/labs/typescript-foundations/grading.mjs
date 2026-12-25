@@ -12,6 +12,9 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 
+// Put in front of an error that stops the learner's file while it loads: a demo line crashed.
+const LOADING = 'While loading: '
+
 const DRIVER = `
 const describe = (v) => {
   if (v === undefined) return { type: 'undefined' }
@@ -20,7 +23,10 @@ const describe = (v) => {
   if (typeof v === 'function') return { type: 'function' }
   return { type: Array.isArray(v) ? 'array' : typeof v, value: v }
 }
-const load = (file) => import(new URL('../' + file, import.meta.url).href)
+const load = (file) =>
+  import(new URL('../' + file, import.meta.url).href).catch((e) => {
+    throw new Error('${LOADING}' + (e instanceof Error ? e.name + ': ' + e.message : String(e)))
+  })
 export async function read(file, name) {
   const mod = await load(file)
   return name in mod ? describe(mod[name]) : { type: 'missing' }
@@ -40,14 +46,19 @@ export async function script(file, name, how) {
 
 const ERROR_LINE = /^(.+?)\((\d+),(\d+)\): error (TS\d+): (.*)$/
 
+// An overload error only says what is wrong a few lines down.
+const MORE_LINES = 4
+
 function parseErrors(output) {
   const errors = []
   for (const line of output.split(/\r?\n/)) {
     const m = ERROR_LINE.exec(line.trim())
     if (m) {
       errors.push({ path: m[1].replaceAll('\\', '/'), line: Number(m[2]), code: m[4], text: m[5] })
-    } else if (errors.length > 0 && /^\s+\S/.test(line) && errors.at(-1).more === undefined) {
-      errors.at(-1).more = line.trim()
+    } else if (errors.length > 0 && /^\s+\S/.test(line)) {
+      const last = errors.at(-1)
+      const more = last.more?.split('\n  ') ?? []
+      if (more.length < MORE_LINES) last.more = [...more, line.trim()].join('\n  ')
     }
   }
   return errors
@@ -167,11 +178,22 @@ const same = (v, expected) =>
     !['missing', 'undefined', 'NaN', 'function'].includes(v.type) &&
     isDeepStrictEqual(v.value, expected))
 
+/** Past the `<...>` that starts at `at`, or `at` when there is none; the > of an arrow is no end. */
+function afterTypeParams(code, at) {
+  if (code[at] !== '<') return at
+  let depth = 0
+  for (let i = at; i < code.length; i++) {
+    if (code[i] === '<') depth++
+    if (code[i] === '>' && code[i - 1] !== '=' && --depth === 0) return i + 1
+  }
+  return at
+}
+
 /** The round brackets after `function name`, and what follows them. */
 function afterParams(code, name) {
   const m = new RegExp(`\\bfunction\\s+${name}\\s*(?=[<(])`).exec(code)
   if (!m) return null
-  let i = code.indexOf('(', m.index + m[0].length)
+  let i = code.indexOf('(', afterTypeParams(code, m.index + m[0].length))
   let depth = 0
   for (; i < code.length; i++) {
     if (code[i] === '(') depth++
@@ -180,10 +202,13 @@ function afterParams(code, name) {
   return code.slice(i + 1).trimStart()
 }
 
-function silencers(section, whole) {
-  const code = checkedCode(section.text)
+function silencers(section, whole, casts = false) {
+  const code = checkedCode(section.text).replace(/^\s*import\b[^;]*?\bfrom\b/gm, blank)
   const at = new Set()
-  for (const m of code.matchAll(/\bany\b|(?:^|[^\w$.])as\s+(?!const\b)[A-Za-z_$({[]/gm)) {
+  const silent = casts
+    ? /(?<!\.)\bany\b/g
+    : /(?<!\.)\bany\b|(?:^|[^\w$.])as\s+(?!const\b)[A-Za-z_$({[]/gm
+  for (const m of code.matchAll(silent)) {
     at.add(code.slice(0, m.index + m[0].search(/any|as/)).split('\n').length - 1)
   }
   const found = [...at].map((i) => `line ${section.start + i + 1}: ${section.lines[i].trim()}`)
@@ -207,7 +232,7 @@ function explainOwn(errors, lines) {
   return errors
     .map(
       (e) =>
-        `line ${e.line}: ${lines[e.line - 1]?.trim() ?? ''}\n  ${e.text}${e.more ? `\n  ${e.more}` : ''}`
+        `line ${e.line}: ${lines[e.line - 1]?.trim() || '(the end of the file)'}\n  ${e.text}${e.more ? `\n  ${e.more}` : ''}`
     )
     .join('\n\n')
 }
@@ -264,13 +289,16 @@ const pass = (name, output) => ({ name, passed: true, output })
  * - follow: { type, with } replaces the shared declaration of `type` with the text `with`, or
  *   { swaps } replaces files; then uses must compile and misuses be refused, so a type made from
  *   another follows it and a copy written out by hand does not; name and message for the result
+ * - after: [2, 3] for a task that calls what other tasks made: the solution's lines of those tasks
+ *   stand in for the learner's, so an earlier mistake never fails this task
+ * - casts: true accepts a value followed by as and a type, for a task whose lesson teaches it
  * - tsconfig: { need, messages }: the learner's tsconfig.json can be read, checks the file, has
  *   each setting of `need` on (strict for all of STRICT), and accepts the task's lines
  */
 export async function judge(t, spec) {
   const { file, task } = spec
   const label = `Task ${task}`
-  const whole = await readFile(join(t.workspace, file), 'utf8')
+  const whole = (await readFile(join(t.workspace, file), 'utf8')).replaceAll('\r\n', '\n')
   const lines = whole.split('\n')
   const starter = await readFile(t.chapterPath(`starter/${file}`), 'utf8').catch(() => null)
   if (starter !== null) {
@@ -297,7 +325,9 @@ export async function judge(t, spec) {
       )
     ]
   }
-  const borrowed = borrowedTypes(lines, p)
+  const firstTask = [...parts(lines)].find(([, start]) => start === p.first)[0]
+  const earlier = spec.after?.length ? await solved(t, file, spec.after) : ''
+  const borrowed = borrowedLines(lines, p, earlier)
   const base = lines.map((line, i) =>
     i < p.first || (i >= p.start && i < p.end) || borrowed.has(i) ? line : ''
   )
@@ -311,7 +341,7 @@ export async function judge(t, spec) {
       kept[at] = kept[at].replace(re, (_, head) => head + literal(value))
       for (let i = at + 1; i <= end; i++) kept[i] = ''
     }
-    return { text: kept.join('\n') }
+    return { text: `${kept.join('\n')}${earlier}` }
   }
   const main = withGiven(spec.given ?? {})
   const missing =
@@ -328,6 +358,21 @@ export async function judge(t, spec) {
   const sectionLines = lines.slice(p.start, p.end)
   const section = { start: p.start, lines: sectionLines, text: sectionLines.join('\n') }
   const sectionCode = codeOnly(section.text)
+
+  const empty = (spec.results ?? []).find((name) =>
+    new RegExp(`\\bfunction\\s+${name}\\s*\\(\\s*\\)\\s*\\{\\s*\\}`).test(sectionCode)
+  )
+  if (empty) {
+    const twice = sectionCode.split(new RegExp(`\\bfunction\\s+${empty}\\b`)).length > 2
+    return [
+      fail(
+        `${empty} is written`,
+        twice
+          ? `There are two functions called ${empty} under // ${label}, and one of them is the empty one of the starter. Remove the empty one and keep yours.`
+          : `${empty} is still empty. Under // ${label}, give it its parameters, its types and its body.`
+      )
+    ]
+  }
 
   const extra = { '.grader/read.mjs': null }
   if (spec.uses) extra['.grader/uses.ts'] = t.chapterPath(spec.uses)
@@ -397,12 +442,12 @@ export async function judge(t, spec) {
     details.push(
       fail(
         'The shared lines are as the starter gave them',
-        `The lines above // Task 1 are not as the starter gave them. Every task uses them, Check puts values of its own in some of them, and the tasks are about the lines under each // Task comment. Undo your change to the shared lines.`
+        `The lines above // Task ${firstTask} are not as the starter gave them. Every task uses them, Check puts values of its own in some of them, and the tasks are about the lines under each // Task comment. Undo your change to the shared lines.`
       )
     )
   }
 
-  const off = silencers(section, whole)
+  const off = silencers(section, whole, spec.casts)
   if (off.fileOff) {
     details.push(
       fail(
@@ -424,7 +469,7 @@ export async function judge(t, spec) {
     details.push(
       fail(
         `${label} uses real types`,
-        `The word any, or a value followed by as and a type, tells the compiler to stop checking that value. It hides mistakes instead of catching them, so Check does not accept it here. ${spec.messages?.real ?? 'Write a real type and let the compiler check it.'}`,
+        `${spec.casts ? 'The word any tells' : 'The word any, or a value followed by as and a type, tells'} the compiler to stop checking that value. It hides mistakes instead of catching them, so Check does not accept it here. ${spec.messages?.real ?? 'Write a real type and let the compiler check it.'}`,
         off.found.join('\n')
       )
     )
@@ -440,7 +485,10 @@ export async function judge(t, spec) {
     )
   }
 
-  const own = errors.filter((e) => e.path === file)
+  // An error past the learner's last line is in what stands in for other tasks: a { left open here.
+  const inFile = errors.filter((e) => e.path === file)
+  const within = inFile.filter((e) => e.line <= lines.length)
+  const own = within.length ? within : inFile.map((e) => ({ ...e, line: lines.length })).slice(0, 1)
   const shared = own.filter((e) => e.line - 1 < p.first)
   const mine = own.filter((e) => e.line - 1 >= p.first)
   if (crashed) {
@@ -451,7 +499,7 @@ export async function judge(t, spec) {
     details.push(
       fail(
         `The shared lines compile`,
-        `The compiler refuses a line above // Task 1. Every task uses those lines and they were right in the starter, so put them back as they were.`,
+        `The compiler refuses a line above // Task ${firstTask}. Every task uses those lines and they were right in the starter, so put them back as they were.`,
         explainOwn(shared, lines)
       )
     )
@@ -763,19 +811,26 @@ function settings([shown, run], { need, messages = {} }, { file, p, lines, label
   return details
 }
 
+const loadCrash = (r) => !r.printed && !r.ok && r.error.includes(LOADING)
 const stoppedRun = (r) => (r.printed ? r.printed.code !== 0 || r.printed.timedOut : !r.ok)
 
 function behaviour(cases, runs, file, label) {
-  const broken = runs.find((r, i) => stoppedRun(r) && !(cases[i].throws && !r.timedOut))
+  const broken = runs.find(
+    (r, i) => stoppedRun(r) && (loadCrash(r) || !(cases[i].throws && !r.timedOut))
+  )
   if (broken) {
     const error = broken.printed
       ? broken.printed.timedOut
         ? 'Timed out'
         : broken.printed.stderr
-      : broken.error
+      : broken.error.replace(/^Error: (?=While loading: )/, '').replace(LOADING, '')
     const unwritten = /Not implemented/.test(error)
     const which = cases[runs.indexOf(broken)]
-    const byCheck = !broken.printed && Boolean(which.call || which.given) && !/Timed out/.test(error)
+    const byCheck =
+      !broken.printed &&
+      !loadCrash(broken) &&
+      Boolean(which.call || which.given) &&
+      !/Timed out/.test(error)
     const kind =
       error.split('\n').find((l) => /^\w*Error\b|^SyntaxError/.test(l.trim())) ??
       error.split('\n')[0]
@@ -868,23 +923,87 @@ function typeDeclaration(code, name) {
 }
 
 /**
- * The lines of each type written under another task that this task's code uses by name, such as
- * a PriceRule from Task 2 as the result type in Task 4. The learner's npm run types sees them, so
- * Check keeps them too; values and functions of other tasks stay blanked.
+ * The solution's lines of `tasks`, to put after the learner's so line numbers still match, without
+ * the lines that print. Only function and type declarations work there: a const would come too late.
  */
-function borrowedTypes(lines, p) {
+async function solved(t, file, tasks) {
+  const lines = (await readFile(t.chapterPath(`solution/${file}`), 'utf8')).split('\n')
   const code = codeOnly(lines.join('\n')).split('\n')
-  const own = code.slice(p.start, p.end).join('\n')
-  const kept = new Set()
-  const re = /(?:^|[^\w$.])(?:type|interface)\s+([A-Za-z_$][\w$]*)/
+  const text = tasks.flatMap((n) => {
+    const { start, end } = part(lines, n)
+    const kept = []
+    for (let i = start; i < end; i++) {
+      if (/^console\./.test(code[i])) i = declarationEnd(lines, i)
+      else kept.push(lines[i])
+    }
+    return kept
+  })
+  return `\n${text.join('\n')}`
+}
+
+/** Whether `code` makes its own value called `word`: a variable, a function or a parameter. */
+function ownName(code, word) {
+  const arrow = `(?:\\([^()]*\\b${word}\\b[^()]*\\)\\s*(?::[^=()]*)?|\\b${word}\\s*)=>`
+  const apart = `\\b(?:const|let|var)\\s*[[{][^=;]*\\b${word}\\b[^=;]*[\\]}]`
+  const named = `\\b(?:const|let|var|function)\\s+${word}\\b|[(,]\\s*${word}\\s*\\??:`
+  return new RegExp(`${arrow}|${apart}|${named}`).test(code)
+}
+
+/**
+ * The lines of each type and value written under another task that this task's code uses by
+ * name, and what those use in turn: a PriceRule from Task 2 as the result type in Task 4, or a
+ * helper of the learner's own. The learner's npm run types sees them, so Check keeps them too. What
+ * the solution stands in for (`after`) is left out, and so is an empty function of the starter.
+ */
+function borrowedLines(lines, p, supplied = '') {
+  const code = checkedCode(lines.join('\n')).split('\n')
+  const section = code.slice(p.start, p.end).join('\n')
+  // At the left edge only: a name inside another function is not one this task can use.
+  const DECLARED =
+    /^(?:export\s+)?(?:(type|interface)|(?:async\s+)?function|const|let|class)\s+([A-Za-z_$][\w$]*)/
+  const found = []
   for (let i = p.first; i < lines.length; i++) {
     if (i >= p.start && i < p.end) continue
-    const m = re.exec(code[i])
-    if (!m || !new RegExp(`(?:^|[^\\w$.])${m[1].replaceAll('$', '\\$')}\\b`).test(own)) continue
-    const end = typeEnd(code, i)
-    for (let j = i; j <= end; j++) kept.add(j)
+    const m = DECLARED.exec(code[i])
+    if (!m) continue
+    const [, isType, name] = m
+    const word = name.replaceAll('$', '\\$')
+    if (new RegExp(`(?:type|interface|function)\\s+${word}\\b`).test(supplied)) continue
+    // The task has its own value of that name.
+    if (ownName(section, word)) continue
+    const end = isType ? typeEnd(code, i) : functionEnd(code, i)
+    const text = code.slice(i, end + 1).join('\n')
+    if (/\(\s*\)\s*\{\s*\}\s*$/.test(text)) continue
+    found.push({ name: word, isType, start: i, end, text })
   }
+  const kept = new Set()
+  const search = (text) => {
+    for (const d of found) {
+      if (kept.has(d.start)) continue
+      const used = `(?:^|[^\\w$.])${d.name}\\b`
+      const value = `${used}(?!\\s*:)|\\?\\s*${d.name}\\s*:`
+      if (!new RegExp(d.isType ? used : value).test(text)) continue
+      for (let j = d.start; j <= d.end; j++) kept.add(j)
+      search(d.text)
+    }
+  }
+  search(section)
   return kept
+}
+
+/** The last line of the function that starts on line `at`: its brackets closed after its body. */
+function functionEnd(code, at) {
+  let depth = 0
+  for (let i = at; i < code.length; i++) {
+    for (const ch of code[i]) {
+      if ('([{'.includes(ch)) depth++
+      if (')]}'.includes(ch)) depth--
+    }
+    if (depth > 0 || /(?:=>|[,:|&=?])\s*$/.test(code[i])) continue
+    const next = code.slice(i + 1).find((l) => l.trim() !== '')
+    if (next === undefined || !/^\s*[.?:|&+*/{-]/.test(next)) return i
+  }
+  return code.length - 1
 }
 
 /** Where `where` says which types it uses: its declaration, its parameters or its annotation. */
@@ -896,7 +1015,7 @@ function namedIn(code, where) {
   }
   const fn = new RegExp(`\\bfunction\\s+${where}\\s*(?=[<(])`).exec(code)
   if (fn) {
-    const open = code.indexOf('(', fn.index + fn[0].length)
+    const open = code.indexOf('(', afterTypeParams(code, fn.index + fn[0].length))
     let depth = 0
     for (let i = open; i < code.length; i++) {
       if (code[i] === '(') depth++

@@ -1,15 +1,13 @@
 // The order sheet. Run it with: node src/order-sheet.ts
 // Check its types with: npm run types
 //
-// Rafe wrote this code in a hurry, in plain JavaScript, and Imogen has given it types. Node still
-// runs it without a word, but the compiler refuses four lines, one under each task. Read what the
-// compiler says about each line and fix the line. Leave the types as they are: they say what the
-// code was meant to do.
-//
 // 1. The tins on the shelf
-// 2. The grams in an order
-// 3. The label on the tin
-// 4. The shipping for an order
+// 2. The line for the packing table
+// 3. The shipping for an order
+// 4. A line for the receipt
+//
+// Rafe wrote this in a hurry and Imogen gave it types. Tasks 1 and 2 are lines the compiler
+// refuses: fix them. Tasks 3 and 4 are lines Rafe never got to: write them.
 
 export const order = { id: 'OK-1042', blend: 'Hearth Assam', tins: 3, gramsPerTin: 125, zone: 'local' }
 
@@ -31,17 +29,26 @@ export const tinsOnShelf: number = 24
 const delivered = 12
 console.log('Tins after the delivery:', tinsOnShelf + delivered)
 
-// Task 2: The grams in an order
-// This should print how many grams of tea the order holds, like this: Grams in the order: 375
-const orderGrams: number = order.tins * order.gramsPerTin
-console.log('Grams in the order:', orderGrams)
+// Task 2: The line for the packing table
+// The blend and all the grams of the order, like this: To pack: Hearth Assam, 375 g
+// The compiler has two things to say about this line.
+export const packLine: string = tinLabel(order.blend, order.tins * order.gramsPerTin)
+console.log('To pack:', packLine)
 
-// Task 3: The label on the tin
-// This should print the label for one tin of the order, like this: Label: Hearth Assam, 125 g
-const label: string = tinLabel(order.blend, order.gramsPerTin)
-console.log('Label:', label)
-
-// Task 4: The shipping for an order
-// This should print the shipping in pence for the order's weight and zone, like this: Shipping: 295
-const shipping: number = shippingFor(order.tins * order.gramsPerTin, order.zone)
+// Task 3: The shipping for an order
+// Write shipping, the pence it costs to send the whole order. Write the line from export to the
+// value, the way tinsOnShelf is written. Then remove the // in front of console.log.
+export const shipping: number = shippingFor(order.tins * order.gramsPerTin, order.zone)
 console.log('Shipping:', shipping)
+
+// Task 4: A line for the receipt
+// The label for the tea, then the shipping, like: Hearth Assam, 375 g, shipping 295
+// An order for the zone 'abroad' ends in: , customs form
+export function receiptLine(blend: string, grams: number, zone: string): string {
+  const line = `${tinLabel(blend, grams)}, shipping ${shippingFor(grams, zone)}`
+  if (zone === 'abroad') return `${line}, customs form`
+  return line
+}
+
+console.log('Receipt:', receiptLine('Hearth Assam', 375, 'local'))
+console.log('Receipt:', receiptLine('Morning Keemun', 500, 'abroad'))

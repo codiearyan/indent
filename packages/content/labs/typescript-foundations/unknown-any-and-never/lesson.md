@@ -2,105 +2,110 @@
 
 ## What you will be able to do
 
-Until now, every value in this repo came from code you could read. This issue is about values that do not: text another system sends, turned into values by `JSON.parse`. The compiler cannot see what is in them, so you have to tell it honestly what is known, and find out the rest. Three types are about that: `any`, `unknown` and `never`. By the end of this issue you will be able to:
+So far every value came from code you could read. This issue is about the others: whatever another system sends you. The compiler cannot look inside a message that has not arrived yet, so you find out for yourself what is in it. By the end of it you will be able to:
 
-- say what `any` does, and replace it with a real type
-- use `unknown` for a value from outside, and check it before using it
-- check an object from outside property by property
-- use `never` for what is left over, so a forgotten case is a compile error
+- say what `any` hides, and use `unknown` in its place
+- check an object from outside, one question at a time
+- read a list out of JSON without letting one bad entry spoil it
+- use `never` to stop on a case nobody handled
 
 ## The request from Imogen
 
-> **Imogen:** The cafe on Mill Street now sends its tea orders from its own till. Yesterday an order came through as thirty-one tins when they wanted four, and the till printed "undefined g" on a tin. Rafe says the code takes whatever the cafe sends. I want it to check what arrives before we pack a single tin.
+> **Imogen:** The cafe on Mill Street has a till that sends us its orders. On Monday it asked for "a few" tins, and we printed a slip for NaN of them. Bryn asked me what a NaN weighs. Can we look at what they send *before* we believe it?
 
 All four tasks are in `src/cafe.ts`.
 
-## any switches checking off
+## any believes everything
 
-You met `any` in a message: `Parameter 'scones' implicitly has an 'any' type`. Written on purpose, `any` means "allow everything". Every property exists, every call is fine, and the value can go anywhere:
+You have seen `any` in error messages. It means "do not check this":
 
 ```ts
-type Scone = { flavour: string; count: number }
-
-function sconeLine(scone: any): any {
-  return `${scone.flavor} x${scone.count}`
+function sconeText(scone: any): string {
+  return `${scone.count} ${scone.flavor} scones`
 }
+console.log(sconeText({ flavour: 'cheese', count: 6 }))
 ```
 
-This compiles, and gives `undefined x6`, because the property is `flavour`. With `scone: Scone`, the compiler reads the name and catches it:
+The compiler is silent, and Node prints `6 undefined scones`. The property is `flavour`, but nobody looked.
 
-```
-error TS2551: Property 'flavor' does not exist on type 'Scone'. Did you mean 'flavour'?
-```
-
-`any` also spreads. A value read from an `any` is `any` too, so one `any` turns off checking for everything that touches it. And `JSON.parse` gives back `any`, because it cannot know what the text holds. In this repo Check refuses `any` in your lines. This issue starts by taking it out.
-
-## unknown is the honest type
-
-`unknown` also accepts every value: a number, text, `null`, an object. The difference is what you may do with it afterwards, which is almost nothing until you find out what it holds:
+`unknown` takes every value too. The difference is that you may not use it until you find out what it is:
 
 ```ts
-function sconeCount(value: unknown): number {
-  return value
+function dozens(count: unknown): number {
+  return count / 12
 }
 ```
 
 ```
-error TS2322: Type 'unknown' is not assignable to type 'number'.
+src/count.ts:2:10 - error TS18046: 'count' is of type 'unknown'.
 ```
 
-Reading a property or calling a method on it is refused too, with `'value' is of type 'unknown'`. That is the point. For a value from outside, `unknown` says exactly what you know: nothing yet. The checks you used in the last issue narrow it:
+What you did in the last issue works here too. After `if (typeof count === 'number')`, you may divide it. So `any` says "trust me", and `unknown` says "ask first".
+
+## One question at a time
+
+For an object it takes a few questions:
 
 ```ts
-function sconeCount(value: unknown): number {
-  if (typeof value === 'number') return value
-  return 0
+function flavourOf(tray: unknown): string {
+  if (typeof tray !== 'object' || tray === null) return 'Not a tray'
+  if (!('flavour' in tray)) return 'No flavour'
+  if (typeof tray.flavour !== 'string') return 'Odd flavour'
+  return tray.flavour
 }
 ```
 
-Inside the `if`, `value` is a `number`. So `any` says "trust me" and `unknown` says "check first".
+The first line rules out `null` by name, because `typeof null` is `'object'` too. The second makes sure the property is there, but not what is in it. Without the third you get:
 
-## Checking an object from outside
+```
+src/tray.ts:4:3 - error TS2322: Type 'unknown' is not assignable to type 'string'.
+```
 
-An object takes a few steps, and each step tells the compiler a little more. `typeof value === 'object'` is true for `null` as well, so check for `null` too. Then `in` asks whether a property is there:
+When you need a checked object, build a new one from the parts you checked.
+
+Data from outside mostly arrives as text, and `JSON.parse` turns it into a value. It gives you `any`, so the checking stops right where you need it. Write the type yourself, and it is back on:
 
 ```ts
-function readTray(value: unknown): Scone | null {
-  if (typeof value !== 'object' || value === null) return null
-  if (!('flavour' in value) || !('count' in value)) return null
-  if (typeof value.flavour !== 'string' || typeof value.count !== 'number') return null
-  return { flavour: value.flavour, count: value.count }
+const trays: unknown = JSON.parse(text)
+```
+
+Now the compiler makes you ask. For a list, the question is `Array.isArray(trays)`. And remember that `JSON.parse` throws when the text is broken, so it belongs in a `try`.
+
+## never is what is left
+
+In the last issue the compiler refused a `switch` that forgot a kind. But a till can also send a word nobody has heard of while the code runs, and then no `case` fits.
+
+Once every kind has its `case`, nothing is left over, and the type for nothing at all is `never`. A function can ask for it:
+
+```ts
+type Oven = 'top' | 'bottom'
+
+function noSuchOven(oven: never): never {
+  throw new Error(`We have no oven called ${oven}`)
+}
+
+function degrees(oven: Oven): number {
+  switch (oven) {
+    case 'top':
+      return 180
+    case 'bottom':
+      return 220
+    default:
+      return noSuchOven(oven)
+  }
 }
 ```
 
-With only its `typeof` half, `in` is refused with `'value' is possibly 'null'`. After the second, `value.flavour` may be read, but it is still `unknown` until `typeof` says more. A list is an object too, and gets through the first line, but it has no `flavour`, so the second line stops it.
-
-Why build a new object instead of `return value`? The compiler does not carry the property checks back onto the object, so that is refused with a long message that ends in the part to read:
+The result type is `never` as well, because a function that always throws never gives anything back. If the bakery buys a stone oven and somebody adds `'stone'` to `Oven`, the call in the `default` is refused, and the message names what you forgot:
 
 ```
-error TS2322: Type 'object & Record<"flavour", unknown> & Record<"count", unknown>' is not assignable to type 'Scone | null'.
-  ...
-      Type 'unknown' is not assignable to type 'string'.
+src/oven.ts:14:25 - error TS2345: Argument of type '"stone"' is not assignable to parameter of type 'never'.
 ```
 
-## never, what is left over
-
-In the last issue, `never` was the type of what is left once every kind of a union has a branch. A function can take it as its parameter. Then it accepts only what is left over, which is nothing:
-
-```ts
-function noOvenFor(value: never): never {
-  throw new Error(`No oven for ${value}`)
-}
-```
-
-Its result type is `never` as well, because it never gives anything back: it always throws. Call it in the last branch of a `switch` over a union. While every kind has its `case`, the call compiles. Add a kind to the union and forget its `case`, and it is refused:
-
-```
-error TS2345: Argument of type '"brioche"' is not assignable to parameter of type 'never'.
-```
-
-It also helps at run time. A value from outside can still break its type: a till sends a word nobody added to the union. Then the code reaches that branch, and the `throw` stops it, instead of printing a line nobody wrote.
+And a word that slips in while the code runs stops it with a clear error, not with a line nobody wrote.
 
 ## Your work in this issue
 
-Open `src/cafe.ts`. The types at the top are shared by every task; leave them as they are. Take `any` out of the tin line, check the tins the till sends, check a whole order from outside, and write `notHandled` for the statuses. Run `npm run types` and `node src/cafe.ts` after each change. Check uses your functions with values of its own, and does not accept `any`, `as` or `!` in place of a check.
+Open `src/cafe.ts` and run `npm run types` for your list of things to do. Leave the two types at the top as they are, and run `node src/cafe.ts` to see what it makes of the cafe's messages.
+
+Task 2 uses your function from Task 1, and Task 3 the one from Task 2, so do them in order. Check does not accept `any` where a question should be.

@@ -2,86 +2,81 @@
 
 ## What you will be able to do
 
-Every issue so far ran the compiler with its checks fully on. That was a choice, written into `npm run types`, and a project can choose otherwise. Projects keep these choices in a file, `tsconfig.json`, and a project in a hurry often switches checks off to make errors go away. The errors go; the bugs stay. By the end of this issue you will be able to:
+In every issue so far the compiler was strict. Somebody decided that for you, in the settings, and in another project somebody may have decided the opposite. In this last issue you find a stock count whose checks are switched off, and you switch them on, one at a time. By the end of it you will be able to:
 
 - read and change the settings in a `tsconfig.json`
-- switch on `noImplicitAny` and `strictNullChecks`, one at a time, and fix what each finds
-- say what `strict` turns on, and read a value that was thrown
-- go one step further with `noUncheckedIndexedAccess`
+- say what `noImplicitAny` and `strictNullChecks` catch
+- read a value that was thrown
+- go one step past `strict`, with `noUncheckedIndexedAccess`
 
 ## The request from Bryn
 
-> **Bryn:** Rafe says the stock code compiles without a single error. Yesterday the reorder list told me to order NaN tins of Frost Sencha, and when I asked for the tins of a blend we have no shelf for, it stopped with an error. If the compiler is meant to catch this, why is it quiet?
+> **Bryn:** The count sheet told me to order NaN tins of Frost Sencha. I rang the supplier and he asked how to spell it. Rafe says the code compiles without a single error. I would like to know who he bribed.
 
-The tasks are in `tsconfig.json` and `src/stock.ts`.
+He bribed `tsconfig.json`. The tasks are there and in `src/stock.ts`.
 
-## tsconfig.json
+## The settings file
 
-A `tsconfig.json` holds the compiler's settings, so they need not be typed into every command. In this issue `npm run types` is `tsc --noEmit -p tsconfig.json`: check the files the settings name, with those settings.
+A `tsconfig.json` holds the compiler's settings, so nobody has to type them into a command:
 
 ```json
 {
   "compilerOptions": {
     "target": "es2022",
-    "noImplicitAny": true
+    "strict": false
   },
   "include": ["src"]
 }
 ```
 
-The settings go inside `compilerOptions`, each a name in double quotes, a colon, and a value, with commas between them. `true` and `false` have no quotes. `include` names the folder of files to check. The compiler reads the file before anything else, and stops on a mistake in it:
+Each setting is a name in double quotes, a colon and a value, with a comma before the next one. A name with a typo is not ignored: `Unknown compiler option 'noImplicitAnys'`. `true` has no quotes.
 
-- `Unknown compiler option 'noImplicitAnys'.` A name spelt differently from the real one is not a setting at all. Copy names exactly, capitals included.
-- `Compiler option 'noImplicitAny' requires a value of type boolean.` The value was `"true"`, text, not `true`.
+`strict` is one switch for a group of checks. Rafe turned it to `false`, and they all went off. A check named on a line of its own wins over `strict`, so you can bring them back one by one.
 
-In the TypeScript of this repo, every strict check is on unless a `tsconfig.json` switches it off. Rafe's has `"strict": false`, and that is why nothing is reported.
+## Two checks Rafe switched off
 
-The editor in this app does not read `tsconfig.json`. It underlines with every check of `strict` on from the start, and without `noUncheckedIndexedAccess`, so in this issue its underlines and `npm run types` disagree. Go by what `npm run types` prints.
-
-## noImplicitAny
-
-With `noImplicitAny` off, a parameter without a type quietly becomes `any`, and anything goes. On, the compiler asks for its type:
+With **`noImplicitAny`** off, a parameter without a type quietly becomes `any`, and a typo inside goes through:
 
 ```ts
 function perGuest(cake, guests) {
-  return cake.slices / guests
+  return cake.slice / guests
 }
 ```
 
+It compiles, and gives `NaN`, because the property is `slices`. Switch the check on and the compiler asks:
+
 ```
-error TS7006: Parameter 'cake' implicitly has an 'any' type.
+src/cakes.ts:3:19 - error TS7006: Parameter 'cake' implicitly has an 'any' type.
 ```
 
-You met this message in the issue on `any`. Write the types, and the compiler can check the body against them, which is often where the real bug was.
+Write the type, and it finds the typo by itself.
 
-## strictNullChecks
-
-With `strictNullChecks` off, `null` and `undefined` fit in every type: a `string` may secretly be `undefined`. On, they are values of their own, and the compiler tracks where they can appear:
+With **`strictNullChecks`** off, `undefined` fits in every type, and nobody warns you about a value that is not there:
 
 ```ts
-function slicesOf(cakes: Cake[], flavour: string): number {
-  const cake = cakes.find((c) => c.flavour === flavour)
-  return cake.slices
+function trayPrice(prices: Map<string, number>, flavour: string): number {
+  const pence = prices.get(flavour)
+  return pence * 12
 }
 ```
 
+Switched on:
+
 ```
-error TS18048: 'cake' is possibly 'undefined'.
+src/cakes.ts:8:10 - error TS18048: 'pence' is possibly 'undefined'.
 ```
 
-`find` gives `undefined` when nothing matches, so check before reading, as in the issue on narrowing. A function that may give back `undefined` must say so: `return undefined` from a function typed `: string` is refused with `Type 'undefined' is not assignable to type 'string'.` Write `string | undefined`.
+The result type has to be honest too. A function that sometimes gives back `undefined` can no longer promise `string`: `Type 'undefined' is not assignable to type 'string'`.
 
-## What strict turns on
+## The rest of strict, and one step more
 
-`strict` is one switch for eight checks: `noImplicitAny`, `strictNullChecks`, `strictFunctionTypes`, `strictBindCallApply`, `strictPropertyInitialization`, `strictBuiltinIteratorReturn`, `noImplicitThis` and `useUnknownInCatchVariables`. A check named on its own wins over `strict`, so `"strict": true` with `"noImplicitAny": false` still leaves that one off.
-
-One you will meet now is `useUnknownInCatchVariables`. JavaScript can throw anything, not only an `Error`: a string, a number. So the value a `catch` receives is `unknown`:
+With `strict` on, the whole group is on. You will meet one more of its checks today. JavaScript can throw anything, not only an `Error`, so what a `catch` receives is `unknown`:
 
 ```ts
 try {
-  return JSON.parse(text).flavour
+  lightOven()
 } catch (error) {
-  return error.message
+  console.log(error.message)
 }
 ```
 
@@ -89,23 +84,21 @@ try {
 error TS18046: 'error' is of type 'unknown'.
 ```
 
-`instanceof` narrows it, the way `typeof` does: inside `if (error instanceof Error)`, it is an `Error`, and `error.message` is text. Writing `catch (error: Error)` is refused, `Catch clause variable type annotation must be 'any' or 'unknown' if specified`, because the compiler cannot promise that.
+`instanceof` narrows it, the way `typeof` does for text and numbers. Inside `if (error instanceof Error)`, `error.message` is there to read.
 
-## One step further
-
-In the issue on lists, `flavours[7]` had the type `string` as far as the compiler knew, and was `undefined` when Node ran it. `noUncheckedIndexedAccess`, which `strict` does not turn on, closes that gap: an item read from a list by its position may be `undefined`.
+One useful check is not part of `strict`. A list of text gives you `string` for any position, also for one past its end:
 
 ```ts
 const flavours = ['lemon', 'plum']
 console.log(flavours[7].toUpperCase())
 ```
 
-```
-error TS2532: Object is possibly 'undefined'.
-```
-
-Checking `flavours.length` first does not help: the compiler does not connect a length with an item. Read the item into a `const` and check that. The setting only matters with `strictNullChecks` on, since without it `undefined` fits everywhere anyway.
+It compiles, and Node stops with an error. With **`noUncheckedIndexedAccess`** on, an item read by its position may be `undefined`, and the compiler says `Object is possibly 'undefined'`. It does not connect the length of a list with its items, so checking `flavours.length` first is not enough. Read the item into a `const` and check that.
 
 ## Your work in this issue
 
-Open `tsconfig.json` and `src/stock.ts`. For each task, switch one setting on, run `npm run types`, and fix what it finds under that task's comment. `Shelf` at the top is shared; leave it as it is. Run `node src/stock.ts` too. Go by `npm run types`, not the editor's underlines: only the command reads your settings. Check reads your `tsconfig.json` the way the compiler does, and compiles your code with it and with its own settings, so a setting switched off again to quiet an error does not pass.
+Each task names one setting. Switch it on in `tsconfig.json`, write the function in `src/stock.ts`, and run `npm run types`. In Task 1, write the function without types first, to see how quiet the compiler can be. Leave the settings on when you move on.
+
+Go by what `npm run types` prints. The editor does not read your `tsconfig.json`, so its underlines may disagree.
+
+This is the last issue of the repo. You can now read what the compiler says, type values, functions, lists and objects, check data you do not trust, build types from other types, and choose how strict all of it is. The natural next repo is "From JavaScript to TypeScript", where you take working JavaScript and turn it into this, one file at a time. Bryn has framed the sheet with the NaN tins.

@@ -1,89 +1,70 @@
-// The packing code. Run it with: node src/packing.ts
+// The packing desk. Run it with: node src/packing.ts
 // Check its types with: npm run types
 //
-// The types at the top say what a value can be: a ref is a number or text, an order line is tins
-// or a sampler box, a delivery is one of three kinds. Before the code can use a value, it has to
-// find out which kind it holds. Each task below checks first, so the compiler knows the kind in
-// each branch.
+// 1. One tidy ref
+// 2. How many tins to pack
+// 3. What the shelf label says
+// 4. Where the parcel goes
 //
-// 1. Refs, tidied
-// 2. Tins or a sampler
-// 3. Counted, or not yet
-// 4. Where each parcel goes, written whole
+// Every function here gets a value that can be one of a few kinds, and has to find out which one
+// it is holding before it uses it. The shapes the tasks share are right below.
 
-export type Ref = string | number
 export type TinLine = { blend: string; tins: number }
-export type SamplerLine = { samples: string[] }
+export type Sampler = { samples: string[]; boxes: number }
 export type Delivery =
   | { kind: 'post'; address: string }
   | { kind: 'locker'; locker: string }
   | { kind: 'collect' }
 
-// Task 1: Refs, tidied
-// An old ref is a number, like 977, and refLabel should give 'OK-' and the number with zeros in
-// front to make four digits: 'OK-0977'. A new ref is text as someone typed it, like ' ok-1042 ',
-// and refLabel should give it without spaces at either end, in capitals: 'OK-1042'. Rafe asks
-// for a length to tell them apart. Read what the compiler says about that, and check which kind
-// ref is in a way the compiler understands. Leave the first line of the function as it is.
-// Like this:
-// Label: OK-0977
-// Label: OK-1042
-export function refLabel(ref: Ref): string {
-  if (typeof ref === 'string') return ref.trim().toUpperCase()
-  return `OK-${String(ref).padStart(4, '0')}`
+// Task 1: One tidy ref
+// An old ref is a number and gets four digits: OK-0977. A new ref is text, the way somebody typed
+// it, and loses the spaces around it and gets capitals: OK-1042.
+export function tidyRef(ref: string | number): string {
+  if (typeof ref === 'number') return `OK-${String(ref).padStart(4, '0')}`
+  return ref.trim().toUpperCase()
 }
-console.log('Label:', refLabel(977))
-console.log('Label:', refLabel(' ok-1042 '))
 
-// Task 2: Tins or a sampler
-// An order line is tins of one blend, or a sampler box with a few blends in it. lineCount should
-// give the number of things Bryn packs: the tins of a tin line, and the number of blends in a
-// sampler. Read what the compiler says about the body, and check which shape the line has before
-// reading from it. Leave the first line of the function as it is. Like this:
-// Count: 3
-// Count: 4
-export function lineCount(line: TinLine | SamplerLine): number {
-  if ('samples' in line) return line.samples.length
+console.log('Ref:', tidyRef(977))
+console.log('Ref:', tidyRef(' ok-1042 '))
+
+// Task 2: How many tins to pack
+// A line of an order is tins of one blend, or sampler boxes with one small tin of each sample.
+export function countLine(line: TinLine | Sampler): number {
+  if ('samples' in line) return line.samples.length * line.boxes
   return line.tins
 }
-console.log('Count:', lineCount({ blend: 'Hearth Assam', tins: 3 }))
-console.log('Count:', lineCount({ samples: ['Ember Oolong', 'Frost Sencha', 'Morning Keemun', 'Hearth Assam'] }))
 
-// Task 3: Counted, or not yet
-// count is the tins on a shelf: a number once Bryn has counted them, or null before. shelfLine
-// should give 'Not counted' for null, 'Sold out' for 0, and '12 tins' for 12. Read what the
-// compiler says about the body, then make it give each of the three. Leave the first line of the
-// function as it is. Like this:
-// Shelf: 12 tins
-// Shelf: Sold out
-// Shelf: Not counted
-export function shelfLine(count: number | null): string {
-  if (count === null) return 'Not counted'
-  if (count > 0) return `${count} tins`
-  return 'Sold out'
+console.log('Tins:', countLine({ blend: 'Hearth Assam', tins: 3 }))
+console.log('Tins:', countLine({ samples: ['Ember Oolong', 'Frost Sencha', 'Hearth Assam'], boxes: 2 }))
+
+// Task 3: What the shelf label says
+// null: not counted, 0: sold out, 1 to 5: how many are left and reorder, more: how many are left.
+export function shelfText(blend: string, count: number | null): string {
+  if (count === null) return `${blend}: not counted`
+  if (count === 0) return `${blend}: sold out`
+  if (count <= 5) return `${blend}: ${count} left, reorder`
+  return `${blend}: ${count} left`
 }
-console.log('Shelf:', shelfLine(12))
-console.log('Shelf:', shelfLine(0))
-console.log('Shelf:', shelfLine(null))
 
-// Task 4: Where each parcel goes, written whole
-// Write a function called deliveryLine, with export in front, from the word function to its
-// closing brace. It takes a Delivery, from the top of the file, and gives back text:
-// - post: 'Post to ' and the address
-// - locker: 'Locker ' and the locker number
-// - collect: 'Collect at the shop'
-// Write its result type. Write it so that if Oakhollow ever adds a fourth kind to Delivery, the
-// compiler refuses this function until it handles the new kind. Then take away the // in front
-// of the lines at the end, to see it run.
-export function deliveryLine(delivery: Delivery): string {
+console.log('Shelf:', shelfText('Hearth Assam', 12))
+console.log('Shelf:', shelfText('Ember Oolong', 0))
+console.log('Shelf:', shelfText('Frost Sencha', null))
+
+// Task 4: Where the parcel goes
+// The tidy ref, a colon and the way the parcel goes. The day Oakhollow adds a fourth kind of
+// delivery, the compiler should refuse this function until it handles the new one.
+export function deliveryText(ref: string | number, delivery: Delivery): string {
+  const label = tidyRef(ref)
   switch (delivery.kind) {
     case 'post':
-      return `Post to ${delivery.address}`
+      return `${label}: post to ${delivery.address}`
     case 'locker':
-      return `Locker ${delivery.locker}`
+      return `${label}: locker ${delivery.locker}`
     case 'collect':
-      return 'Collect at the shop'
+      return `${label}: collect at the shop`
   }
 }
-console.log('Delivery:', deliveryLine({ kind: 'post', address: '4 Mill Lane, Bramwell' }))
-console.log('Delivery:', deliveryLine({ kind: 'locker', locker: 'L-17' }))
+
+console.log('Parcel:', deliveryText(' ok-1042 ', { kind: 'post', address: '4 Mill Lane, Bramwell' }))
+console.log('Parcel:', deliveryText(977, { kind: 'locker', locker: 'L-17' }))
+console.log('Parcel:', deliveryText('OK-1043', { kind: 'collect' }))

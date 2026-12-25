@@ -1,120 +1,116 @@
 {
   "scene": {
     "nodes": [
+      { "id": "orders", "label": "Order list", "kind": "data" },
       { "id": "bryn", "label": "Bryn", "kind": "story" },
-      { "id": "types", "label": "Shared types", "kind": "data" },
-      { "id": "refs", "label": "refLabel()", "kind": "function", "mine": true, "fn": "refLabel" },
-      {
-        "id": "count",
-        "label": "lineCount()",
-        "kind": "function",
-        "mine": true,
-        "fn": "lineCount"
-      },
-      {
-        "id": "shelf",
-        "label": "shelfLine()",
-        "kind": "function",
-        "mine": true,
-        "fn": "shelfLine"
-      },
-      { "id": "delivery", "label": "deliveryLine()", "kind": "function", "mine": true },
+      { "id": "count", "label": "countLine()", "kind": "function", "mine": true, "fn": "countLine" },
+      { "id": "shelf", "label": "shelfText()", "kind": "function", "mine": true, "fn": "shelfText" },
+      { "id": "delivery", "label": "deliveryText()", "kind": "function", "mine": true, "fn": "deliveryText" },
+      { "id": "ref", "label": "tidyRef()", "kind": "function", "mine": true, "fn": "tidyRef" },
       { "id": "table", "label": "Packing table", "kind": "story" }
     ],
     "edges": [
-      { "from": "types", "to": "refs", "label": "Ref" },
-      { "from": "types", "to": "count", "label": "order line" },
-      { "from": "types", "to": "delivery", "label": "Delivery" },
-      { "from": "bryn", "to": "shelf", "label": "a count" },
-      { "from": "refs", "to": "table", "label": "label" },
+      { "from": "orders", "to": "count", "label": "an order line" },
+      { "from": "orders", "to": "delivery", "label": "ref, delivery" },
+      { "from": "bryn", "to": "shelf", "label": "count or null" },
+      { "from": "delivery", "to": "ref", "label": "the ref" },
       { "from": "count", "to": "table", "label": "how many" },
+      { "from": "shelf", "to": "table", "label": "shelf label" },
       { "from": "delivery", "to": "table", "label": "where it goes" }
     ],
-    "note": "Each function finds out which kind of value it holds before using it, so the compiler knows the kind in every branch."
+    "note": "Each function finds out which kind of value it holds before using it, so no parcel and no shelf gets a line meant for another kind."
   },
   "tasks": {
-    "refs": {
-      "trace": { "file": "src/packing.ts", "call": "refLabel", "args": [977] },
+    "tidy-ref": {
+      "trace": { "file": "src/packing.ts", "call": "tidyRef", "args": [977] },
       "steps": [
         {
-          "active": ["types", "types->refs"],
+          "active": ["delivery->ref"],
           "value": {
             "kind": "map",
-            "label": "a ref",
+            "label": "what goes in",
             "entries": [{ "key": "ref", "value": "number, or text" }]
           },
-          "note": "Order 977 is an old one, so its ref is a number."
+          "note": "Order 977 is an old one, so its ref is a number. A new one would be text."
         },
         {
-          "active": ["refs"],
-          "note": "The function asks which type the ref holds. In the branch for a number, the compiler knows it is a number."
+          "active": ["ref"],
+          "note": "The function asks which of the two it holds. In that branch, the compiler knows it too."
         },
         {
-          "active": ["refs", "refs->table", "table"],
+          "active": ["ref", "delivery->ref"],
           "value": {
             "kind": "map",
             "label": "what comes back",
-            "entries": [{ "key": "label", "value": "text" }]
+            "entries": [{ "key": "ref", "value": "text" }]
           },
-          "note": "Old and new refs both reach the packing table as one tidy label."
+          "note": "Old and new refs come back looking the same."
         }
       ]
     },
-    "count": {
+    "count-line": {
       "trace": {
         "file": "src/packing.ts",
-        "call": "lineCount",
-        "args": [{ "samples": ["Ember Oolong", "Frost Sencha", "Morning Keemun", "Hearth Assam"] }]
+        "call": "countLine",
+        "args": [{ "samples": ["Ember Oolong", "Frost Sencha"], "boxes": 2 }]
       },
       "steps": [
         {
-          "active": ["types", "types->count"],
+          "active": ["orders", "orders->count"],
           "value": {
             "kind": "map",
             "label": "an order line",
             "entries": [
-              { "key": "tin line", "value": "blend, tins" },
-              { "key": "sampler", "value": "samples" }
+              { "key": "tins of one blend", "value": "blend, tins" },
+              { "key": "sampler boxes", "value": "samples, boxes" }
             ]
           },
-          "note": "This line is a sampler box with four blends in it."
+          "note": "This line is for sampler boxes with two blends in each."
         },
         {
           "active": ["count"],
-          "note": "The function finds out which shape the line has. In the branch for a sampler, the compiler lets it read the samples."
+          "note": "The function finds out which of the two shapes it holds before it reads anything only one of them has."
         },
         {
           "active": ["count", "count->table", "table"],
-          "note": "Bryn gets the number of things to pack for the line."
+          "note": "Bryn gets the number of tins to pack, for either shape."
         }
       ]
     },
-    "shelf": {
-      "trace": { "file": "src/packing.ts", "call": "shelfLine", "args": [null] },
+    "shelf-text": {
+      "trace": { "file": "src/packing.ts", "call": "shelfText", "args": ["Frost Sencha", null] },
       "steps": [
         {
           "active": ["bryn", "bryn->shelf"],
           "value": {
             "kind": "map",
             "label": "a shelf",
-            "entries": [{ "key": "count", "value": "number, or null before counting" }]
+            "entries": [
+              { "key": "blend", "value": "text" },
+              { "key": "count", "value": "number, or null" }
+            ]
           },
-          "note": "Bryn has not counted this shelf yet, so its count is null."
+          "note": "Bryn has not counted the Frost Sencha yet, so there is no number to pass on."
         },
         {
           "active": ["shelf"],
-          "note": "The function tells a shelf nobody counted from a count. Only where the count is a number does the compiler let it compare."
+          "note": "The function keeps a shelf nobody counted apart from a shelf with nothing on it."
         },
         {
-          "active": ["shelf"],
-          "note": "A shelf nobody counted and an empty one get different lines, because 0 is a real count."
+          "active": ["shelf", "shelf->table", "table"],
+          "note": "The label says what is really known about the shelf."
         }
       ]
     },
-    "delivery": {
+    "delivery-text": {
+      "trace": {
+        "file": "src/packing.ts",
+        "call": "deliveryText",
+        "args": [977, { "kind": "locker", "locker": "L-17" }]
+      },
       "steps": [
         {
-          "active": ["types", "types->delivery"],
+          "active": ["orders", "orders->delivery"],
           "value": {
             "kind": "map",
             "label": "a delivery",
@@ -124,15 +120,19 @@
               { "key": "collect", "value": "nothing more" }
             ]
           },
-          "note": "Order OK-1042 goes by post, to an address."
+          "note": "Order 977 goes to a parcel locker, so its delivery has a locker and no address."
+        },
+        {
+          "active": ["delivery", "delivery->ref", "ref"],
+          "note": "The ref is made tidy first."
         },
         {
           "active": ["delivery"],
-          "note": "The function branches on the kind. In each branch, the compiler knows which properties the delivery has."
+          "note": "Then the kind picks the branch, and in it the compiler knows what this delivery has."
         },
         {
           "active": ["delivery", "delivery->table", "table"],
-          "note": "The packing table gets where the parcel goes. If a new kind is added, the compiler points at this function until it handles it."
+          "note": "The packing table reads where the parcel goes. A kind nobody has handled is refused before that."
         }
       ]
     }

@@ -3,7 +3,7 @@
     "nodes": [
       {
         "id": "imogen",
-        "label": "Imogen's offers",
+        "label": "Imogen's ideas",
         "kind": "story"
       },
       {
@@ -31,16 +31,19 @@
         "id": "maker",
         "label": "percentOff()",
         "kind": "function",
-        "mine": true
+        "mine": true,
+        "fn": "percentOff"
       },
       {
-        "id": "till",
-        "label": "Till",
-        "kind": "story"
+        "id": "best",
+        "label": "bestPrice()",
+        "kind": "function",
+        "mine": true,
+        "fn": "bestPrice"
       },
       {
-        "id": "table",
-        "label": "Packing table",
+        "id": "shop",
+        "label": "Shop counter",
         "kind": "story"
       }
     ],
@@ -57,161 +60,247 @@
       },
       {
         "from": "imogen",
+        "to": "numbered",
+        "label": "a list style"
+      },
+      {
+        "from": "imogen",
         "to": "maker",
         "label": "a percent"
       },
       {
         "from": "maker",
-        "to": "rules",
-        "label": "a new rule"
-      },
-      {
-        "from": "rules",
-        "to": "till",
-        "label": "price"
+        "to": "best",
+        "label": "a rule"
       },
       {
         "from": "labels",
-        "to": "table",
+        "to": "shop",
         "label": "labels"
       },
       {
+        "from": "rules",
+        "to": "shop",
+        "label": "a price"
+      },
+      {
         "from": "numbered",
-        "to": "table",
-        "label": "numbered lines"
+        "to": "shop",
+        "label": "packing list"
+      },
+      {
+        "from": "best",
+        "to": "shop",
+        "label": "best price"
       }
     ],
-    "note": "Offers and label styles are functions passed in, and each one's type says what it takes and gives back, so a wrong one is refused before it reaches the till."
+    "note": "Every idea Imogen has goes in as a function, and its type says what it must take and give back before it gets near the counter."
   },
   "tasks": {
-    "labels": {
+    "label-all": {
       "steps": [
         {
-          "active": ["imogen", "imogen->labels"],
+          "active": [
+            "imogen",
+            "imogen->labels"
+          ],
           "value": {
             "kind": "map",
             "label": "a label style",
             "entries": [
               {
                 "key": "takes",
-                "value": "a blend, as text"
+                "value": "one blend, text"
               },
               {
                 "key": "gives back",
-                "value": "a label, as text"
+                "value": "text for the tin"
               }
             ]
           },
-          "note": "Imogen wants today's blends labelled in capitals, and passes a function that writes one label."
+          "note": "Imogen has a list of blends and an idea for how their labels should look."
         },
         {
-          "active": ["labels"],
-          "note": "The function calls that style once for each blend. Its type says what the style must take and give back."
+          "active": [
+            "labels"
+          ],
+          "note": "The style runs once for every blend. Its type refuses a style that would give back anything but text."
         },
         {
-          "active": ["labels", "labels->table", "table"],
-          "note": "The packing table gets one label per blend, in the same order."
+          "active": [
+            "labels",
+            "labels->shop",
+            "shop"
+          ],
+          "note": "One label for each blend reaches the counter, in the order of the list."
         }
       ]
     },
-    "rules": {
-      "trace": {
-        "file": "src/offers.ts",
-        "call": "applyRules",
-        "args": [1250, []]
-      },
+    "price-rule": {
       "steps": [
         {
-          "active": ["imogen", "imogen->rules"],
+          "active": [
+            "imogen",
+            "imogen->rules"
+          ],
           "value": {
             "kind": "map",
             "label": "a price rule",
             "entries": [
               {
                 "key": "takes",
-                "value": "pence"
+                "value": "pence, a number"
               },
               {
                 "key": "gives back",
-                "value": "pence"
+                "value": "pence, a number"
               }
             ]
           },
-          "note": "A tin costs 1250 pence, and Imogen has a list of price rules for Friday."
+          "note": "Imogen has a price and a list of rules, such as fifty pence off and then half price."
         },
         {
-          "active": ["rules"],
-          "note": "Each rule gets the price the one before gave. The name of the rule's type says what every rule must be."
+          "active": [
+            "rules"
+          ],
+          "note": "The first rule gets the price. Each rule after it gets what the one before gave."
         },
         {
-          "active": ["rules", "rules->till", "till"],
-          "note": "The till gets a price in pence, never text."
+          "active": [
+            "rules",
+            "rules->shop",
+            "shop"
+          ],
+          "note": "The till gets one price in pence, never text."
         }
       ]
     },
-    "numbered": {
+    "numbered-list": {
       "steps": [
         {
-          "active": ["numbered"],
+          "active": [
+            "imogen",
+            "imogen->numbered"
+          ],
           "value": {
             "kind": "map",
-            "label": "what each callback is given",
+            "label": "what a style gets",
             "entries": [
               {
                 "key": "line",
                 "value": "text"
               },
               {
-                "key": "position",
-                "value": "a number, from 1"
+                "key": "place",
+                "value": "number, from 1"
               }
             ]
           },
-          "note": "Bryn wants today's blends numbered on the packing list."
+          "note": "Bryn wants the packing list with numbers. Imogen wants hers without."
         },
         {
-          "active": ["numbered"],
-          "note": "The function passes every line its position. A callback may use both, or only the line."
+          "active": [
+            "numbered"
+          ],
+          "note": "Every style is handed the line and its place. A style that has no use for the place ignores it."
         },
         {
-          "active": ["numbered", "numbered->table", "table"],
-          "note": "The packing table gets the lines as each callback wrote them."
+          "active": [
+            "numbered",
+            "numbered->shop",
+            "shop"
+          ],
+          "note": "The list comes out in the style it was asked for."
         }
       ]
     },
-    "offer": {
+    "percent-off": {
+      "trace": {
+        "file": "src/offers.ts",
+        "call": "percentOff",
+        "args": [
+          10
+        ]
+      },
       "steps": [
         {
-          "active": ["imogen", "imogen->maker"],
+          "active": [
+            "imogen",
+            "imogen->maker"
+          ],
           "value": {
             "kind": "map",
             "label": "what goes in",
             "entries": [
               {
                 "key": "percent",
-                "value": "a number"
+                "value": "number"
               }
             ]
           },
-          "note": "Imogen wants ten percent off, and next week a quarter off."
+          "note": "Imogen says how many percent. There is no tin and no price yet."
         },
         {
-          "active": ["maker", "maker->rules"],
+          "active": [
+            "maker"
+          ],
           "value": {
             "kind": "map",
             "label": "what comes back",
             "entries": [
               {
-                "key": "a rule",
-                "value": "pence to pence"
+                "key": "a price rule",
+                "value": "pence in, pence out"
               }
             ]
           },
-          "note": "The function gives back a new rule that keeps its own percent."
+          "note": "The function makes a new rule that remembers this percent."
         },
         {
-          "active": ["rules", "rules->till", "till"],
-          "note": "The new rule works wherever a price rule is asked for, and the till gets the price after the offer."
+          "active": [
+            "maker",
+            "maker->best"
+          ],
+          "note": "The rule is handed on like any value, and gets its price later."
+        }
+      ]
+    },
+    "best-price": {
+      "steps": [
+        {
+          "active": [
+            "maker",
+            "maker->best"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "pence",
+                "value": "the full price"
+              },
+              {
+                "key": "rules",
+                "value": "a list of price rules"
+              }
+            ]
+          },
+          "note": "A tin has its full price, and a few rules could apply to it."
+        },
+        {
+          "active": [
+            "best"
+          ],
+          "note": "Every rule gets the same full price, and the lowest result so far is kept."
+        },
+        {
+          "active": [
+            "best",
+            "best->shop",
+            "shop"
+          ],
+          "note": "The customer pays the lowest price, and never more than the full one."
         }
       ]
     }

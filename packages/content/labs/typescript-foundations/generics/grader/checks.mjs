@@ -1,149 +1,213 @@
 import { call, judge } from '../../grading.mjs'
 
 const FILE = 'src/lists.ts'
-const RUNNER = 'grader/run.mjs'
+
+/** A case that hands `fn` to the `run` export of run.mjs, which uses it as `setup` shows. */
+const used = (fn, run, setup, expected, hint) => ({
+  name: `${setup} gives the right answer`,
+  call: fn,
+  run,
+  setup,
+  expected,
+  hint
+})
+
+const task = (t, number, id, spec) =>
+  judge(t, {
+    file: FILE,
+    task: number,
+    runner: 'grader/run.mjs',
+    uses: `grader/types/${id}.uses.ts`,
+    misuse: `grader/types/${id}.misuse.ts`,
+    ...spec
+  })
 
 export const checks = {
-  first(t) {
-    return judge(t, {
-      file: FILE,
-      task: 1,
-      runner: RUNNER,
+  'first-of'(t) {
+    return task(t, 1, 'first-of', {
       results: ['firstOf'],
-      uses: 'grader/types/first.uses.ts',
-      misuse: 'grader/types/first.misuse.ts',
       messages: {
-        uses: "Check's own code takes the first of lists of text, numbers and orders, and uses each as its own type, and the compiler refuses one of them. What firstOf gives back should keep the type of the items it was given, for any list. The output says which use.",
+        compiles:
+          'The compiler refuses a line of Task 1. The output shows it. If it is one of the lines that print, firstOf does not take that kind of list yet, or forgets what was in it.',
+        uses: 'Check takes the first of a list of text, of numbers and of orders, and uses each as what it is. The compiler refuses that for the ones in the output. What comes out should have the type of what went in, for any list.',
         misuse:
-          "Check's own code uses the first of a list as a type it is not, or as never undefined, and the compiler lets it through. What firstOf gives back should be exactly the type of the items, or undefined. The output says which use."
+          'Check uses the first of a list as something it is not, and the compiler lets it through. The output shows what. Look at the result type: it should say exactly what can come out, an empty list included.'
       },
       cases: [
         call(
           'firstOf',
           [['Morning Keemun', 'Smoky Lapsang']],
           'Morning Keemun',
-          'firstOf should give back the first item of the list. Leave the body as the starter wrote it.'
+          'firstOf should give back the item at the front of the list.'
         ),
         call(
           'firstOf',
-          [[500, 100]],
-          500,
-          'firstOf should give back the first item, for any list.'
+          [[0, 500]],
+          0,
+          'firstOf should give back the item at the front, whatever it is. Zero is an item like any other.'
         ),
-        {
-          name: 'firstOf([]) gives undefined',
-          call: 'firstOf',
-          run: 'firstOfNone',
-          setup: 'firstOf([]) === undefined',
-          expected: true,
-          hint: 'For an empty list, firstOf should give back undefined.'
-        }
+        used(
+          'firstOf',
+          'firstOfNone',
+          'firstOf([])',
+          'undefined',
+          'An empty list has no first item. Look at what the task says comes back then.'
+        ),
+        used(
+          'firstOf',
+          'firstOfTwice',
+          "const blends = ['Morning Keemun', 'Smoky Lapsang']; firstOf(blends); blends",
+          ['Morning Keemun', 'Smoky Lapsang'],
+          'The list is not the same after firstOf looked at it. Bryn only wants to see the first item, not take it off the list.'
+        )
       ]
     })
   },
 
-  byid(t) {
-    const orders = [
-      { id: 'OK-3001', tins: 2 },
-      { id: 'OK-3002', tins: 6 },
-      { id: 'OK-3002', tins: 9 }
-    ]
-    return judge(t, {
-      file: FILE,
-      task: 2,
-      runner: RUNNER,
+  'by-id'(t) {
+    return task(t, 2, 'by-id', {
       results: ['byId'],
-      uses: 'grader/types/byid.uses.ts',
-      misuse: 'grader/types/byid.misuse.ts',
       messages: {
-        uses: "Check's own code finds an order and a customer with byId, and reads a property only that kind has, and the compiler refuses it. What byId gives back should keep every property of what the list holds, not only the id. The output says which use.",
+        compiles:
+          'The compiler refuses a line of Task 2. The output shows it. If it says id does not exist, nothing has told it yet that everything in the list has one. If it is a line that prints, what byId gives back has lost a property on the way.',
+        uses: 'Check finds an order and a customer and reads a property only that kind of thing has. The compiler refuses that for the ones in the output. What comes out should be the whole thing that went in, not only the part byId needs.',
         misuse:
-          "Check's own code passes byId things without a text id, or reads a property the list's things do not have, and the compiler lets it through. The output says which use."
+          'Check uses byId in a way that cannot work, and the compiler lets it through. The output shows how. Look at what you say about the things in the list, about the id, and about what comes back when nothing is found.'
       },
       cases: [
         call(
           'byId',
-          [orders, 'OK-3002'],
+          [
+            [
+              { id: 'OK-3001', tins: 1 },
+              { id: 'OK-3002', tins: 6 },
+              { id: 'OK-3003', tins: 2 }
+            ],
+            'OK-3002'
+          ],
           { id: 'OK-3002', tins: 6 },
-          'byId should give back the first thing in the list whose id is the one given.'
+          'byId should give back the thing whose id is the one it was asked for, whole.'
         ),
         call(
           'byId',
-          [[{ id: 'C-12', name: 'Ottoline Marsh' }], 'C-12'],
-          { id: 'C-12', name: 'Ottoline Marsh' },
-          'byId should give back the whole thing it found, every property included.'
+          [
+            [
+              { id: 'C-12', name: 'Ottoline Marsh' },
+              { id: 'C-1', name: 'Tobias Fenn' }
+            ],
+            'C-1'
+          ],
+          { id: 'C-1', name: 'Tobias Fenn' },
+          'One id can be the start of another. Only the same id counts.'
         ),
-        {
-          name: 'byId gives undefined when nothing has the id',
-          call: 'byId',
-          run: 'byIdNone',
-          setup: "byId([{ id: 'OK-3001', tins: 1 }], 'OK-9999') === undefined",
-          expected: true,
-          hint: 'When nothing in the list has the id, byId should give back undefined.'
-        }
+        used(
+          'byId',
+          'byIdNone',
+          "byId([{ id: 'OK-3001', tins: 1 }], 'OK-9999')",
+          'undefined',
+          'Nothing in the list has this id. Look at what the task says comes back then.'
+        )
       ]
     })
   },
 
-  result(t) {
-    return judge(t, {
-      file: FILE,
-      task: 3,
-      results: ['parseTins', 'parseBlend'],
-      declared: { Result: 'type' },
-      uses: 'grader/types/result.uses.ts',
-      misuse: 'grader/types/result.misuse.ts',
+  'result-of'(t) {
+    const bad = 'a bad result with a reason'
+    const refused = (run, text, hint) => used('parseTins', run, `parseTins(${text})`, bad, hint)
+    return task(t, 3, 'result-of', {
+      results: ['parseTins'],
       messages: {
-        uses: "Check's own code uses Result with numbers, text and true or false, and tells the two shapes apart by ok, and the compiler refuses it. The output says which use.",
+        compiles:
+          'The compiler refuses a line of Task 3. The output shows it. Compare the object on that line with the two shapes of Result: each has its own properties, and ok says which of the two it is.',
+        uses: 'Check asks a result whether it is ok, reads what should be there, and makes results that hold other types. The compiler refuses the ones in the output. Look at the two shapes of Result, and at what fills its blank in parseTins.',
         misuse:
-          "Check's own code makes or reads a Result the wrong way, and the compiler lets it through. A Result is one of two shapes, told apart by ok being true or false, and its value has the type in the angle brackets. The output says which use."
+          'Check makes or reads a result that should not exist, and the compiler lets it through. The output shows which. The two shapes are apart: one has a value, the other a reason, and ok can only be true in the first and false in the second.'
       },
       cases: [
         call(
           'parseTins',
           ['12'],
           { ok: true, value: 12 },
-          'parseTins should give back what the starter gave. Leave its body as it is.'
+          'This text is a whole number of tins, so the result is good, and its value is a number.'
         ),
         call(
           'parseTins',
-          ['many'],
-          { ok: false, reason: 'many is not a number of tins' },
-          'parseTins should give back what the starter gave. Leave its body as it is.'
+          ['1'],
+          { ok: true, value: 1 },
+          'One tin is an order too.'
         ),
-        call(
-          'parseBlend',
-          [' Smoky Lapsang '],
-          { ok: true, value: 'Smoky Lapsang' },
-          'parseBlend should give back what the starter gave. Leave its body as it is.'
+        refused(
+          'words',
+          "'6 tins'",
+          'This text starts with a number, but it is not one. The result should be bad, with a reason.'
+        ),
+        refused(
+          'zero',
+          "'0'",
+          'Nobody can order this many tins. The result should be bad, with a reason.'
+        ),
+        refused(
+          'half',
+          "'2.5'",
+          'This is a number, but not a whole one. The result should be bad, with a reason.'
+        ),
+        refused(
+          'empty',
+          "''",
+          'An empty text says nothing about tins. The result should be bad, with a reason.'
+        ),
+        refused(
+          'below',
+          "'-2'",
+          'Nobody can order this many tins. The result should be bad, with a reason.'
         )
       ]
     })
   },
 
-  plain(t) {
-    return judge(t, {
-      file: FILE,
-      task: 4,
-      results: ['addGrams', 'tinTitle'],
-      uses: 'grader/types/plain.uses.ts',
-      misuse: 'grader/types/plain.misuse.ts',
+  highest(t) {
+    return task(t, 4, 'highest', {
+      results: ['highest'],
       messages: {
+        uses: 'Check scores a list of orders and a list of text, and uses what comes back as what it is. The compiler refuses the ones in the output. What is in the list is also what score gets, and what comes out.',
         misuse:
-          "Check's own code calls addGrams or tinTitle the wrong way, and the compiler lets it through. If the output shows a call with a type in angle brackets, the function still has a type parameter. The output says which use."
+          'Check uses highest in a way that cannot work, and the compiler lets it through. The output shows how. Look at what score gets and gives back, and at everything that can come out of highest.'
       },
       cases: [
-        call(
-          'addGrams',
-          [500, 125],
-          625,
-          'addGrams should give the sum of the two weights. Leave its body as it is.'
+        used(
+          'highest',
+          'mostTins',
+          "highest([{ id: 'OK-3001', tins: 2 }, { id: 'OK-3002', tins: 9 }, { id: 'OK-3003', tins: 4 }], (order) => order.tins)",
+          { id: 'OK-3002', tins: 9 },
+          'highest should give back the whole item with the highest score, wherever it is in the list.'
         ),
-        call(
-          'tinTitle',
-          ['Morning Keemun'],
-          'Morning Keemun, loose leaf',
-          'tinTitle should give the blend and ", loose leaf". Leave its body as it is.'
+        used(
+          'highest',
+          'tie',
+          "highest(['Oolong', 'Keemun', 'Assam', 'Sencha'], (blend) => blend.length)",
+          'Oolong',
+          'Three of these tie. Look at what your code does when a score is the same as the best so far.'
+        ),
+        used(
+          'highest',
+          'belowZero',
+          'highest([-12, -3, -7], (degrees) => degrees)',
+          -3,
+          'Every score here is below zero, and one of them is still the highest. Look at what your best score starts from.'
+        ),
+        used(
+          'highest',
+          'noItems',
+          'highest([], () => 1)',
+          'undefined',
+          'An empty list has no highest item. Look at what the task says comes back then.'
+        ),
+        used(
+          'highest',
+          'order',
+          'highest(orders, (order) => order.tins); orders.map((order) => order.id)',
+          ['OK-3001', 'OK-3002', 'OK-3003'],
+          'The orders are in another order after highest looked at them. The task asks for the list to stay as it was.'
         )
       ]
     })

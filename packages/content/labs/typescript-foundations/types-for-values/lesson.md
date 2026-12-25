@@ -2,82 +2,90 @@
 
 ## What you will be able to do
 
-The order sheet compiles now, and Imogen has a second file for you: the order form. Every field a customer fills in reaches the code as text, even the number of tins, and Rafe's code used that text as it came. Some of the time JavaScript turned it into a number by luck; some of the time it glued numbers together. In this issue you write your own types for the first time. By the end of it you will be able to:
+The order sheet makes sense now, so Imogen has a second file for you: the order form. Everything a customer types into it reaches the code as text, even the number of tins. Nothing is broken this time: nothing is written yet. By the end of it you will be able to:
 
-- name the three simplest types and write them on a value
-- say what type the compiler works out by itself, and see it in the editor
-- turn text into a number or a boolean, so its type is honest
-- write a type to make the compiler check what it would let through
+- name the three simplest types, and pick the right one for a value
+- turn text into a number, a number into text, and a question into true or false
+- tell which mistakes the compiler catches for you, and which one it cannot
 
 ## The request from Bryn
 
-> **Bryn:** I pack the orders, and the form tells me what to pack. Yesterday it said the shelf had 4012 tins of Hearth Assam after a delivery. We have forty. Imogen says the form sends everything as text and nobody told the code. Can you sort the form out so the numbers are numbers?
+> **Bryn:** On Monday the stock page told me we have 4003 tins of Hearth Assam. I counted. We have forty-three, and one of them is full of biscuits. Imogen says everything on the form is text and nobody told the code. Could the numbers be numbers, please?
 
-All four tasks are in `src/order-form.ts`.
+All five tasks are in `src/order-form.ts`.
 
 ## Three types for simple values
 
-Most values in a program are text, numbers, or true and false. TypeScript names them:
+Most values in a program are one of three kinds:
 
-- `string` for text: `'Hearth Assam'`, `''`, `'125'`
-- `number` for every number, whole or not: `125`, `2.5`, `-3`
-- `boolean` for `true` and `false`
-
-The names are lowercase. `String`, `Number` and `Boolean` with a capital are something else, and almost never what you want in a type.
-
-You write a type on a value the way you saw last time, with a colon after the name:
+- `string` is text: `'cheese'`, `''`, and also `'125'`
+- `number` is any number, whole or not: `125`, `2.5`, `-3`
+- `boolean` is `true` or `false`
 
 ```ts
-let loafName: string = 'Rye'
-const loavesBaked: number = 12
-let soldOut: boolean = false
+const flavour: string = 'cheese'
+const sconesBaked: number = 12
+const soldOut: boolean = false
 ```
 
-## The compiler works types out
+The names are lowercase. `String` with a capital is something else.
 
-You do not have to write every type. When a name gets a value, the compiler works out the type from it. That is called **inference**. Point at a name in the editor and a small box shows the type the compiler chose. Write `let loaves = 12` and the box says `number`.
+Leave the type out, and the compiler works it out from the value. That is called **inference**, and it is usually right. Point at a name in the editor to see what it chose. So why write a type? Because it says what you *meant*. When the value turns out to be something else, the compiler can tell you. In this issue you write every type, to learn the shape.
 
-That type sticks. A `let` can get a new value later, but only of the same type:
+## From text to number, and back
 
-```
-src/scones.ts:2:1 - error TS2322: Type 'string' is not assignable to type 'number'.
-
-2 loaves = 'twelve'
-  ~~~~~~
-```
-
-For a `const` holding text, the box may show the text itself as the type, such as `'Rye'`. That is a narrower type than `string`, and it comes later in the course. A `let` shows `string`.
-
-## Text that looks like a number
-
-Whatever a person types into a form arrives as a `string`, even `'8'`. The compiler knows that, and it refuses arithmetic on text:
+Say a form sends `typedScones`, and it holds `'8'`. That is a `string`, and the compiler refuses to do sums with it:
 
 ```
-src/scones.ts:6:14 - error TS2362: The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
+src/scones.ts:4:22 - error TS2362: The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
 
-6 const half = typedLoaves / 2
-               ~~~~~~~~~~~
+4 const half: number = typedScones / 2
+                       ~~~~~~~~~~~
 ```
 
-Read the message as "the value before the `/` must be a number". The fix is not to change a type but to make the value a number: JavaScript's `Number('8')` gives `8`. The same goes for true and false: a form says `'yes'` or `'no'`, and a comparison such as `answer === 'yes'` gives you a real `boolean`. Do not use `Boolean(answer)` for that: every text that is not empty turns into `true`, `'no'` included.
+What stands before the `/` has to be a number, and `Number` makes one:
 
-## When inference lets a mistake through
+```ts
+const half: number = Number(typedScones) / 2 // 4
+```
 
-One operator works on text too: `+`. `'8' + 4` is `'84'`, which is perfectly good JavaScript, so the compiler works out `string` for the result and says nothing. Your mistake is now a correct program that does the wrong thing.
+`Number('')` is `0`. `Number('eight')` is `NaN`, "not a number". Its type is `number` all the same, so the compiler lets it pass.
 
-The way to catch it is to write the type you expect. Then the compiler compares the glued text with your promise:
+The other way round, `toFixed` turns a number into text with a fixed number of digits after the point:
+
+```ts
+const weight: string = (7 / 2).toFixed(2) // '3.50'
+```
+
+A comparison gives you a `boolean`, and you can keep it like any other value. `&&` joins two of them, as in an `if`:
+
+```ts
+const bigTray: boolean = Number(typedScones) > 5 // true
+```
+
+Make the number first here as well. Two texts are compared the way a dictionary orders words, one character at a time, so `'12' > '5'` is `false`. The compiler allows it: comparing texts is normal.
+
+## The plus sign that glues
+
+Most operators refuse text. `+` does not: `'8' + 4` is `'84'`. That is good JavaScript, so if you write no type, the compiler works out `string` and stays silent. Write what you meant, and it speaks up:
 
 ```
 src/scones.ts:5:7 - error TS2322: Type 'string' is not assignable to type 'number'.
 
-5 const total: number = typedLoaves + extra
+5 const total: number = typedScones + 4
         ~~~~~
 ```
 
-The error points at the name, but the cause is one of the values being added. Find the one that is still text and make it a number before the `+`. Turning the glued result into a number afterwards gives you `84`, a number and still wrong.
+The marks are under the name, but the cause is on the right: something there is still text. Turn it into a number **before** the `+`. This is too late:
 
-So when should you write a type? Inference is right most of the time, and a type that repeats an obvious value adds little. Write one when the value comes from somewhere you do not control, like a form, or when you know what a result must be and want the compiler to hold the code to it. In this issue the tasks ask you to write them all, so you get used to the shape.
+```ts
+const total: number = Number(typedScones + 4) // 84
+```
+
+The type is right and the count is nonsense. The compiler checks what kind of value you have, not whether the sum is the one you wanted. So run your code and look at the answer too.
 
 ## Your work in this issue
 
-Open `src/order-form.ts`. The lines above `// Task 1` are what the form sent and what the stock book says; leave them as they are. Under each task, write the types the comment asks for and fix the values. Run `node src/order-form.ts` to see what the form does and `npm run types` to see what the compiler thinks. Check runs your lines with form values of its own, so make every value from the names above, not from a number you typed.
+At the top of `src/order-form.ts` is what the customer and Bryn typed in. Under each `// Task` you write the lines yourself, from `export const` to the value, and then you remove the `//` in front of the `console.log` to see the result.
+
+Use only the names above `// Task 1`, not a value you made in another task: Check reads each task by itself, and puts other orders into the form. Run `npm run types` first and `node src/order-form.ts` second.

@@ -1,66 +1,52 @@
 import { call, code, judge } from '../../grading.mjs'
 
 const FILE = 'src/cafe.ts'
-const CHECK_FIRST =
-  'Keep the value unknown, and find out what it holds with typeof, === or in before you use it.'
+const ASK_FIRST = 'Leave the value unknown, and ask what it is before you use it.'
 
-const stops = (fn, args, hint) => ({
+const types = (task) => ({
+  uses: `grader/types/${task}.uses.ts`,
+  misuse: `grader/types/${task}.misuse.ts`
+})
+
+const stops = (fn, args, says, hint) => ({
   ...call(fn, args, undefined, hint),
   name: `${fn}(${args.map(code).join(', ')}) stops with an error`,
-  throws: true
+  throws: says
 })
 
 export const checks = {
-  tin(t) {
+  'tins-from'(t) {
+    const other =
+      'This is not a number and not text, so it is no number of tins. Some ways of turning a value into a number accept it anyway, so ask what it is first.'
     return judge(t, {
       file: FILE,
       task: 1,
-      results: ['tinLine'],
-      uses: 'grader/types/tin.uses.ts',
-      misuse: 'grader/types/tin.misuse.ts',
-      messages: {
-        uses: "Check's own code passes tinLine a tin and uses its line as text, and the compiler refuses it. The parameter should be a Tin from the top of the file, and the result text. The output says which use.",
-        misuse:
-          "Check's own code passes tinLine something that is not a tin, or uses its line as a number, and the compiler lets it through. The parameter should be a Tin from the top of the file, and the result text."
-      },
-      cases: [
-        call(
-          'tinLine',
-          [{ blend: 'Smoky Lapsang', grams: 100 }],
-          'Smoky Lapsang, 100 g',
-          'tinLine should give the blend, a comma, a space, the grams and g. If you see undefined, a property name in the body does not match the tin.'
-        ),
-        call(
-          'tinLine',
-          [{ blend: 'Hearth Assam', grams: 500 }],
-          'Hearth Assam, 500 g',
-          'tinLine should give the blend, a comma, a space, the grams and g, for any tin.'
-        )
-      ]
-    })
-  },
-
-  tins(t) {
-    const other =
-      'For anything that is neither a number nor text, tinsFrom should give 0. Number() turns some of those into a number too, so check the type before you convert.'
-    return judge(t, {
-      file: FILE,
-      task: 2,
       results: ['tinsFrom'],
       nonNull: true,
-      uses: 'grader/types/tins.uses.ts',
-      misuse: 'grader/types/tins.misuse.ts',
+      ...types('tins-from'),
       messages: {
-        uses: "Check's own code passes tinsFrom whatever a till might send (a number, text, null, undefined, true, a list, an object), and the compiler refuses one of them. The parameter should accept any value at all, and still be checked before it is used.",
-        real: CHECK_FIRST
+        uses: 'Check calls tinsFrom with whatever a till might send, and the compiler refuses some of it. The output shows which. The parameter should take any value at all, and say that nothing is known about it yet.',
+        real: ASK_FIRST
       },
       cases: [
-        call('tinsFrom', [6], 6, 'For a number, tinsFrom should give that number.'),
+        call('tinsFrom', [6], 6, 'The till sent a number, so that is the number of tins.'),
         call(
           'tinsFrom',
           ['12'],
           12,
-          'For text, tinsFrom should give the number the text holds, as a number, not as text.'
+          'The till sent a number written as text. The answer should be the number in it, as a real number.'
+        ),
+        call(
+          'tinsFrom',
+          ['a dozen'],
+          0,
+          'This text holds no number. If you see NaN, look at what your code does with text that cannot be turned into one.'
+        ),
+        call(
+          'tinsFrom',
+          ['2 dozen'],
+          0,
+          'This text starts with a number and then says something else, so it is not a number. Look at what your way of reading a number does with the rest of the text.'
         ),
         call('tinsFrom', [null], 0, other),
         call('tinsFrom', [true], 0, other),
@@ -69,109 +55,140 @@ export const checks = {
     })
   },
 
-  order(t) {
-    const nothing = (here) =>
-      `${here} For anything but an object with a blend that is text and tins that are a number, readOrder should give null.`
+  'read-order'(t) {
     return judge(t, {
       file: FILE,
-      task: 3,
+      task: 2,
+      after: [1],
       results: ['readOrder'],
       nonNull: true,
-      uses: 'grader/types/order.uses.ts',
-      misuse: 'grader/types/order.misuse.ts',
+      ...types('read-order'),
       messages: {
-        uses: "Check's own code passes readOrder whatever JSON.parse might make, and the compiler refuses one of them. Leave the first line of the function as the starter wrote it.",
+        uses: 'Check calls readOrder with whatever a till might send, and uses the answer as a CafeOrder or null. The compiler refuses some of it. The output shows which.',
         misuse:
-          "Check's own code uses what readOrder gives back without checking for null, or reads a property an order does not have, and the compiler lets it through. Leave the first line of the function as the starter wrote it.",
-        real: CHECK_FIRST
+          'Check uses what readOrder gives back without asking whether there is an order, or reads something an order does not have, and the compiler lets it through. The output shows which. The result type should say both things that can come back.',
+        real: ASK_FIRST
       },
       cases: [
         call(
           'readOrder',
           [{ blend: 'Morning Keemun', tins: 3 }],
           { blend: 'Morning Keemun', tins: 3 },
-          'For an object with a blend that is text and tins that are a number, readOrder should give back an order with that blend and those tins.'
+          'This is a real order, so it should come back with its blend and its tins.'
         ),
         call(
           'readOrder',
-          [{ blend: 'Morning Keemun', tins: '3' }],
+          [{ blend: 'Morning Keemun', tins: '7' }],
+          { blend: 'Morning Keemun', tins: 7 },
+          'The tins of this order came as text. The order that comes back should hold a real number: tinsFrom knows how to read it.'
+        ),
+        call(
+          'readOrder',
+          [{ blend: 'Morning Keemun', tins: 0 }],
           null,
-          nothing('Here the tins are text, not a number.')
+          'This order is for no tins at all, so it is not a real one.'
         ),
         call(
           'readOrder',
-          [{ blend: 7, tins: 3 }],
+          [{ blend: 'Morning Keemun', tins: -2 }],
           null,
-          nothing('Here the blend is a number, not text.')
+          'This order is for fewer than one tin, so it is not a real one.'
         ),
-        call(
-          'readOrder',
-          [{ blend: 'Morning Keemun', tins: 3, paid: true }],
-          { blend: 'Morning Keemun', tins: 3 },
-          'Here the order has a property more. readOrder should give back a new order with only the blend and the tins, not the object it was given.'
-        ),
-        call('readOrder', [{ tins: 3 }], null, nothing('Here the blend is missing.')),
+        call('readOrder', [{ blend: 7, tins: 3 }], null, 'The blend of this order is not text.'),
+        call('readOrder', [{ tins: 3 }], null, 'This order does not say which blend it is for.'),
         call(
           'readOrder',
           [null],
           null,
-          nothing('Here the value is null, which typeof calls an object too.')
+          'The till sent null, which has no properties to read.'
         ),
-        call(
-          'readOrder',
-          ['Morning Keemun'],
-          null,
-          nothing('Here the value is text, not an object.')
-        ),
-        call('readOrder', [[]], null, nothing('Here the value is an empty list.'))
+        call('readOrder', [[]], null, 'The till sent an empty list, which is not an order.')
       ]
     })
   },
 
-  status(t) {
+  'read-orders'(t) {
+    const list = (entries, expected, hint) =>
+      call('readOrders', [JSON.stringify(entries)], expected, hint)
+    return judge(t, {
+      file: FILE,
+      task: 3,
+      after: [1, 2],
+      results: ['readOrders'],
+      nonNull: true,
+      ...types('read-orders'),
+      messages: {
+        uses: 'Check calls readOrders with text and reads the orders in the list that comes back, and the compiler refuses some of it. The output shows which. The list should hold real orders and nothing else.',
+        real: ASK_FIRST
+      },
+      cases: [
+        list(
+          [
+            { blend: 'Smoky Lapsang', tins: 1 },
+            { blend: 'Hearth Assam', tins: '5' }
+          ],
+          [
+            { blend: 'Smoky Lapsang', tins: 1 },
+            { blend: 'Hearth Assam', tins: 5 }
+          ],
+          'Both entries of this list are real orders, so both should come back, in the same order.'
+        ),
+        list(
+          [{ blend: 'Smoky Lapsang', tins: 0 }, 'tea', null, { blend: 'Hearth Assam', tins: 2 }],
+          [{ blend: 'Hearth Assam', tins: 2 }],
+          'Only some entries of this list are real orders. The others should be left out, and one bad entry should not spoil the good ones after it.'
+        ),
+        list([], [], 'This list is empty, so there are no orders in it.'),
+        call(
+          'readOrders',
+          ['[{ "blend": "Smoky'],
+          [],
+          'This text was cut off on the way, so it cannot be read as JSON. There are no orders to get out of it.'
+        ),
+        list(
+          { blend: 'Hearth Assam', tins: 2 },
+          [],
+          'This text can be read, but what is in it is not a list.'
+        )
+      ]
+    })
+  },
+
+  'status-line'(t) {
+    const line = (what) => `Look at the row of the table for ${what}.`
     return judge(t, {
       file: FILE,
       task: 4,
       results: ['notHandled', 'statusLine'],
-      uses: 'grader/types/status.uses.ts',
-      misuse: 'grader/types/status.misuse.ts',
+      ...types('status-line'),
       messages: {
+        uses: 'Check gives statusLine every status the cafe has, and gives notHandled what is left after that. The compiler refuses one of them. The output shows which.',
         misuse:
-          "Check's own code passes notHandled a real status, passes statusLine a status the cafe does not have, or uses a line as a number, and the compiler lets it through. The output says which. notHandled should take only what is left once every kind is handled."
+          'Check gives notHandled a real status, or statusLine a status the cafe does not have, or uses a line as a number, and the compiler lets it through. The output shows which. notHandled should take only what is left when every status has its line.'
       },
       grow: {
         type: 'CafeStatus',
         member: "'refunded'",
-        name: 'A new status is refused until it is handled',
+        name: 'A new status is refused until it has a line',
         message:
-          'Check added a fourth status to CafeStatus, and statusLine still compiles, so an order with the new status would get no line of its own. Hand what is left in the default to notHandled, whose parameter takes nothing at all.'
+          'Check added a fourth status to CafeStatus, and the compiler still accepts statusLine, so nobody would hear that the new status has no line yet. Whatever is left when every status has its line should go to notHandled, and its parameter should take nothing else.'
       },
       cases: [
-        call(
-          'statusLine',
-          ['new'],
-          'Waiting for payment',
-          'statusLine should give the same lines as before for the three statuses. Change only the default.'
-        ),
-        call(
-          'statusLine',
-          ['sent'],
-          'On its way',
-          'statusLine should give the same lines as before for the three statuses. Change only the default.'
+        call('statusLine', ['new'], 'Waiting for payment', line('an order that just came in')),
+        call('statusLine', ['paid'], 'Ready to pack', line('an order that is paid')),
+        call('statusLine', ['sent'], 'On its way', line('an order that has left')),
+        stops(
+          'notHandled',
+          ['lost'],
+          'lost',
+          'notHandled should stop the code with an error, and the message of that error should name the status.'
         ),
         stops(
           'statusLine',
           ['lost'],
-          'A status that slipped in from outside should reach the default and stop the code with an error, not give a line. Make the default hand it to notHandled.'
-        ),
-        {
-          ...stops(
-            'notHandled',
-            ['lost'],
-            'notHandled should throw an Error whose message names the value, so the code stops there and says what nobody handled.'
-          ),
-          throws: 'lost'
-        }
+          'lost',
+          'A till can still send a status nobody knows while the code runs. statusLine should hand it to notHandled, so the code stops there and the error names it.'
+        )
       ]
     })
   }

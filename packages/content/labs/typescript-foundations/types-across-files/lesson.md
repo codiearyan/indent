@@ -2,76 +2,80 @@
 
 ## What you will be able to do
 
-Until now every issue of this repo was one file, and each type lived beside the code that used it. Real code is spread over files, and two files often need the same type. If each keeps its own copy, the copies drift apart. This issue is about writing a type once, in one file, and using it from others. By the end of it you will be able to:
+So far every issue was one file, and each type lived next to the code that used it. Real code is spread over many files, and two of them often need the same type. If each keeps a copy, the copies drift apart. In this issue one file describes an order and the others import it. By the end of it you will be able to:
 
-- export a type from a file
-- import it into another file, as a type only
-- say what Node erases when it runs a file, and why a type-only import costs nothing
-- let the compiler find where two copies of a type had drifted apart
+- share a type from one file and import it in another
+- say what Node erases, and why an import has to say that it is a type
+- import a function that runs beside a type that does not
+- change a type once and let the compiler find every line that has to follow
 
 ## The request from Bryn
 
-> **Bryn:** Packing and shipping each have their own idea of what an order is. When the order form changed, Rafe fixed the one in packing, and shipping still reads a weight the form no longer sends. Now every parcel costs the top price. I want one order, the same in every file.
+> **Bryn:** Packing says an order has grams. Shipping says it has a weight. I have two files arguing about what an order is, and the courier charges us for both opinions. Can there be one order, please?
 
-The tasks are in three files: `src/order.ts`, then `src/packing.ts`, then `src/shipping.ts`.
+The tasks go through three files: `src/order.ts`, `src/packing.ts` and `src/shipping.ts`.
 
-## Exporting a type
+## Sharing a type
 
-In the issue on naming shapes you saw that a type alias can have `export` in front, like a function. Here is a bakery's cake, in a file of its own, `src/cake.ts`:
+`export` in front of a type lets other files use it. Here is a bakery's `src/cake.ts`:
 
 ```ts
 export type Cake = { flavour: string; layers: number }
 ```
 
-A file that holds only types is fine. There is nothing in it to run, and it is still the one place where a cake is described.
-
-## Importing a type
-
-Another file, `src/oven.ts` in the same folder, imports it:
+And here is `src/oven.ts`, in the same folder:
 
 ```ts
 import type { Cake } from './cake.ts'
 
-export function bakeTime(cake: Cake): number {
+export function bakeMinutes(cake: Cake): number {
   return 20 + cake.layers * 10
 }
 ```
 
-The names go in curly braces, then the file. The path starts with `./`, which means the same folder as this file, and it ends with the whole file name. Two mistakes the compiler reports:
+The name goes in curly braces, then comes the file. `./` means "in the same folder as this file", and the file name is written out whole. Leave out the `./` and the compiler looks for a package: `Cannot find module 'cake.ts' or its corresponding type declarations`. Leave out the ending and it says `Relative import paths need explicit file extensions`, and suggests `./cake.js`. Write `.ts` all the same: that is the file Node will look for.
 
-- Without `./`, as in `'cake.ts'`, it looks for a package of that name and says `Cannot find module 'cake.ts' or its corresponding type declarations`.
-- Without the ending, as in `'./cake'`, it says `Relative import paths need explicit file extensions` and suggests `'./cake.js'`. That is a habit from code that is turned into `.js` files before it runs. In this repo Node runs the `.ts` files themselves, and finds a file only by its real name, so write `'./cake.ts'`. The compiler also lets `'./cake.js'` through, but there is no `cake.js` for Node to find.
-
-If the file still has a copy of `Cake` of its own, the import is refused with `Import declaration conflicts with local declaration of 'Cake'`. One name, one type.
+Now both files are checked against the same `Cake`. Rename `layers` in `cake.ts` and the compiler points at the line in `oven.ts` that still says `layers`. With a copy in each file, both would compile.
 
 ## What Node erases
 
-The word `type` after `import` matters because of how Node runs a `.ts` file. It erases the types, file by file, and runs what is left. It does not read other files to learn what a name is. So it can only erase what says it is a type.
-
-`import type { Cake } from './cake.ts'` says so. Node erases the whole line. When `oven.ts` runs, `cake.ts` is never even opened: the import costs nothing.
-
-`import { Cake } from './cake.ts'`, without `type`, looks like the import of a value. Node keeps it, opens `cake.ts`, finds that its type was erased too, and stops:
+Why `import type`, and not just `import`? When Node runs a `.ts` file, it erases the types and runs what is left. It does this one file at a time, so it never looks into `cake.ts` to find out what a `Cake` is. A plain `import { Cake }` looks like the import of something that runs. Node keeps the line, looks for `Cake`, and finds that it was erased:
 
 ```
 SyntaxError: The requested module './cake.ts' does not provide an export named 'Cake'
 ```
 
-In this issue `npm run types` has one more setting, so the compiler says the same before Node does:
+`npm run types` has a setting in this issue that finds it before Node does:
 
 ```
-error TS1484: 'Cake' is a type and must be imported using a type-only import when 'verbatimModuleSyntax' is enabled.
+src/oven.ts:1:10 - error TS1484: 'Cake' is a type and must be imported using a type-only import when 'verbatimModuleSyntax' is enabled.
 ```
 
-The editor does not have that setting, so it does not underline the line. `npm run types` does, and so does Node.
+With `import type`, the whole line is erased. The editor does not have that setting, so it stays quiet. Go by the command.
 
-You may also see `type` inside the curly braces: `import { type Cake } from './cake.ts'`. It erases the name, and keeps the line as an import of nothing, so Node still opens `cake.ts` every time. When a line brings in only types, put `type` right after `import`, and the whole line goes.
+## Importing something that runs
 
-## One type, and the copies it replaces
+A function is still there when the file runs, so its import has no `type`:
 
-With two copies of a type, each file is checked against its own copy, so each compiles. The compiler cannot see that they disagree. With one shared type, every file is checked against the same one. The moment a file imports it, every line that relied on an old copy is refused, `Property 'weight' does not exist on type 'Order'`, and that line is exactly where the copies had drifted apart. That error is the shared type doing its job.
+```ts
+import type { Cake } from './cake.ts'
+import { bakeMinutes } from './oven.ts'
 
-And the next time the order form changes, there is one type to change, and the compiler points at every line in every file that has to follow.
+export function trayMinutes(cakes: Cake[]): number {
+  return Math.max(...cakes.map((cake) => bakeMinutes(cake)))
+}
+```
+
+Mark `bakeMinutes` as a type here and the compiler says so: `'bakeMinutes' cannot be used as a value because it was imported using 'import type'`.
+
+A function and a type from the same file can share a line: `import { bakeMinutes, type Oven } from './oven.ts'`.
+
+One thing surprises everybody once. To import something that runs, Node runs the whole file it comes from. If `oven.ts` prints something at the bottom, you see that line too when you run the file that imports it.
+
+The types come along with the function: a call in any file is checked against them.
 
 ## Your work in this issue
 
-Open `src/order.ts` and write the type of an order. Then make `src/packing.ts` import it, and fix the import of `src/shipping.ts` and the line it shows. The comments at the top of each file are shared lines; leave them as they are. Run `npm run types`, which checks all three files, and `node src/packing.ts` and `node src/shipping.ts` after each change. Check uses an `order.ts` of its own for the second and third tasks, so each task is judged on its own.
+Start in `src/order.ts` with the type and the function that makes an order. Then write one function in `src/packing.ts` and one in `src/shipping.ts`, each with its own import of `Order`. Task 4 goes back to `src/packing.ts` and imports the function you wrote for Task 3.
+
+Put your imports at the top of the file, above the first task. `npm run types` checks all three files together, so an error in one may show up because of another. `node src/packing.ts` and `node src/shipping.ts` run what you wrote.

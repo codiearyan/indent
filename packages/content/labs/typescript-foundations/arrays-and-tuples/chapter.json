@@ -1,27 +1,29 @@
 {
   "id": "arrays-and-tuples",
   "title": "Lists and pairs",
-  "files": ["src/picking.ts"],
+  "files": [
+    "src/picking.ts"
+  ],
   "terminal": {
-    "description": "A shell in your workspace. `node src/picking.ts` runs the picking desk, and `npm run types` checks its types.",
+    "description": "A shell in your workspace. `npm run types` lists what is still missing, and `node src/picking.ts` runs the picking desk.",
     "suggestedCommand": "npm run types"
   },
   "tasks": [
     {
-      "id": "parcel",
+      "id": "parcel-grams",
       "title": "Weigh a parcel",
       "file": "src/picking.ts",
-      "description": "Under `// Task 1` in `src/picking.ts`, give `parcelGrams` the type of its parameter, a list of numbers, and the type of its result, a number. Then replace the line in its body so it gives back the sum of every weight in the list, and `0` for an empty list.\n\nCheck reads your function for the result type, and compiles calls of its own: a list of numbers, an empty list and a list made elsewhere must compile, while one number on its own, weights as text or a result used as text must be refused. It calls `parcelGrams` with parcels of its own.",
+      "description": "Write `parcelGrams(tinGrams)`. It is given the weight of every tin in a parcel, and gives back what they weigh together. An empty parcel weighs 0.\n\n```ts\nparcelGrams([125, 250, 50]) // 425\n```\n\nCheck weighs other parcels, an empty one too, and makes sure weights written as text are refused.",
       "nextSteps": [
-        "Run `npm run types` and read the error for the parameter of `parcelGrams`.",
-        "Write the type of a list of numbers after the parameter, and the result type after the brackets.",
-        "Add up the weights in the body, starting from 0.",
-        "Run both commands: the parcel should weigh 425 g."
+        "Give the parameter its type. One weight is a number, so what is a list of them?",
+        "Write the type of the result after the round brackets.",
+        "Add the weights up, starting from an empty parcel.",
+        "Run `npm run types`: the error for Task 1 should be gone."
       ],
       "hints": [
-        "The type of a list is the type of one item followed by an empty pair of square brackets.",
-        "A list of numbers is `number[]`. To add them up, keep a total in a `let` that starts at 0 and add each weight to it in a `for...of` loop.",
-        "`export function parcelGrams(tinGrams: number[]): number {`, then `let total = 0`, a loop that does `total += grams`, and `return total`."
+        "One thing goes in and it is a list. One thing comes out and it is not.",
+        "The type of a list is the type of one item with `[]` behind it. Start the total at 0, so an empty list needs nothing special.",
+        "It starts `export function parcelGrams(tinGrams: number[]): number {`."
       ],
       "docs": [
         {
@@ -31,6 +33,10 @@
         {
           "title": "for...of",
           "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...of"
+        },
+        {
+          "title": "Array.prototype.reduce()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce"
         }
       ],
       "videos": [
@@ -42,20 +48,20 @@
       "points": 10
     },
     {
-      "id": "picklist",
-      "title": "Type the empty picking list",
+      "id": "heavy-tins",
+      "title": "Find the heavy tins",
       "file": "src/picking.ts",
-      "description": "Under `// Task 2`, the compiler refuses the lines that add order ids to `pickList`. Read what it says, and write the type `pickList` needs after its name, so it starts empty and holds order ids. Leave the lines that add to it as they are.\n\nCheck reads your line for the type. It compiles code of its own that reads the list as order ids and adds one more, which must compile, and code that adds a number or reads it as a list of numbers, which must be refused. It reads the list after your lines.",
+      "description": "Bryn wraps heavy tins twice. Write `heavyTins(tinGrams, limit)`. It gives back the weights over the limit, in the order they came. A tin right on the limit is not heavy.\n\n```ts\nheavyTins([125, 250, 500], 200) // [250, 500]\n```\n\nCheck tries other limits, a tin right on one, and a parcel with nothing heavy in it.",
       "nextSteps": [
-        "Run `npm run types` and read the errors for the two lines that add to the list.",
-        "Point at `pickList` in the editor: what type did the compiler give an empty list?",
-        "Write the type of a list of order ids after its name.",
-        "Run both commands again."
+        "Write both parameters with their types. Only one of them is a list.",
+        "What comes back is a list too, so give the result its type.",
+        "Keep the weights that are over the limit.",
+        "Change the limit on the line below the function and run the file again."
       ],
       "hints": [
-        "`never` is the type with no values at all. An empty list with `export` in front and no type written is a list of `never`, so nothing may go in.",
-        "The compiler cannot see what will be added later, so an empty list needs its type written. Order ids are text.",
-        "`export const pickList: string[] = []`."
+        "A list goes in and a list comes out, often a shorter one.",
+        "`filter` keeps the items a test says yes to. With a loop, start from an empty list and write its type on that line.",
+        "It starts `export function heavyTins(tinGrams: number[], limit: number): number[] {`, and the test compares each weight with `limit`."
       ],
       "docs": [
         {
@@ -63,27 +69,27 @@
           "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#arrays"
         },
         {
-          "title": "Array.prototype.push()",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/push"
+          "title": "Array.prototype.filter()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/filter"
         }
       ],
       "points": 10
     },
     {
-      "id": "code",
-      "title": "Split a product code in two",
+      "id": "split-code",
+      "title": "Split a product code",
       "file": "src/picking.ts",
-      "description": "Under `// Task 3`, the compiler refuses the lines that use what `splitCode` gives back. Read why, then write the result type of `splitCode` so it says exactly what comes back: the blend code as text first, the grams as a number second, and nothing more. Leave its body as it is.\n\nCheck reads your function for the result type. It compiles code of its own that uses the first part as text and the second as a number, which must compile, and code that reads a third part or uses a part as the wrong type, which must be refused. It calls `splitCode` with codes of its own.",
+      "description": "A product code is a blend code, a dash and the grams in the tin. Write `splitCode(code)`. It gives back a pair: the blend code as text, then the grams as a number.\n\n```ts\nsplitCode('HA-250') // ['HA', 250]\n```\n\nCheck tries blend codes of other lengths, calculates with the grams, and makes sure the pair holds nothing else.",
       "nextSteps": [
-        "Run `npm run types` and read the two errors under Task 3.",
-        "Point at `splitCode`: what result type did the compiler work out?",
-        "Write a result type that names the type of the first place and of the second.",
-        "Run both commands again."
+        "Write the parameter with its type.",
+        "Write the result as a pair: a type for the first place and a type for the second.",
+        "Cut the code at the dash.",
+        "If the compiler refuses your `return`, compare each half with the type of its place."
       ],
       "hints": [
-        "`string | number` reads \"a string or a number\". The compiler worked out a list whose items could each be either, so it cannot know the first is text.",
-        "A tuple is a list with a fixed length and a type for each place, written in square brackets in order.",
-        "`export function splitCode(code: string): [string, number] {`."
+        "Two values come back, each of its own kind. That is a tuple, not a list.",
+        "`split` cuts text at a character and gives back pieces of text. The second piece is still text until you turn it into a number.",
+        "It starts `export function splitCode(code: string): [string, number] {`."
       ],
       "docs": [
         {
@@ -91,8 +97,8 @@
           "url": "https://www.typescriptlang.org/docs/handbook/2/objects.html#tuple-types"
         },
         {
-          "title": "Destructuring",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring"
+          "title": "String.prototype.split()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/split"
         }
       ],
       "videos": [
@@ -104,20 +110,20 @@
       "points": 10
     },
     {
-      "id": "lines",
-      "title": "Write the order lines whole",
+      "id": "order-lines",
+      "title": "Write the order lines",
       "file": "src/picking.ts",
-      "description": "Under `// Task 4`, write a function called `orderLines`, with `export` in front, from the word `function` to its closing brace. It takes the lines of an order: a list where each line is a pair of a blend (text) and a number of tins, like `['Hearth Assam', 2]`. It gives back a list of text with one entry per line, like `'Hearth Assam x2'`, in the same order. Write every type, then take away the `//` in front of the line that prints it, to see it run.\n\nCheck reads your function for its result type. It compiles calls of its own: pairs, an empty order and pairs made elsewhere must compile, while a pair in the wrong order, a blend on its own, a line of three parts or a result used as one text must be refused. It calls `orderLines` with orders of its own.",
+      "description": "An order is a list of pairs, each a blend and a number of tins. Write `orderLines(lines)`. It gives back a list with one label per pair, in the same order. A blend with 0 tins was taken off the order, so it gets no label.\n\n```ts\norderLines([['Hearth Assam', 2], ['Frost Sencha', 0], ['Morning Keemun', 1]])\n// ['Hearth Assam x2', 'Morning Keemun x1']\n```\n\nCheck sends orders of its own, and makes sure a pair the wrong way round is refused.",
       "nextSteps": [
-        "Work out the type of one line, then the type of a list of them.",
-        "Write the first line of the function with that parameter type and a result type.",
-        "Turn each line into its text, then take away the `//` in front of the line under it.",
-        "Run both commands."
+        "Write the type of one pair first. Then make it a list of pairs.",
+        "Write the type of what comes back.",
+        "Leave out the pairs with 0 tins, and turn the others into labels.",
+        "Run `node src/picking.ts` and compare the `Pack` line with the example."
       ],
       "hints": [
-        "One line is a tuple of a blend and a number. A list of something is that type followed by `[]`, and that works for a tuple too.",
-        "`.map` gives back a new list with one item per item, and inside it the compiler already knows each line is a pair, so you can take it apart with `[blend, tins]`.",
-        "`export function orderLines(lines: [string, number][]): string[] {` and a `return` of `lines.map(...)` that builds `` `${blend} x${tins}` ``."
+        "There are two lists here: pairs go in, text comes out.",
+        "Put `[]` behind the type of a pair to get a list of pairs. Take each pair apart with `[blend, tins]`, in a loop or in a callback.",
+        "It starts `export function orderLines(lines: [string, number][]): string[] {`. Leave out the empty lines first, then build each label."
       ],
       "docs": [
         {
@@ -125,8 +131,44 @@
           "url": "https://www.typescriptlang.org/docs/handbook/2/objects.html#tuple-types"
         },
         {
+          "title": "Destructuring",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring"
+        },
+        {
           "title": "Array.prototype.map()",
           "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "lightest-heaviest",
+      "title": "Find the lightest and heaviest",
+      "file": "src/picking.ts",
+      "description": "Write `weightRange(tinGrams)`. It gives back a pair: the lightest weight in the list, then the heaviest. An empty list gives `[0, 0]`.\n\n```ts\nweightRange([125, 500, 50]) // [50, 500]\n```\n\nCheck tries a single tin, an empty list, and weights from tiny samples to whole sacks.",
+      "nextSteps": [
+        "Write the parameter, and the pair that comes back.",
+        "Decide what happens to an empty list before anything else.",
+        "Find the smallest and the largest weight in the list.",
+        "Try `weightRange([])` on the line below the function."
+      ],
+      "hints": [
+        "The compiler is happy long before this function is right. Which list could it not warn you about?",
+        "`Math.min(...list)` looks through a whole list, and so does a loop that starts from the first item. Both need at least one item to give a real answer.",
+        "Start with `if (tinGrams.length === 0) return ...`. After that line there is always at least one weight to compare."
+      ],
+      "docs": [
+        {
+          "title": "Tuple types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/objects.html#tuple-types"
+        },
+        {
+          "title": "Math.min()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/min"
+        },
+        {
+          "title": "Array.prototype.sort()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
         }
       ],
       "points": 10

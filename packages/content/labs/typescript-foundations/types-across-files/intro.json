@@ -2,36 +2,51 @@
   "stations": [
     {
       "title": "Bryn",
-      "say": "Why does OK-2052 cost the top price?",
-      "note": "A light parcel of two tins."
+      "say": "Is it grams or weight? Pick one.",
+      "note": "Two files disagree about an order."
     },
     {
-      "title": "Packing",
-      "text": "Its own copy of an order, kept up to date."
+      "title": "Rafe's copies",
+      "text": "Packing and shipping each describe an order."
     },
     {
-      "title": "Your code",
+      "title": "Your files",
       "file": "order.ts",
       "mine": true,
-      "gap": "Each file has its own order",
-      "tasks": ["One type of order", "Packing imports it", "Shipping imports it"]
+      "gap": "No shared idea of an order",
+      "tasks": [
+        "Describe an order",
+        "Write the slip",
+        "Price the shipping",
+        "Add up the bill"
+      ]
     },
     {
-      "title": "Shipping",
-      "text": "Its copy still reads a weight nobody sends."
+      "title": "Packing table",
+      "rows": [
+        [
+          "OK-2051",
+          "express"
+        ],
+        [
+          "OK-2052",
+          "standard"
+        ]
+      ],
+      "mark": 1
     }
   ],
   "ticket": {
     "label": "OK-2052",
-    "wrong": "top price",
-    "why": "Copy drifted",
-    "right": "light parcel"
+    "wrong": "no weight",
+    "why": "Two copies",
+    "right": "on its way"
   },
   "captions": [
-    "Bryn asks why order OK-2052, two small tins, costs the top shipping price.",
-    "Packing and shipping each keep a copy of an order, and shipping's copy is out of date.",
-    "You write the type of an order once, in order.ts, and both files import it as a type.",
-    "Shipping now reads the weight the form sends, and OK-2052 ships as a light parcel.",
-    "One type of an order, shared by every file, so the copies can no longer drift."
+    "Bryn has two files at Oakhollow that disagree about what an order is.",
+    "Packing calls it grams and shipping calls it weight, so OK-2052 has no price.",
+    "You describe an order once, and the other files import it.",
+    "Packing and shipping read the same order, and OK-2052 gets its slip and its price.",
+    "When an order changes now, one file changes and the compiler finds the rest."
   ]
 }

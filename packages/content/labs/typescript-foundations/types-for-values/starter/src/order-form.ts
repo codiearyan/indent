@@ -1,48 +1,53 @@
 // The order form. Run it with: node src/order-form.ts
 // Check its types with: npm run types
 //
-// The shop's order form sends every field as text, even the numbers. Rafe's code used that text
-// as it came, so tins were glued together instead of added up. Each task below gives a few
-// values their types and makes them out of the form's text the right way.
+// 1. The facts of a tin
+// 2. The grams in an order
+// 3. The price as text
+// 4. Free shipping or not
+// 5. The tins on the shelf
 //
-// 1. The types of a tin
-// 2. Grams from the form
-// 3. A gift or not
-// 4. The shelf after a delivery
+// Every task is a line or two that you write whole: export const, a name, its type, its value.
+// Then remove the // in front of the console.log below it. From Task 2 on, make each value from
+// the names in this part at the top, because Check puts other values in them.
 
-// What the order form sent, exactly as it arrived.
-export const formTins: string = '3'
-export const formGramsPerTin: string = '125'
-export const formGift: string = 'yes'
+// What a customer typed into the order form. It arrives as text, even the numbers.
+export const formTins: string = '12'
+export const formGramsPerTin: string = '50'
+export const formZone: string = 'local'
 
-// What the stock book says, and the delivery note, which was typed in as text.
-export const shelfTins: number = 40
+// The price of the tea, in pence.
+export const teaPence: number = 1250
+
+// What Bryn typed into the stock book. On a day without a delivery, deliveredTins is ''.
+export const stockTins: string = '40'
 export const deliveredTins: string = '12'
+export const soldTins: string = '9'
 
-// Task 1: The types of a tin
-// Write the type of each of these three after its name: the blend is text, the grams are a
-// number, and caffeine free is true or false.
-export let blendName = 'Hearth Assam'
-export let gramsInTin = 125
-export let caffeineFree = false
-console.log('Tin:', blendName, gramsInTin, caffeineFree)
+console.log('The form says:', formTins, 'tins for the', formZone, 'zone')
 
-// Task 2: Grams from the form
-// tins and gramsPerTin should be numbers made from the form's text, each with its type written,
-// and orderGrams, with its type written too, the grams in the order. Like this: Grams in the order: 375
-export const tins = formTins
-export const gramsPerTin = formGramsPerTin
-export const orderGrams = tins * gramsPerTin
-console.log('Grams in the order:', orderGrams)
+// Task 1: The facts of a tin
+// The new tin is Evening Rooibos. It holds 80 g, costs 640 pence and has no caffeine.
+// Write blend, grams, pence and caffeineFree.
 
-// Task 3: A gift or not
-// isGift should be true when the form says yes, and false for anything else.
-// Like this: Gift wrap: true
-export const isGift: boolean = formGift
-console.log('Gift wrap:', isGift)
+// console.log('Tin:', blend, grams, pence, caffeineFree)
 
-// Task 4: The shelf after a delivery
-// The compiler says nothing about this line, and still it prints 4012. Write the type the result
-// should have, read what the compiler says then, and fix the line. Like this: Tins after the delivery: 52
-export const tinsAfterDelivery = shelfTins + deliveredTins
-console.log('Tins after the delivery:', tinsAfterDelivery)
+// Task 2: The grams in an order
+// Write orderGrams: the tins on the form times the grams in each tin.
+
+// console.log('Grams:', orderGrams)
+
+// Task 3: The price as text
+// Write priceText: teaPence in pounds, with two digits after the point, like £12.50
+
+// console.log('Price:', priceText)
+
+// Task 4: Free shipping or not
+// Write freeShipping: true for five tins or more to the local zone, false for anything else.
+
+// console.log('Free shipping:', freeShipping)
+
+// Task 5: The tins on the shelf
+// Write shelfTins: the tins in stock and the tins delivered, less the tins sold.
+
+// console.log('On the shelf:', shelfTins)

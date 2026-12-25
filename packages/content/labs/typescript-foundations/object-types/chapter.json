@@ -1,27 +1,29 @@
 {
   "id": "object-types",
   "title": "The shape of an object",
-  "files": ["src/orders.ts"],
+  "files": [
+    "src/orders.ts"
+  ],
   "terminal": {
-    "description": "A shell in your workspace. `node src/orders.ts` runs the orders, and `npm run types` checks their types.",
+    "description": "A shell in your workspace. `npm run types` lists what is still missing, and `node src/orders.ts` runs the orders.",
     "suggestedCommand": "npm run types"
   },
   "tasks": [
     {
-      "id": "line",
-      "title": "Type an order line",
+      "id": "line-grams",
+      "title": "Weigh an order line",
       "file": "src/orders.ts",
-      "description": "Under `// Task 1` in `src/orders.ts`, give the parameter of `lineGrams` the type of an order line: an object with `tins` (a number) and `gramsPerTin` (a number). Write its result type too. Leave its body as it is.\n\nCheck reads your function for the result type. It compiles calls of its own: an order line, and a whole line that has a blend as well, must compile, while a line without its grams per tin, tins as text, a number on its own or a result used as text must be refused. It calls `lineGrams` with lines of its own.",
+      "description": "An order line is an object that says how many tins there are, and how many grams each one holds. Write `lineGrams(line)`. It gives back the grams of the whole line.\n\n```ts\nlineGrams({ tins: 3, gramsPerTin: 125 }) // 375\n```\n\nCheck weighs other lines, and makes sure a line with a property missing is refused.",
       "nextSteps": [
-        "Run `npm run types` and read the error for the parameter of `lineGrams`.",
-        "Write an object type after the parameter: curly braces, and each property with its type.",
-        "Write the result type after the round brackets.",
-        "Run both commands again."
+        "Write the type of the parameter: curly braces, with each property and its type inside.",
+        "Write the type of the result after the round brackets.",
+        "Work out the grams from the two properties.",
+        "Run `npm run types`: the error for Task 1 should be gone."
       ],
       "hints": [
-        "An object type looks like an object, with a type where each value would be.",
-        "Inside the curly braces, write each property's name, a colon and its type, with a semicolon between them.",
-        "`export function lineGrams(line: { tins: number; gramsPerTin: number }): number {`."
+        "There is one parameter, and it is an object. Look at the example call for its property names.",
+        "An object type looks like the object, with a type where each value would be.",
+        "It starts `export function lineGrams(line: { tins: number; gramsPerTin: number }): number {`."
       ],
       "docs": [
         {
@@ -29,8 +31,8 @@
           "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#object-types"
         },
         {
-          "title": "Object initializer",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Object_initializer"
+          "title": "Property accessors",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Property_accessors"
         }
       ],
       "videos": [
@@ -42,25 +44,29 @@
       "points": 10
     },
     {
-      "id": "slip",
-      "title": "Let the gift note be missing",
+      "id": "slip-text",
+      "title": "Write the packing slip",
       "file": "src/orders.ts",
-      "description": "Under `// Task 2`, the compiler refuses the call to `slipText` for an order with no gift note. Read why, then change the type of the parameter so a gift note may be left out. Then make `slipText` give back just `'Order OK-1043'` for an order without a note, and `'Order OK-1042, note: ...'` with the note for an order that has one.\n\nCheck compiles calls of its own: with and without a note must compile, while an order without an id, a note that is a number or a slip used as a number must be refused. It calls `slipText` with orders of its own, with a note and without.",
+      "description": "Write `slipText(order)`. An order has an `id`, and it may have a `giftNote`. Without a note, or with an empty one, the slip has only the order on it.\n\n```ts\nslipText({ id: 'OK-1042', giftNote: 'Happy birthday' })\n// 'Order OK-1042, note: Happy birthday'\nslipText({ id: 'OK-1043' }) // 'Order OK-1043'\n```\n\nCheck tries all three kinds of order, and makes sure a misspelt property is refused.",
       "nextSteps": [
-        "Run `npm run types` and read the error for the second call, and the note under it.",
-        "Mark the gift note in the type as a property an order may leave out.",
-        "Run `node src/orders.ts`: what does the second slip say now?",
-        "Make the body give back only the order part when there is no note."
+        "Write the object type with both properties. Which one may be missing?",
+        "Write the slip for an order that has a note.",
+        "Decide what the slip says when there is no note to print.",
+        "Run `node src/orders.ts` and look for the word undefined."
       ],
       "hints": [
-        "`Property 'giftNote' is missing in type ... but required in type ...` means the object passed has no `giftNote`, and the type says every order must have one.",
-        "A question mark after a property's name in a type makes it optional. Reading it then gives `undefined` when it is missing, and the compiler knows that.",
-        "Write `giftNote?: string` in the type, and in the body `if (order.giftNote === undefined) return `Order ${order.id}`` before the line with the note."
+        "One property is on every order and the other is not. The type can say so.",
+        "A question mark after the name makes a property optional. Reading it may then give `undefined`, so ask before you print it.",
+        "The property is `giftNote?: string`. Return the short slip first, when the note is `undefined` or empty."
       ],
       "docs": [
         {
           "title": "Optional properties",
-          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#optional-properties"
+          "url": "https://www.typescriptlang.org/docs/handbook/2/objects.html#optional-properties"
+        },
+        {
+          "title": "Excess property checks",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/objects.html#excess-property-checks"
         },
         {
           "title": "undefined",
@@ -70,20 +76,20 @@
       "points": 10
     },
     {
-      "id": "first",
-      "title": "Keep the order id fixed",
+      "id": "move-order",
+      "title": "Add tins to an order",
       "file": "src/orders.ts",
-      "description": "Under `// Task 3`, a line changes the id of `firstOrder`, and the compiler says nothing. Change the type of `firstOrder` so its `id` can never change, while its `tins` still can. Read what the compiler says then, and remove the line it points at.\n\nCheck compiles code of its own: reading the id and changing the tins must compile, while giving the order a new id or tins as text must be refused. It reads `firstOrder` after your lines.",
+      "description": "A customer wants more tins. Write `addTins(order, extraTins)`. It gives back a new order: the same id, and the extra tins added. The order that came in stays as it was. Anyone may read the id of the new order, and nobody may change it.\n\n```ts\nconst order = { id: 'OK-1042', tins: 3 }\naddTins(order, 2) // { id: 'OK-1042', tins: 5 }\norder.tins        // 3\n```\n\nCheck looks at both orders, and tries to give the new one another id.",
       "nextSteps": [
-        "Run `node src/orders.ts`: which id does the first order end with?",
-        "Mark `id` in the type of `firstOrder` as a property that cannot be changed.",
-        "Run `npm run types` and read the error it gives for the line that changes the id.",
-        "Remove that line, keep the one that changes the tins, and run both commands."
+        "Write the types of both parameters. The first is an object.",
+        "Write the type of the order that comes back, and mark the property nobody may change.",
+        "Give back an object of its own instead of changing the one you were given.",
+        "Run `node src/orders.ts`: the first order should still have 3 tins."
       ],
       "hints": [
-        "`const` keeps the name `firstOrder` from pointing at another object, but it does not stop the properties of that object from changing.",
-        "The word `readonly` in front of a property in a type means it can be set when the object is made, and never after.",
-        "The type becomes `{ readonly id: string; tins: number }`, and the line `firstOrder.id = 'OK-1043'` goes."
+        "Two promises here: one about the object that came in, one about the object that goes out.",
+        "Three dots copy an object's properties into a new one, and a property written after them replaces the copied one. `readonly` in the result type protects the id.",
+        "The result type is `{ readonly id: string; tins: number }`, and the body gives back `{ ...order, tins: ... }`."
       ],
       "docs": [
         {
@@ -91,36 +97,40 @@
           "url": "https://www.typescriptlang.org/docs/handbook/2/objects.html#readonly-properties"
         },
         {
-          "title": "const",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/const"
+          "title": "Spread syntax",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax"
         }
       ],
       "points": 10
     },
     {
-      "id": "parcel",
-      "title": "Write the parcel function whole",
+      "id": "parcel-for",
+      "title": "Put the parcel together",
       "file": "src/orders.ts",
-      "description": "Under `// Task 4`, write a function called `parcelFor`, with `export` in front, from the word `function` to its closing brace. It takes an order id (text) and the grams in the parcel (a number). It gives back an object with three properties: `orderId`, the id; `grams`, the grams; and `heavy`, `true` when the parcel weighs more than 2000 g. Write the result type as an object type, then take away the `//` in front of the line that prints it, to see it run.\n\nCheck reads your function for its result type. It compiles code of its own that reads the three properties as text, a number and true or false, which must compile, and code that reads a property a parcel does not have or uses one as the wrong type, which must be refused. It calls `parcelFor` with parcels of its own.",
+      "description": "Write `parcelFor(orderId, lines)`. The lines are a list of objects like the one in Task 1. It gives back an object with `orderId`, `grams` (all the lines together; your `lineGrams` weighs one) and `heavy`, which is true when the parcel weighs more than 2000 g.\n\n```ts\nparcelFor('OK-1042', [{ tins: 3, gramsPerTin: 125 }, { tins: 1, gramsPerTin: 50 }])\n// { orderId: 'OK-1042', grams: 425, heavy: false }\n```\n\nCheck tries parcels on both sides of the limit, and an order with no lines.",
       "nextSteps": [
-        "Write the first line: the name, two typed parameters and an object type as the result type.",
-        "Give back an object with the three properties.",
-        "Take away the `//` in front of the line under it.",
-        "Run both commands, and try a heavy parcel on the line."
+        "Write the type of one line, then make it a list of them.",
+        "Write the result as an object type with three properties.",
+        "Add up the lines with `lineGrams`.",
+        "Give back the object. Is `heavy` something you can work out from the grams?"
       ],
       "hints": [
-        "A result type can be an object type, written the same way as a parameter's.",
-        "The result type names `orderId`, `grams` and `heavy` with their types. In the body, `heavy` is a comparison.",
-        "It starts `export function parcelFor(orderId: string, grams: number): { orderId: string; grams: number; heavy: boolean } {`."
+        "The parameter types join two things you know: an object type, and a list of something.",
+        "`[]` goes behind the closing brace of an object type too. The result type is another object type, with `heavy` as true or false.",
+        "The second parameter is `lines: { tins: number; gramsPerTin: number }[]`, and the result is `{ orderId: string; grams: number; heavy: boolean }`."
       ],
       "docs": [
         {
           "title": "Object types",
-          "url": "https://www.typescriptlang.org/docs/handbook/2/objects.html"
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#object-types"
         },
         {
-          "title": "Excess property checks",
-          "url": "https://www.typescriptlang.org/docs/handbook/2/objects.html#excess-property-checks"
+          "title": "Arrays",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#arrays"
+        },
+        {
+          "title": "for...of",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...of"
         }
       ],
       "points": 10

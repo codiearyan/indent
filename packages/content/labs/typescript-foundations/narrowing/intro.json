@@ -2,45 +2,40 @@
   "stations": [
     {
       "title": "Bryn",
-      "say": "Why is shelf B empty? Nobody counted",
-      "note": "It has no count yet."
+      "say": "Who says we are out of Frost Sencha?",
+      "note": "There is a wall of it."
     },
     {
-      "title": "Packing code",
-      "text": "Uses a value before it knows its kind."
+      "title": "Shelf labels",
+      "text": "A shelf nobody counted looks sold out."
     },
     {
-      "title": "Your code",
+      "title": "Your functions",
       "file": "packing.ts",
       "mine": true,
-      "gap": "Never checks the kind first",
-      "tasks": [
-        "Tidy either ref",
-        "Tins or a sampler",
-        "Not counted or none",
-        "Every delivery kind"
-      ]
+      "gap": "Nobody asks what kind it is",
+      "tasks": ["Tidy a ref", "Count a line", "Label a shelf", "Send a parcel"]
     },
     {
       "title": "Packing table",
       "rows": [
-        ["Shelf B", "no count yet"],
-        ["OK-1042", "by post"]
+        ["Frost Sencha", "to count"],
+        ["Order OK-1042", "by post"]
       ],
       "mark": 0
     }
   ],
   "ticket": {
-    "label": "Shelf B",
-    "wrong": "shown empty",
-    "why": "Unchecked",
-    "right": "still to count"
+    "label": "Sencha",
+    "wrong": "none left",
+    "why": "Not counted",
+    "right": "to count"
   },
   "captions": [
-    "Bryn asks why the packing code says a shelf at Oakhollow is empty.",
-    "Nobody has counted shelf B yet, and the code used its count anyway.",
-    "You make each function check which kind of value it holds before using it.",
-    "Now shelf B waits for its count, and only a shelf with no tins shows as empty.",
-    "Every function knows the kind of its value, and a new kind of delivery is caught."
+    "A label at Oakhollow told a customer that the Frost Sencha is gone.",
+    "Bryn had not counted that shelf yet, and the code took no count for no tea.",
+    "You write functions that find out which kind of value they hold before they use it.",
+    "Now the Frost Sencha waits for its count, and only an empty shelf is sold out.",
+    "Every kind of value gets its own answer, and a new kind cannot slip by."
   ]
 }

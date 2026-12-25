@@ -2,91 +2,105 @@ import { call, judge } from '../../grading.mjs'
 
 const FILE = 'src/pricing.ts'
 
+const types = (task) => ({
+  uses: `grader/types/${task}.uses.ts`,
+  misuse: `grader/types/${task}.misuse.ts`
+})
+
 export const checks = {
-  price(t) {
+  'tin-price'(t) {
     const hint =
-      'tinPrice should give the grams times the price per 100 g, divided by 100 and rounded. Leave its body as the starter wrote it.'
+      'tinPrice should give the price of the whole tin in whole pence. The price you are given is for 100 g, not for 1 g. undefined means the function does not return the price.'
+    const pennies =
+      'This tin does not come to a whole number of pence, so the answer has to be rounded to the nearest one.'
     return judge(t, {
       file: FILE,
       task: 1,
       results: ['tinPrice'],
-      uses: 'grader/types/price.uses.ts',
-      misuse: 'grader/types/price.misuse.ts',
-      cases: [call('tinPrice', [250, 640], 1600, hint), call('tinPrice', [50, 1290], 645, hint)]
+      ...types('tin-price'),
+      cases: [
+        call('tinPrice', [250, 640], 1600, hint),
+        call('tinPrice', [100, 720], 720, hint),
+        call('tinPrice', [75, 1290], 968, pennies),
+        call('tinPrice', [125, 913], 1141, pennies)
+      ]
     })
   },
 
-  label(t) {
+  'tin-label'(t) {
     return judge(t, {
       file: FILE,
       task: 2,
       results: ['tinLabel'],
-      uses: 'grader/types/label.uses.ts',
-      misuse: 'grader/types/label.misuse.ts',
+      ...types('tin-label'),
       messages: {
-        uses: 'Check calls tinLabel with a blend and grams, and with a blend alone, and the compiler refuses one of them. Look at which call the output shows: a call may leave the grams out, and a parameter is only allowed to be left out when the function says so.'
+        uses: 'Check calls tinLabel with a blend and grams, and with a blend alone, and the compiler refuses one of them. The output shows which. A value may only be left out of a call when the function says so.'
       },
       cases: [
         call(
           'tinLabel',
           ['Smoky Lapsang', 50],
           'Smoky Lapsang, 50 g',
-          'tinLabel should give the blend, a comma, a space and the grams followed by g.'
+          'tinLabel should give the blend, a comma, a space and the grams followed by a space and g.'
         ),
         call(
           'tinLabel',
-          ['Morning Keemun'],
-          'Morning Keemun, 100 g',
-          'Called without the grams, tinLabel should label a tin of the usual size, 100 g. If you see undefined, the grams are missing and nothing takes their place.'
+          ['Frost Sencha'],
+          'Frost Sencha, 100 g',
+          'Called without the grams, tinLabel should label a tin of the usual size. If you see undefined, nothing takes the place of the missing grams.'
         )
       ]
     })
   },
 
-  packed(t) {
+  'shipping-cost'(t) {
+    const hint = (what) =>
+      `Look at how shippingFor treats ${what}, and compare it with the table in the task.`
     return judge(t, {
       file: FILE,
       task: 3,
-      results: ['packedLine'],
-      uses: 'grader/types/packed.uses.ts',
-      misuse: 'grader/types/packed.misuse.ts',
+      results: ['shippingFor'],
+      ...types('shipping-cost'),
       cases: [
-        call(
-          'packedLine',
-          ['OK-2207', 4],
-          'Packed 4 tins for OK-2207',
-          'packedLine should give the line back to whoever called it, not only print it. Printing shows text in the terminal; giving back is what return does.'
-        ),
-        call(
-          'packedLine',
-          ['OK-0090', 2],
-          'Packed 2 tins for OK-0090',
-          'packedLine should give back a line in the same shape for any order.'
-        )
+        call('shippingFor', [120, false], 295, hint('a small parcel')),
+        call('shippingFor', [500, false], 295, hint('a parcel right on the first edge')),
+        call('shippingFor', [501, false], 450, hint('a parcel just over the first edge')),
+        call('shippingFor', [2000, true], 800, hint('an express parcel right on the second edge')),
+        call('shippingFor', [2001, false], 900, hint('a parcel just over the second edge')),
+        call('shippingFor', [2600, true], 1250, hint('a heavy express parcel'))
       ]
     })
   },
 
-  shipping(t) {
-    const hint = (what) =>
-      `shippingFor should give ${what}. Compare your rules with the list in the comment, the edges included.`
+  'order-total'(t) {
     return judge(t, {
       file: FILE,
       task: 4,
-      results: ['shippingFor'],
-      uses: 'grader/types/shipping.uses.ts',
-      misuse: 'grader/types/shipping.misuse.ts',
+      after: [1, 3],
+      results: ['orderTotal'],
+      ...types('order-total'),
+      messages: {
+        uses: 'Check totals an order with a voucher and one without, and the compiler refuses one of them. The output shows which. A value may only be left out of a call when the function says so.'
+      },
       cases: [
-        call('shippingFor', [500, false], 295, hint('295 for an order of exactly 500 g')),
-        call('shippingFor', [501, false], 450, hint('450 for an order just over 500 g')),
         call(
-          'shippingFor',
-          [2000, true],
-          800,
-          hint('450 plus 350 for an express order of exactly 2000 g')
+          'orderTotal',
+          [250, 640, true],
+          2245,
+          'Without a voucher, the total is the price of the tea plus its shipping. NaN means the missing voucher was used as if it were a number.'
         ),
-        call('shippingFor', [2001, false], 900, hint('900 for an order over 2000 g')),
-        call('shippingFor', [120, true], 645, hint('295 plus 350 for a small express order'))
+        call(
+          'orderTotal',
+          [600, 500, false, 250],
+          3200,
+          'With a voucher, the total is the tea plus the shipping, less the voucher.'
+        ),
+        call(
+          'orderTotal',
+          [50, 720, false, 2000],
+          0,
+          'This voucher is worth more than the order. The shop does not pay the customer, so the total should stop at 0.'
+        )
       ]
     })
   }

@@ -1,66 +1,56 @@
 // The offers. Run them with: node src/offers.ts
 // Check their types with: npm run types
 //
-// Imogen wants to try new offers and labels without new code each time, so these functions take
-// another function and call it: a rule for a price, a way to write a label. A function is a value
-// like any other, and it has a type: what it takes and what it gives back. Each task below writes
-// that type, so the compiler checks every function passed in.
+// 1. Every label in one style
+// 2. A list of price rules
+// 3. A numbered packing list
+// 4. A rule made to order
+// 5. The best offer
 //
-// 1. A way to write each label
-// 2. A name for a price rule
-// 3. The position, every time
-// 4. A rule made to order, written whole
+// Each of these functions is handed other functions, or makes one. Give each its parameters, its
+// types and its body. The arrows in the lines below them are fine as they are: the compiler stops
+// complaining about them once your parameters have their types.
 
-// Task 1: A way to write each label
-// labelAll takes a list of blends and format, a function that takes one blend (text) and gives
-// back its label (text). labelAll gives back the labels. Write the type of format. Like this:
-// Labels: [ 'HEARTH ASSAM', 'FROST SENCHA', 'EMBER OOLONG' ]
-export function labelAll(blends: string[], format): string[] {
-  return blends.map(format)
-}
-const todaysBlends = ['Hearth Assam', 'Frost Sencha', 'Ember Oolong']
-console.log('Labels:', labelAll(todaysBlends, (blend) => blend.toUpperCase()))
+// Task 1: Every label in one style
+// format turns one blend into the text for its tin. labelAll does that for the whole list.
+export function labelAll() {}
 
-// Task 2: A name for a price rule
-// A price rule takes a price in pence (a number) and gives back a new price in pence (a number).
-// Write a type alias called PriceRule for it, with export in front. Use it as the type of
-// fridayOff, and in the type of the rules applyRules takes: a list of price rules. Leave the
-// bodies as they are. Like this:
-// Price: 1125
-// Price: 1075
-export const fridayOff = (pence) => Math.round(pence * 0.9)
-
-export function applyRules(pence: number, rules): number {
-  return rules.reduce((price, rule) => rule(price), pence)
-}
-console.log('Price:', fridayOff(1250))
-console.log('Price:', applyRules(1250, [fridayOff, (pence) => pence - 50]))
-
-// Task 3: The position, every time
-// numbered takes a list of lines and format, a function that takes a line (text) and its
-// position in the list, counting from 1 (a number), and gives back text. numbered always passes
-// both. Some callbacks use only the line, and Bryn's uses the position too. Write the type of
-// format so that both are accepted. Leave the body as it is. Like this:
-// Lines: [ 'Hearth Assam', 'Frost Sencha', 'Ember Oolong' ]
-// Lines: [ '01. Hearth Assam', '02. Frost Sencha', '03. Ember Oolong' ]
-export function numbered(lines: string[], format): string[] {
-  return lines.map((line, i) => format(line, i + 1))
-}
-const packingList = ['Hearth Assam', 'Frost Sencha', 'Ember Oolong']
-console.log('Lines:', numbered(packingList, (line) => line))
 console.log(
-  'Lines:',
-  numbered(packingList, (line, position) => `${position.toString().padStart(2, '0')}. ${line}`)
+  'Labels:',
+  labelAll(['Hearth Assam', 'Frost Sencha'], (blend) => blend.toUpperCase())
 )
 
-// Task 4: A rule made to order, written whole
-// Write a function called percentOff, with export in front, from the word function to its closing
-// brace. It takes a percent (a number) and gives back a price rule: a function that takes a price
-// in pence and gives back that price less the percent, rounded to a whole penny with Math.round.
-// Write every type, the type of the function it gives back included. Then take away the // in
-// front of the lines at the end, to see it run. Like this:
-// Offer: 1125
-// Offer: 750
-// const tenOff = percentOff(10)
-// console.log('Offer:', tenOff(1250))
-// console.log('Offer:', percentOff(25)(1000))
+// Task 2: A list of price rules
+// A PriceRule takes a price in pence and gives back the new price. Write that type here, above
+// the function. applyRules runs the price through every rule, first to last.
+export function applyRules() {}
+
+console.log('Price:', applyRules(1250, [(pence) => pence - 50, (pence) => pence / 2]))
+
+// Task 3: A numbered packing list
+// format gets a line and its place in the list, counting from 1. It always gets both, but a
+// style may ignore the place.
+export function numbered() {}
+
+console.log('List:', numbered(['Assam', 'Sencha'], (line, place) => `${place}. ${line}`))
+console.log('List:', numbered(['Assam', 'Sencha'], (line) => `- ${line}`))
+console.log(
+  'List:',
+  numbered(['Assam', 'Sencha'], (line, place) => (place > 1 ? `then ${line}` : `first ${line}`))
+)
+
+// Task 4: A rule made to order
+// percentOff(10) is not a price. It is a PriceRule that takes 10 percent off whatever price it
+// gets, rounded to a whole penny.
+export function percentOff() {}
+
+console.log('Rule:', percentOff(10))
+// The next line calls the rule you gave back. Take away its // once there is one.
+// console.log('Offer:', percentOff(10)(1250))
+
+// Task 5: The best offer
+// Each rule gets the full price, and the lowest result wins. A customer never pays more than the
+// full price.
+export function bestPrice() {}
+
+console.log('Best:', bestPrice(1250, [percentOff(10), (pence) => pence - 50]))

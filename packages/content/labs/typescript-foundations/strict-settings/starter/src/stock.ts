@@ -1,83 +1,51 @@
 // The stock count. Run it with: node src/stock.ts
 // Check its types with: npm run types, which reads the settings in tsconfig.json
 //
-// Rafe wrote the stock code in a hurry, and when the compiler complained he switched its strict
-// settings off in tsconfig.json. npm run types has printed nothing since, and the stock count
-// still goes wrong. Each task below switches one setting on in tsconfig.json, then fixes what
-// the compiler finds. Leave Shelf as it is.
+// 1. How many tins to order
+// 2. A note for a low shelf
+// 3. A count from the scanner
+// 4. The next shelf to count
 //
-// 1. Every parameter has a type
-// 2. Nothing is used before it is checked
-// 3. All of strict
-// 4. A list may not have that item
+// Rafe switched the strict checks off in tsconfig.json, so the compiler lets nearly anything pass
+// in this file. Each task switches one check on and fills in the function that needs it.
 
 export type Shelf = { blend: string; tins: number; reorderAt: number }
 
-// Task 1: Every parameter has a type
-// tinsToOrder gives how many tins to order to bring a shelf back up to a number of tins, and
-// shelfLine gives a line for the count sheet. Neither parameter has a type, and today the
-// reorder list says NaN. Switch noImplicitAny on in tsconfig.json, then write the type of every
-// parameter it asks for and fix what the compiler finds. Like this:
-// Order 9 tins
-// Frost Sencha: 3 tins
-export function tinsToOrder(shelf, target) {
-  return Math.max(0, target - shelf.tin)
-}
-export function shelfLine(shelf) {
-  return `${shelf.blend}: ${shelf.tins} tins`
-}
 const sencha: Shelf = { blend: 'Frost Sencha', tins: 3, reorderAt: 5 }
-console.log(`Order ${tinsToOrder(sencha, 12)} tins`)
-console.log(shelfLine(sencha))
+const assam: Shelf = { blend: 'Hearth Assam', tins: 20, reorderAt: 5 }
 
-// Task 2: Nothing is used before it is checked
-// tinsOf gives the tins of one blend, and stops Node with an error for a blend that has no
-// shelf. reorderNote gives a note for a shelf that is low, and no note at all for one that is
-// not. Switch strictNullChecks on in tsconfig.json, then fix what the compiler finds: tinsOf
-// gives 0 for a blend without a shelf, and reorderNote keeps giving undefined for a full shelf,
-// with a result type that says so. Like this:
-// Frost Sencha: 3
-// Reorder Frost Sencha
-export function tinsOf(shelves: Shelf[], blend: string): number {
-  const shelf = shelves.find((s) => s.blend === blend)
-  return shelf.tins
-}
-export function reorderNote(shelf: Shelf): string {
-  if (shelf.tins >= shelf.reorderAt) return undefined
-  return `Reorder ${shelf.blend}`
-}
-const low: Shelf = { blend: 'Frost Sencha', tins: 3, reorderAt: 5 }
-console.log('Frost Sencha:', tinsOf([low], 'Frost Sencha'))
-console.log(reorderNote(low))
+// Task 1: How many tins to order
+// Setting: noImplicitAny. The tins it takes to bring a shelf up to a target. A shelf that has
+// enough already needs 0.
+export function tinsToOrder() {}
 
-// Task 3: All of strict
-// countLine reads a count the shelf scanner sends as JSON text. For text it cannot read, it
-// should give 'Could not read the count: ' and the message of the error JSON.parse throws.
-// Switch strict on in tsconfig.json, for every check it turns on, then fix what the compiler
-// finds, keeping that line. Like this:
+console.log('Order:', tinsToOrder(sencha, 12))
+
+// Task 2: A note for a low shelf
+// Setting: strictNullChecks. A shelf is low when it has fewer tins than its reorderAt, and gets a
+// note like: Reorder Frost Sencha
+// A shelf that is not low gets undefined. A blend without a shelf gets: No shelf for Smoky Lapsang
+export function reorderNote() {}
+
+console.log('Note:', reorderNote([sencha, assam], 'Frost Sencha'))
+console.log('Note:', reorderNote([sencha, assam], 'Hearth Assam'))
+console.log('Note:', reorderNote([sencha, assam], 'Smoky Lapsang'))
+
+// Task 3: A count from the scanner
+// Setting: strict. The scanner sends a count as JSON text, and the line for it is like:
 // Hearth Assam: 12 tins
-// Could not read the count: Unexpected end of JSON input
-export function countLine(text: string): string {
-  try {
-    const count = JSON.parse(text)
-    return `${count.blend}: ${count.tins} tins`
-  } catch (error) {
-    return 'Could not read the count: ' + error.message
-  }
-}
-console.log(countLine('{"blend":"Hearth Assam","tins":12}'))
-console.log(countLine('{"blend":'))
+// Text that is JSON always has a blend and its tins. When JSON.parse throws, the line is
+// Could not read the count: and then the message of the error.
+export function countLine() {}
 
-// Task 4: A list may not have that item
-// firstToReorder gives the blend of the first shelf that is below its reorder point, and stops
-// Node with an error when none is. Switch noUncheckedIndexedAccess on in tsconfig.json, then fix
-// what the compiler finds: when no shelf is low, firstToReorder gives 'Nothing to reorder'.
-// Like this:
-// Frost Sencha
-// Nothing to reorder
-export function firstToReorder(shelves: Shelf[]): string {
-  const low = shelves.filter((s) => s.tins < s.reorderAt)
-  return low[0].blend
-}
-console.log(firstToReorder([{ blend: 'Frost Sencha', tins: 3, reorderAt: 5 }]))
-console.log(firstToReorder([{ blend: 'Hearth Assam', tins: 20, reorderAt: 5 }]))
+console.log('Scan:', countLine('{"blend":"Hearth Assam","tins":12}'))
+console.log('Scan:', countLine('{"blend":'))
+
+// Task 4: The next shelf to count
+// Setting: noUncheckedIndexedAccess. Bryn counts one blend a day, in the order of the list. After
+// the last blend comes the first one again. A blend that is not on the list is followed by the
+// first one too. An empty list gives: Nothing to count
+export function nextToCount() {}
+
+console.log('Next:', nextToCount(['Frost Sencha', 'Hearth Assam'], 'Frost Sencha'))
+console.log('Next:', nextToCount(['Frost Sencha', 'Hearth Assam'], 'Hearth Assam'))
