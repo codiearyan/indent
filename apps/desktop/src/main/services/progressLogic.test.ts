@@ -3,6 +3,7 @@ import type { CheckResult, ProgressState, TaskDef } from '../../shared/types'
 import { localDate } from '../../shared/rules'
 import {
   dropOldToolErrors,
+  dropReplacedTasks,
   emptyProgress,
   readProgressFile,
   recordCheck,
@@ -130,6 +131,46 @@ describe('progress rules', () => {
     recordCheck(state, 'lab', 'c1', tasks, [result('ghost', true)], now)
     expect(state.chapters['lab/c1'].tasks).toEqual({})
     expect(state.totalPoints).toBe(0)
+  })
+})
+
+describe('dropReplacedTasks', () => {
+  const finished = (): ReturnType<typeof emptyProgress> => {
+    const state = emptyProgress()
+    recordCheck(state, 'lab', 'c1', tasks, [result('t1', true), result('t2', false)], now)
+    recordCheck(state, 'lab', 'c1', tasks, [result('t2', true)], now)
+    return state
+  }
+
+  it('opens a finished issue again when its tasks were replaced, and keeps the points', () => {
+    const state = finished()
+    const chapter = state.chapters['lab/c1']
+    dropReplacedTasks(chapter, ['t1', 'new'])
+    expect(Object.keys(chapter.tasks)).toEqual(['t1'])
+    expect(chapter.completedAt).toBeUndefined()
+    expect(chapter).toMatchObject({ checks: 2, nonGreenChecks: 0 })
+    expect(state.totalPoints).toBe(31)
+
+    recordCheck(state, 'lab', 'c1', [tasks[0], task('new', 5)], [result('new', true)], later)
+    expect(chapter.completedAt).toBe(later.toISOString())
+    expect(state.totalPoints).toBe(36)
+  })
+
+  it('leaves a finished issue finished when nothing was replaced or a task was only added', () => {
+    for (const ids of [
+      ['t1', 't2'],
+      ['t1', 't2', 'added']
+    ]) {
+      const state = finished()
+      dropReplacedTasks(state.chapters['lab/c1'], ids)
+      expect(state).toEqual(finished())
+    }
+  })
+
+  it('leaves it finished when the tasks that remain are all passed', () => {
+    const { chapters } = finished()
+    dropReplacedTasks(chapters['lab/c1'], ['t1'])
+    expect(chapters['lab/c1'].completedAt).toBe(now.toISOString())
   })
 })
 

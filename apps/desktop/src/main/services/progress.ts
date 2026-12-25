@@ -3,8 +3,9 @@ import { writeWhole, writesDone } from '../atomicFile'
 import { chapterKey } from '@shared/rules'
 import type { CheckResult, ProgressState, TaskDef } from '@shared/types'
 import { handle } from '../ipc'
-import { dataFile, safeId } from '../paths'
+import { contentDir, dataFile, safeId } from '../paths'
 import { milestoneCatalog } from './content'
+import { readChapterDef } from './packs'
 import * as rules from './progressLogic'
 
 let state: Promise<ProgressState> | undefined
@@ -15,6 +16,7 @@ async function load(): Promise<ProgressState> {
     const saved = JSON.parse(await readFile(file, 'utf8')) as ProgressState
     rules.dropOldToolErrors(saved)
     await backfillMilestones(saved)
+    await Promise.all(Object.keys(saved.chapters).map((key) => dropReplacedTasks(saved, key)))
     return saved
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
@@ -30,6 +32,22 @@ const getState = (): Promise<ProgressState> => (state ??= load())
 /** Progress saved before milestones existed gets them with the dates they were reached. */
 async function backfillMilestones(s: ProgressState): Promise<void> {
   rules.recordMilestones(s, await milestoneCatalog().catch(() => undefined))
+}
+
+/** Follows an update of the issue's tasks; an issue that cannot be read keeps its progress. */
+async function dropReplacedTasks(s: ProgressState, key: string): Promise<void> {
+  const chapter = s.chapters[key]
+  if (!chapter) return
+  try {
+    const [labId, chapterId] = key.split('/')
+    const { tasks } = await readChapterDef(contentDir(), safeId(labId), safeId(chapterId))
+    rules.dropReplacedTasks(
+      chapter,
+      tasks.map((task) => task.id)
+    )
+  } catch {
+    // Not on disk, or the library is replacing it: opening the issue tries again.
+  }
 }
 
 /** Applies a change and saves it. */
@@ -86,7 +104,10 @@ export async function replaceProgress(next: ProgressState): Promise<ProgressStat
 export function register(): void {
   handle('progress', {
     get: () => update(() => {}),
-    touch: (labId, chapterId) => update((s) => rules.touch(s, labId, chapterId, new Date())),
+    touch: async (labId, chapterId) => {
+      await dropReplacedTasks(await getState(), chapterKey(labId, chapterId))
+      return update((s) => rules.touch(s, labId, chapterId, new Date()))
+    },
     setDailyGoal: (goal) => update((s) => rules.setDailyGoal(s, goal, new Date())),
     showHint: (labId, chapterId, taskId, hint) =>
       update((s) =>
