@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { connect } from 'node:net'
 import { join } from 'node:path'
+import { setFlagsFromString } from 'node:v8'
 import { Worker } from 'node:worker_threads'
 
 const FOLDER = '.indent'
@@ -30,6 +31,9 @@ async function runningPort() {
 
 /** In a thread of its own, because PostgreSQL keeps timers that would hold a finished script open. */
 async function start() {
+  // Node 24 now and then aborts with "Check failed: jit_page.has_value()" when it frees WebAssembly
+  // code while another thread uses it, and PostgreSQL here is WebAssembly (nodejs/node#66366).
+  setFlagsFromString('--no-wasm-code-gc')
   mkdirSync(FOLDER, { recursive: true })
   const worker = new Worker(new URL('./database-worker.mjs', import.meta.url), {
     workerData: join(FOLDER, 'database')
