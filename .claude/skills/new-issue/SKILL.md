@@ -106,7 +106,7 @@ args)`, `node`, `vitest`, `typecheck`, `page()` for an issue with a page, and `j
 
    ```sh
    ROOT=$(mktemp -d)
-   cp packages/content/runtime/package.json packages/content/runtime/package-lock.json "$ROOT"
+   cp packages/content/runtime/*.json packages/content/runtime/*.tgz "$ROOT"
    (cd "$ROOT" && npm ci)
    node scripts/verify-content.mjs "$ROOT" <labId>
    ```

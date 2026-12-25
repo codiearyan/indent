@@ -199,6 +199,17 @@ describe('resetWorkspace', () => {
     await writeFile(join(dir, 'old/2024.txt'), 'new')
   })
 
+  it('drops the database of a Prisma issue', async () => {
+    const { starterDir, dir } = await setup({ 'a.ts': 'a' })
+    await openWorkspace(starterDir, dir, [])
+    await writeTree(dir, { '.indent/database/PG_VERSION': '19' })
+
+    await resetWorkspace(starterDir, dir, [])
+
+    expect(existsSync(join(dir, '.indent/database'))).toBe(false)
+    expect(existsSync(join(dir, '.indent/starter.json'))).toBe(true)
+  })
+
   it('rewrites starter files, drops ones the repo removed and keeps learner files', async () => {
     const { starterDir, dir } = await setup({ 'a.ts': 'a', 'gone.ts': 'g' })
     await openWorkspace(starterDir, dir, [])

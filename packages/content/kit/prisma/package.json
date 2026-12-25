@@ -1,0 +1,19 @@
+{
+  "name": "prisma",
+  "version": "8.0.1",
+  "private": true,
+  "description": "The prisma command for the repos: the ORM commands of Prisma, without its cloud commands.",
+  "type": "module",
+  "bin": "cli.mjs",
+  "exports": {
+    "./package.json": "./package.json",
+    "./config": {
+      "types": "./config.d.mts",
+      "default": "./config.mjs"
+    },
+    "./local-database": {
+      "types": "./local-database.d.mts",
+      "default": "./local-database.mjs"
+    }
+  }
+}

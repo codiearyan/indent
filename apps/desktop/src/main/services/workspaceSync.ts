@@ -162,6 +162,8 @@ export async function resetWorkspace(
   const old = await readRemembered(dir)
   const next = await readStarter(starterDir, first)
   await unlock(dir)
+  // The PostgreSQL of a Prisma issue (kit/prisma): its tables belong to the code that goes away.
+  await rm(join(dir, APP_DIR, 'database'), { recursive: true, force: true, maxRetries: 3 })
   if (!old) await emptyDir(dir)
   else {
     for (const path of Object.keys(old)) {

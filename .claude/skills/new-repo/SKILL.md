@@ -41,7 +41,8 @@ commands.
      imports `express`, which joined the repo tools with format 2. Older apps then list the repo
      as needing a newer version instead of failing its checks. `3` for a repo with an issue
      that sets `movesFiles`. `4` for a repo that lists `python`, `java` or `cpp` in `tools`, or
-     has an issue that lists a dot file in its `files`.
+     has an issue that lists a dot file in its `files`. `5` for a repo that uses Drizzle or
+     Prisma.
    - `prerequisites`: only for a project that assumes concepts taught elsewhere, e.g.
      `[{ "title": "HTTP requests", "lab": "how-the-web-works", "chapter": "requests" }]`. The
      repo page lists them under "Before you start", each linked to its issue.

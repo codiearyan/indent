@@ -187,10 +187,12 @@ packages/content/
                                      once into the work folder so every workspace resolves them (see
                                      "Repo tools" below)
   runtime/package-lock.json          their exact versions; its hash is the repo tools version
+  runtime/prisma.tgz                 kit/prisma packed, so npm installs it like any package
   kit/run-check.mjs                  grader CLI, see below
   kit/run-trace.mjs                  tracer CLI: runs a task's example and records the calls, see below
   kit/lab-model.mjs                  the lab model: a deterministic, offline, OpenAI-compatible server
   kit/page.mjs                       t.page(): a workspace page in a headless DOM, see below
+  kit/prisma/                        the `prisma` command of the repos and its database, see below
   kit/typescript.mjs                 grades an issue done in TypeScript with its JavaScript checks
   labs/<labId>/lab.json              LabMeta
   labs/<labId>/cover.webp           the repo's picture on its card, 960 by 540; see "Covers" below
@@ -384,6 +386,16 @@ downloaded by the app, not installed with npm on the learner's computer.
 To change the tools: edit `runtime/package.json`, run `npm install` in `packages/content/runtime` so
 the lockfile follows, and merge. The workflow publishes the new version, the next app release expects
 it, and each learner downloads it once. A release before the workflow finishes costs one `npm ci`.
+
+**Prisma.** Prisma's own package carries its cloud commands and is bigger than all the other tools
+together, so the tools have a small `prisma` of their own (`kit/prisma`): the same ORM commands from
+`@prisma/orm-toolchain`, with usage stats off. Its `localDatabase()` (`prisma/local-database`) runs
+PostgreSQL inside Node and returns its address. The files live in `.indent/database` of the
+workspace, so every issue and every check has its own database, and Reset removes it. After a change
+in `kit/prisma`, pack it again (`npm pack` there, moved to `runtime/prisma.tgz`) and run
+`npm install` in `runtime`; a test holds the two together. Drizzle needs none of this: it runs on
+`node:sqlite`.
+
 Other languages will follow the same pattern (`<language>-tools-<platform>-<arch>.tar.gz` in a
 `tools-<language>-<version>` release) when their repos exist.
 

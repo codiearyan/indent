@@ -115,6 +115,7 @@ export const RUNTIME_ENTRIES = [
   'node_modules',
   'package.json',
   'package-lock.json',
+  'prisma.tgz',
   '.tools-version'
 ]
 

@@ -141,8 +141,9 @@ async function install(): Promise<RuntimeStatus> {
   const env = await labEnv()
   try {
     await mkdir(root, { recursive: true })
-    await copyFile(runtimeFile('package.json'), join(root, 'package.json'))
-    await copyFile(runtimeFile('package-lock.json'), join(root, 'package-lock.json'))
+    for (const name of ['package.json', 'package-lock.json', 'prisma.tgz']) {
+      await copyFile(runtimeFile(name), join(root, name))
+    }
   } catch (error) {
     return publish({ ...status, ...toolsFailed('failed', String(error)) })
   }
