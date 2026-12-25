@@ -1,0 +1,56 @@
+{
+  "tasks": {
+    "tram-card": {
+      "nextSteps": [
+        "Read \"Props are the arguments of a component\" and \"A type with a name\" in the lesson.",
+        "Copy the markup of one card from `App.tsx` into the return of `TramCard`.",
+        "Name the three props in the parameter list, and say in a type what each one holds.",
+        "Replace each typed value with the prop it comes from."
+      ],
+      "hints": [
+        "A card written by hand in `App.tsx` is the right markup. What changes is where its words come from.",
+        "React hands a component all its props as one object in the first parameter. Destructuring in the parameter list gives each prop its own name, and the type after the colon says which are text and which are numbers.",
+        "The function starts `export function TramCard({ number, name, built }: TramCardProps)`. Above it, `type TramCardProps` lists the three props, starting with `number: number`. The card uses `{name}`, `{number}` and `{built}`."
+      ]
+    },
+    "three-cards": {
+      "nextSteps": [
+        "Read \"Passing props\" in the lesson.",
+        "Import `TramCard` from `./TramCard.tsx` at the top of `App.tsx`.",
+        "Delete the first hand-written card and put a `TramCard` in its place, with the first tram's three values from `trams`.",
+        "Do the same for the other two, and compare the screen with `trams.ts`."
+      ],
+      "hints": [
+        "`trams` is an array. Its first tram is `trams[0]`. If `TramCard` is underlined, read whether it is the import or a prop that is missing.",
+        "A prop in quotes is text. A value from JavaScript goes in curly braces on the tag, and the prop names have to be the ones in the props type of `TramCard`.",
+        "One card is `<TramCard number={trams[0].number} name={trams[0].name} built={trams[0].built} />`. Spreading `{...trams[0]}` passes the same three props."
+      ]
+    },
+    "extra-children": {
+      "nextSteps": [
+        "Read \"What goes between the tags\" in the lesson.",
+        "Add the `extra` box at the bottom of the card, and show what was put between the tags inside it.",
+        "Add that prop to the props type. Two of the three cards have nothing between their tags.",
+        "Give the second card in `App` a closing tag and the words."
+      ],
+      "hints": [
+        "What sits between a component's tags is passed to it like any other prop, so it needs a place in the props type too.",
+        "That prop always has the same name, and the component decides where it appears. Its type is the one for anything React can draw. If the cards in `App.tsx` are underlined, the prop is not optional yet.",
+        "Add `children` to the props you take and `children?: ReactNode` to their type, and put `<div className=\"extra\">{children}</div>` at the bottom of the card."
+      ]
+    },
+    "status": {
+      "nextSteps": [
+        "Read \"A value to fall back on\" in the lesson.",
+        "Take `status` as a prop, add it to the props type, and show it in a paragraph with the class `status`.",
+        "Look at the screen: the line is empty, because App passes no status.",
+        "Give `status` a default where you name it, and look at `App.tsx`: no card should be underlined."
+      ],
+      "hints": [
+        "A prop that nobody passes is `undefined`, and React shows nothing for it.",
+        "Destructuring can give a name a value to use when it is missing. The type has its own way of saying that a prop may be left out.",
+        "In the parameter list, write `status = 'On show'`, and in the type `status?: string`."
+      ]
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "tasks": {
+    "ask-for-the-day": {
+      "hints": [
+        "An effect runs again when one of the values in its array changes. The list now depends on two things.",
+        "`?day=thu` at the end of the address is how the API is told the day. `'all'` keeps the address without it. The day is text, and a new parameter of `getWorkshops` has to say so.",
+        "`getWorkshops(day: string)` with ``day === 'all' ? '/api/workshops' : `/api/workshops?day=${day}` ``, the effect's array `[day, attempt]`, and `setStatus('loading')` in `chooseDay`."
+      ]
+    },
+    "cancel-unwanted": {
+      "nextSteps": [
+        "Watch the console: in development StrictMode starts the first request, cleans up, and starts it again.",
+        "Make an `AbortController` in the effect, and hand its `signal` to `fetch` through `getWorkshops` and `request`. The type of a signal is `AbortSignal`.",
+        "Call `abort()` in the cleanup.",
+        "Look at what `request()` in `src/api.ts` does when `fetch` rejects, and what `App` does with that."
+      ],
+      "hints": [
+        "The cleanup runs both when the day changes and when the screen goes away, so one place covers both.",
+        "`fetch(path, { signal })` rejects with an error named `AbortError` once `controller.abort()` is called. Right now `request()` turns every rejection into \"could not be reached\". What a `catch` block receives is `unknown` until you check that it is an Error.",
+        "In `request()`: `catch (error) { if (error instanceof Error && error.name === 'AbortError') throw error; ... }`. In the effect: `if (failure.name === 'AbortError') return` at the top of the `catch`, and `return () => controller.abort()`."
+      ]
+    }
+  }
+}

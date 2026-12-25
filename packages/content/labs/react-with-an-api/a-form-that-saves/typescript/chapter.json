@@ -1,0 +1,24 @@
+{
+  "tasks": {
+    "send-booking": {
+      "nextSteps": [
+        "Stop the browser from sending the form its own way, which reloads the page. The handler needs the event for that, and the event needs a type.",
+        "Read `request()` in `src/api.ts`: it takes the same options as `fetch`, and you tell it what the answer holds.",
+        "Send the method, the header and the body. Remember what type a select's value is.",
+        "Keep the server's answer, or a sentence made from it, in state and show it."
+      ],
+      "hints": [
+        "Without your code, a browser sends a form by loading a new page. The submit event can be told not to. Its type is one of React's.",
+        "`fetch` sends a body as text, so an object has to become JSON text first, and the header tells the server what that text is. If the answer is underlined as `unknown`, `request` has not been told what it holds.",
+        "`async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>)`, `event.preventDefault()`, then `const answer = await request<BookingAnswer>('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workshopId: Number(workshopId), name }) })`."
+      ]
+    },
+    "show-refusal": {
+      "hints": [
+        "A refusal is not a reason to throw away what was typed. Only a booking that worked is done with it.",
+        "`await` inside `try` lets a `catch` block receive the Error that `request()` throws. Its `message` is already a sentence for people, but TypeScript lets you read it only after you have checked that it is an Error.",
+        "`catch (failure) { setRefused(failure instanceof Error ? failure.message : String(failure)) }`, `setRefused('')` at the start of every booking, and `{refused && <p className=\"booking-refused\" role=\"alert\">{refused}</p>}`."
+      ]
+    }
+  }
+}

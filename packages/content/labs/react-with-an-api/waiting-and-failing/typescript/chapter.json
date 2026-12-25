@@ -1,0 +1,23 @@
+{
+  "tasks": {
+    "show-loading": {
+      "nextSteps": [
+        "Set `delayMs` in `server/settings.ts` to 3000 and save, so you can see the gap.",
+        "Write a type with the words for where the request is: on its way, arrived, or failed. Add a state of that type.",
+        "Draw the loading line, the list or the empty line from that one value."
+      ],
+      "hints": [
+        "The screen has to know something it cannot see in the list itself: whether the request is still on its way. That is state.",
+        "One status value with a few possible words (`'loading'`, `'ready'`, `'failed'`) cannot contradict itself. Two true or false flags can. If `workshops` is underlined as possibly `null`, its own check is still needed beside the status.",
+        "`useState<LoadStatus>('loading')` with `type LoadStatus = 'loading' | 'ready' | 'failed'`, set it to `'ready'` next to `setWorkshops`, and render `{status === 'loading' && <p className=\"status-line\" role=\"status\">...</p>}`."
+      ]
+    },
+    "show-failure": {
+      "hints": [
+        "`fetch` only rejects when no answer came. An answer with status 503 is still an answer, so it lands in your `then`, not your `catch`.",
+        "Read the body of an error answer to find the server's message, but be ready for a body that is not JSON: `response.json()` rejects then. Fall back to a sentence of your own. A type for the body in which every part can be missing reminds you of that.",
+        "In an `async` function that returns `Promise<Workshop[]>`: wrap `await fetch(...)` in `try`/`catch` and throw your own sentence; then `if (!response.ok) { const body: ErrorBody | null = await response.json().catch(() => null); throw new Error(body?.error?.message ?? 'Your sentence') }`, with `type ErrorBody = { error?: { message?: string } }`."
+      ]
+    }
+  }
+}

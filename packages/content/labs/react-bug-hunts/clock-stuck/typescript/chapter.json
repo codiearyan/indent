@@ -1,0 +1,11 @@
+{
+  "tasks": {
+    "clock": {
+      "hints": [
+        "The timer does run every second. Look at the value its function reads when it works out the next one.",
+        "The effect ran once, in the first draw, and its function still sees that draw's `secondsLeft`. A setter can be handed a function instead of a value, and React calls it with the newest state. If the setter is underlined, look for a case in which your function gives nothing back.",
+        "`setSecondsLeft((left) => (left > 0 ? left - 1 : 0))`, and the effect keeps its empty dependency list."
+      ]
+    }
+  }
+}

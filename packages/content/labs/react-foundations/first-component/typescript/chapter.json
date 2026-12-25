@@ -1,0 +1,11 @@
+{
+  "tasks": {
+    "show-app": {
+      "hints": [
+        "Open `index.html` and find the one element React should draw into.",
+        "`createRoot` takes an element of the page and gives back a root. A root has a `render` method that takes what to draw. If the element you hand over is underlined, TypeScript is asking what happens when it is not on the page.",
+        "Put a `!` after `document.getElementById('root')`. React wants an element, so the component goes to `render` written as a tag: `<App />`, not `App`."
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "tasks": {
+    "places-from-server": {
+      "hints": [
+        "The screen's list is a copy of what the server said some time ago. After a booking, the server's copy is the true one.",
+        "The answer's `workshop` has the same `id` as one card. A new list made with `map` can put it in that place and keep every other workshop as it is. The state can also be `null`, so say what happens then.",
+        "`setWorkshops((list) => list && list.map((item) => (item.id === workshop.id ? workshop : item)))`"
+      ]
+    },
+    "catch-up-after-refusal": {
+      "nextSteps": [
+        "Book Glazing basics twice in the Browser panel and look at its card after the refusal.",
+        "Give `BookingForm` a second function prop, called when a booking is refused, and add it to `BookingFormProps`.",
+        "In `App`, make that prop ask for the list again. Try again already knows how to start a request."
+      ],
+      "hints": [
+        "The refusal's answer only says no. To know how many places are left now, the screen has to ask.",
+        "The effect that loads the list runs again when its array changes. Something other than Try again can change it too. If the tag of the form is underlined in `App`, compare its props with the props type.",
+        "`function refresh() { setAttempt((count) => count + 1) }`, passed to the form as `onRefused={refresh}` and called in its `catch`. Its type in the props is `() => void`."
+      ]
+    }
+  }
+}

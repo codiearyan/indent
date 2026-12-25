@@ -1,0 +1,11 @@
+{
+  "tasks": {
+    "card": {
+      "hints": [
+        "The effect runs, and loads the first member. Look at when React runs it again.",
+        "React runs an effect again only when a value in its dependency list changed, and an empty list never changes. The effect uses `memberId`. Until the new member arrives, the card should say it is loading, and an answer for a member picked before is left out: the cleanup runs when the member picked changes. If the whole effect is underlined, look at what its cleanup gives back.",
+        "`useEffect(() => { let ignore = false; setMember(null); loadMember(memberId).then((found) => { if (!ignore) setMember(found) }); return () => { ignore = true } }, [memberId])`."
+      ]
+    }
+  }
+}

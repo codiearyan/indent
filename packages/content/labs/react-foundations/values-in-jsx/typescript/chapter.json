@@ -1,0 +1,20 @@
+{
+  "tasks": {
+    "todays-tram": {
+      "nextSteps": [
+        "Read \"Curly braces open a window to JavaScript\" in the lesson.",
+        "Open `src/today.ts` and find the date, the tram's number and its name. The types at the top list every field.",
+        "Replace the typed date in the `h2` with the value from `today`.",
+        "Do the same for the number and the name in the tram line."
+      ]
+    },
+    "ride-times": {
+      "nextSteps": [
+        "Find the two ride times in `today` and put them in the `times` line.",
+        "Work out on paper how many minutes apart three rides an hour are.",
+        "Write that sum inside the braces in the `every` line, using `today.ridesPerHour`.",
+        "If a field is underlined or the board shows NaN, compare its spelling with the types in `src/today.ts`."
+      ]
+    }
+  }
+}

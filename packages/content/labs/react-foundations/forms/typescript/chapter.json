@@ -1,0 +1,31 @@
+{
+  "tasks": {
+    "name": {
+      "hints": [
+        "The field needs to show what is in state, and state needs to change when the visitor types.",
+        "`value` takes the state. `onChange` gets an event, and the text typed is the value of the element the event happened on. Written inside `onChange`, the function needs no type; with a name of its own, its event does.",
+        "`<input name=\"name\" value={name} onChange={(event) => setName(event.target.value)} />`, and `{name}` in the preview's span."
+      ]
+    },
+    "fields": {
+      "hints": [
+        "Each field works like the name. The question is only how to keep three values.",
+        "With one object, each change makes a new object that keeps every field and changes one. A field's `name` says which. If the textarea is underlined, the handler's event type names only the input.",
+        "`setForm({ ...form, [event.target.name]: event.target.value })` in a handler that takes a `React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>`, with `value={form.from}` and `value={form.comment}`."
+      ]
+    },
+    "sign": {
+      "nextSteps": [
+        "Read \"Sending without a reload\" in the lesson.",
+        "Handle the form being sent, on the form itself, and give the event its type.",
+        "Stop the browser's own sending first, then add the entry.",
+        "Empty the fields, and sign the book twice in the Browser panel."
+      ],
+      "hints": [
+        "Pressing the button and pressing Enter both fire one event, on the form.",
+        "`onSubmit` on the `<form>`. Call `preventDefault()` on its event, hand the entries setter a new array with the new entry first, and set the fields back to empty strings. `crypto.randomUUID()` makes an id. If the new entry is underlined, compare it with `Entry` in `book.ts`.",
+        "In a handler that takes a `React.SubmitEvent<HTMLFormElement>`: `event.preventDefault()`, then `setEntries([{ id: crypto.randomUUID(), ...form }, ...entries])`, then empty the form's state."
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "tasks": {
+    "move-up": {
+      "nextSteps": [
+        "Read \"Two copies disagree\" and \"Move the state up\" in the lesson.",
+        "Add the state to `TramGuide`, and work out the chosen tram object from it.",
+        "Give `TramList` a `chosen` prop and `TramPanel` a `tram` prop, in their types too, and remove their own state.",
+        "Change the starting number in the Browser panel and watch both follow."
+      ],
+      "hints": [
+        "Two pieces of state that should always be equal are one too many. Keep one, in the component that draws both.",
+        "`useState` moves to `TramGuide`. The list compares each tram's number with its `chosen` prop, a number; the panel draws whatever `tram` prop it gets, a `Tram`. `find` gives the tram object for a number, or `undefined`.",
+        "In `TramGuide`: `const [chosen, setChosen] = useState(trams[0].number)` and `const tram = trams.find((t) => t.number === chosen)!`, then `<TramList trams={trams} chosen={chosen} />` and `<TramPanel tram={tram} />`."
+      ]
+    },
+    "choose": {
+      "nextSteps": [
+        "Read \"Changes travel up\" in the lesson.",
+        "Take `onChoose` in `TramList`, add it to the props type, and call it from each button with the tram's number.",
+        "Hand `TramList` an `onChoose` from `TramGuide` that sets the chosen number.",
+        "Press trams in the Browser panel and watch the panel follow."
+      ]
+    },
+    "next": {
+      "nextSteps": [
+        "Read \"Changes travel up\" again, then \"One source of truth\".",
+        "Add `onNext` to the panel's props and their type, and call it from the Next tram button.",
+        "Move the work of `next` into `TramGuide`, so it changes `TramGuide`'s state.",
+        "Press Next tram past the last tram in the Browser panel."
+      ],
+      "hints": [
+        "Whoever owns the state is the one who changes it. The panel only says that Next was pressed.",
+        "The starter's `next` function already does the moving; it just lives in the wrong component. `% trams.length` turns the index after the last into 0. `onNext` takes nothing and gives nothing back.",
+        "In `TramGuide`: `function next() { const at = trams.indexOf(tram); setChosen(trams[(at + 1) % trams.length].number) }`, then `<TramPanel tram={tram} onNext={next} />`. In the panel, `onNext: () => void` in the props type and `onClick={onNext}` on the button."
+      ]
+    }
+  }
+}

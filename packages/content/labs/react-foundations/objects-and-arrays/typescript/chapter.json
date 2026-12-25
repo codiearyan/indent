@@ -1,0 +1,31 @@
+{
+  "tasks": {
+    "add": {
+      "nextSteps": [
+        "Read \"An empty list needs a type\" and \"Lists in state\" in the lesson.",
+        "Replace the plain `basket` with state, and say what the list holds.",
+        "Write `add` so that it hands the setter a new array.",
+        "Draw one `BasketLine` per line, and press Add in the Browser panel."
+      ],
+      "hints": [
+        "`push` changes the array React already holds. The basket needs a new array each time. If the setter is underlined, look at what the empty array says about its lines.",
+        "The spread makes a new array with every line of the old one, and a new line after them. The type of a line is `Line`. Give each `BasketLine` a key that belongs to its line.",
+        "`useState<Line[]>([])` to start, `setBasket([...basket, { ...item, qty: 1 }])`, and in the list `basket.map((line) => <BasketLine key={line.id} line={line} />)`."
+      ],
+      "description": "Keep the basket in state: an array of lines that starts empty, in place of the plain `basket`. Pressing Add next to an item puts a new line at the end of the basket, made from the item with a `qty` of `1`, like `{ ...item, qty: 1 }`.\n\nDraw the basket in the list with the class `basket-list`: one `BasketLine` per line, in order, each with a key and the line as its `line` prop. The total below already works itself out from the basket.\n\nThe check draws new tills with a shelf of its own, adds two and then three different items, and reads the lines and the total."
+    },
+    "remove": {
+      "nextSteps": [
+        "Read \"Keys when items leave\" in the lesson.",
+        "Add `onRemove` to the props of `BasketLine` and to their type, and a Remove button that calls it.",
+        "Write `remove` in `Till`, handing the setter a new array.",
+        "Pass `remove` to each `BasketLine`, and remove the first line in the Browser panel."
+      ],
+      "hints": [
+        "The button is in `BasketLine`, but the basket is in `Till`. The line tells its owner, with a function from its props, as the ticket buttons did.",
+        "`filter` makes a new array without the line whose id matches. A key from the line's id keeps each element with its line. `onRemove` takes an id and gives nothing back.",
+        "`setBasket(basket.filter((line) => line.id !== id))`, and in `BasketLine`, `onRemove: (id: string) => void` in the props type and `onClick={() => onRemove(line.id)}`."
+      ]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "tasks": {
+    "driver": {
+      "nextSteps": [
+        "Read \"A ref to an element\" in the lesson.",
+        "Make a ref that starts at `null`, say which element it will hold, and hand it to the `ref` attribute of the name box.",
+        "In `newDriver`, call `focus()` on the element the ref holds.",
+        "Type a name in the Browser panel and press New driver."
+      ],
+      "hints": [
+        "React can tell you which element it drew for this cab. You do not have to look for it in the page.",
+        "A ref handed to the `ref` attribute holds the element once it is on the page. Its type names that element, and `null` for the time before. Use it in the handler, and let `?.` deal with the `null`.",
+        "`const nameBox = useRef<HTMLInputElement>(null)`, `<input ref={nameBox} ...>`, and `nameBox.current?.focus()` in `newDriver`."
+      ]
+    }
+  }
+}
