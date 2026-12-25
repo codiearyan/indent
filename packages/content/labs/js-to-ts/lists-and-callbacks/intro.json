@@ -1,0 +1,52 @@
+{
+  "stations": [
+    {
+      "title": "Odalys",
+      "say": "It was cloudy. Where is my report?",
+      "note": "Nobody saw a thing on Tuesday."
+    },
+    {
+      "title": "Sighting log",
+      "text": "An empty list on a night of clouds."
+    },
+    {
+      "title": "Your code",
+      "file": "sightings.ts",
+      "mine": true,
+      "gap": "Nobody thought of clouds",
+      "tasks": [
+        "Add up the minutes",
+        "Find the brightest",
+        "Names for the sign",
+        "Minutes by observer"
+      ]
+    },
+    {
+      "title": "The report",
+      "rows": [
+        [
+          "Monday",
+          "clear"
+        ],
+        [
+          "Tuesday",
+          "clouds"
+        ]
+      ],
+      "mark": 1
+    }
+  ],
+  "ticket": {
+    "label": "Tuesday",
+    "wrong": "crashed",
+    "why": "Empty list",
+    "right": "reported"
+  },
+  "captions": [
+    "Odalys wants the report of Tuesday, a night of nothing but clouds.",
+    "The log is empty, and the old helper stops on an empty list.",
+    "You type the lists and the functions, and say what comes back when nothing is there.",
+    "The report comes out, for a clear night and for a cloudy one.",
+    "Odalys has a report for every night, and the log keeps its order."
+  ]
+}

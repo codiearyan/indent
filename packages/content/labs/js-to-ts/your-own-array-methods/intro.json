@@ -1,0 +1,42 @@
+{
+  "stations": [
+    {
+      "title": "Odalys",
+      "say": "What became of sighting two?",
+      "note": "The door says 01, 11, 21."
+    },
+    {
+      "title": "Wystan's helpers",
+      "text": "His own map and filter, nine years old."
+    },
+    {
+      "title": "Your helpers",
+      "file": "arrays.ts",
+      "mine": true,
+      "gap": "Nobody knows the types",
+      "tasks": ["Keep what passes", "Change every item", "Find and reduce", "Drop what is missing"]
+    },
+    {
+      "title": "List on the door",
+      "rows": [
+        ["1", "Saturn"],
+        ["2", "Andromeda"],
+        ["3", "Ring Nebula"]
+      ],
+      "mark": 1
+    }
+  ],
+  "ticket": {
+    "label": "Andromeda",
+    "wrong": "number 11",
+    "why": "Text plus 1",
+    "right": "number 2"
+  },
+  "captions": [
+    "Odalys at Merrowdale Observatory asks why the door list goes from 01 to 11.",
+    "Wystan's helper counts with text, and plain JavaScript never minded.",
+    "You write the five helpers again, for a list of anything, with types that hold.",
+    "Now the position is a number, so the second sighting is number 2.",
+    "Whatever goes into a helper, the compiler still knows it when it comes out."
+  ]
+}

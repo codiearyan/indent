@@ -50,6 +50,7 @@
         "title": "TypeScript",
         "labs": [
           "typescript-foundations",
+          "js-to-ts",
           "typescript-essentials"
         ]
       },
@@ -110,6 +111,7 @@
         "title": "The language",
         "labs": [
           "typescript-foundations",
+          "js-to-ts",
           "typescript-essentials",
           "async-js"
         ]
@@ -167,6 +169,7 @@
         "title": "TypeScript",
         "labs": [
           "typescript-foundations",
+          "js-to-ts",
           "typescript-essentials"
         ]
       },

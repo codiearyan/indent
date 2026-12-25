@@ -1,0 +1,152 @@
+{
+  "id": "lists-and-callbacks",
+  "title": "Lists and callbacks",
+  "files": [
+    "src/sightings.ts",
+    "src/sightings.js"
+  ],
+  "terminal": {
+    "description": "A shell in your workspace. `node src/sightings.js` runs Wystan's helpers, `node src/sightings.ts` runs yours, and `npm run types` lists what is left.",
+    "suggestedCommand": "node src/sightings.js"
+  },
+  "tasks": [
+    {
+      "id": "total-minutes",
+      "title": "Add up the minutes",
+      "file": "src/sightings.ts",
+      "description": "Bring over `totalMinutes(sightings)`. It gives back the minutes of all sightings together. For a night of clouds, when the list is empty, that is 0.\n\n```ts\ntotalMinutes(sightings) // 90\ntotalMinutes([])        // 0\n```\n\nCheck tries lists of other lengths, and makes sure one sighting by itself is refused.",
+      "nextSteps": [
+        "Give the parameter its type: a list of `Sighting`.",
+        "Write the type of the result.",
+        "Bring the body over, or write your own, and run the file. Wystan's stops on the second line.",
+        "Find out what the adding starts from when there is nothing to add."
+      ],
+      "hints": [
+        "The compiler is happy with the old body. Node is not, when the list is empty.",
+        "`reduce` takes a second argument, the value to start from. A loop has a total that starts before the first sighting.",
+        "With reduce, the end of the line has the shape `(total, sighting) => ..., 0)`."
+      ],
+      "docs": [
+        {
+          "title": "Arrays",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#arrays"
+        },
+        {
+          "title": "reduce(): empty lists",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce#edge_cases"
+        }
+      ],
+      "videos": [
+        {
+          "title": "reduce in five minutes",
+          "url": "https://www.youtube.com/watch?v=iDWtuWkuj8g"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "brightest",
+      "title": "Find the brightest",
+      "file": "src/sightings.ts",
+      "description": "Bring over `brightest(sightings)`. It gives back the sighting with the lowest magnitude, which is the brightest one. When two are equal, the first in the list wins. For an empty list it gives back `undefined`, and its type says so. The list keeps its order.\n\n```ts\nbrightest(sightings) // the sighting of Jupiter, S-103\nbrightest([])        // undefined\n```\n\nCheck looks at the list after the call, and tries to read a sighting that may not be there.",
+      "nextSteps": [
+        "Work out the result type: what are the two things that can come back?",
+        "Look at what Wystan's `sort` does to the list it is given.",
+        "Find the lowest magnitude without touching that list.",
+        "Run the file: the first in the log should be S-101."
+      ],
+      "hints": [
+        "The old body compiles, and two things about it are wrong: its effect on the list, and the empty night.",
+        "Sort a copy, or go through the list and keep the best one so far. The result type is a sighting or nothing, with a `|` between the two.",
+        "The result type is `Sighting | undefined`. A copy has the shape `[...sightings]`; a loop starts with `let best: Sighting | undefined`."
+      ],
+      "docs": [
+        {
+          "title": "null and undefined",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#null-and-undefined"
+        },
+        {
+          "title": "The ReadonlyArray type",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/objects.html#the-readonlyarray-type"
+        },
+        {
+          "title": "Array.prototype.sort()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "names-where",
+      "title": "Names that pass a test",
+      "file": "src/sightings.ts",
+      "description": "Bring over `namesWhere(sightings, test)`. `test` is a function: it is given a sighting and says true or false. `namesWhere` gives back the `object` of each sighting that passes, in the order of the list.\n\n```ts\nnamesWhere(sightings, (sighting) => sighting.kind === 'planet')\n// ['Saturn', 'Jupiter']\n```\n\nCheck brings tests of its own, and makes sure a test on something else is refused.",
+      "nextSteps": [
+        "Write the type of `test`: what it takes, an arrow, what it gives back.",
+        "Write the type of the result, a list of names.",
+        "Bring the body over and read what the compiler says about the list it makes.",
+        "Change the body so that only names ever get into the list."
+      ],
+      "hints": [
+        "For a sighting that fails the test, what does Wystan's `map` put in the list?",
+        "Do the two jobs in the other order: first keep the sightings that pass, then take the name of each. A loop that adds a name only when the test says true works too.",
+        "The parameter is `test: (sighting: Sighting) => boolean`. The body can start `return sightings.filter(test)`."
+      ],
+      "docs": [
+        {
+          "title": "Function type expressions",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html#function-type-expressions"
+        },
+        {
+          "title": "Array.prototype.filter()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/filter"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Function types",
+          "url": "https://www.youtube.com/watch?v=TZNbzyY6hMU"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "minutes-by-observer",
+      "title": "Minutes for each observer",
+      "file": "src/sightings.ts",
+      "description": "Bring over `minutesByObserver(sightings)`. It gives back an object with one key for each observer, and all the minutes of that observer added up as the value. You do not know the names beforehand.\n\n```ts\nminutesByObserver(sightings)\n// { Nerys: 40, Wystan: 40, Odalys: 10 }\n```\n\nCheck tries other names, and an empty list.",
+      "nextSteps": [
+        "Work out the result type: what are the keys, and what are the values?",
+        "Bring Wystan's body over and read the error about `{}`.",
+        "Tell the compiler what that object will hold before the first name goes in.",
+        "Run the file: Nerys has two sightings in the log, and one total."
+      ],
+      "hints": [
+        "The error is about the empty object at the end of the `reduce`, not about the adding.",
+        "The compiler gives a bare `{}` a type without any keys. There is a type for an object with any text as its keys and one type for every value.",
+        "The type is `Record<string, number>`. Make the object first, `const totals: Record<string, number> = {}`, and fill it in a loop or hand it to `reduce`."
+      ],
+      "docs": [
+        {
+          "title": "Record<Keys, Type>",
+          "url": "https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type"
+        },
+        {
+          "title": "Index signatures",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/objects.html#index-signatures"
+        },
+        {
+          "title": "Array.prototype.reduce()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce"
+        }
+      ],
+      "videos": [
+        {
+          "title": "The Record type",
+          "url": "https://www.youtube.com/watch?v=TJX7q-ehxQM"
+        }
+      ],
+      "points": 10
+    }
+  ]
+}

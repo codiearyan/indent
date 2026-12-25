@@ -1,0 +1,341 @@
+{
+  "scene": {
+    "nodes": [
+      {
+        "id": "hill",
+        "label": "The hill",
+        "kind": "story"
+      },
+      {
+        "id": "once",
+        "label": "once()",
+        "kind": "function",
+        "mine": true,
+        "fn": "once"
+      },
+      {
+        "id": "wait",
+        "label": "waitFor()",
+        "kind": "function",
+        "mine": true,
+        "fn": "waitFor"
+      },
+      {
+        "id": "many",
+        "label": "onMany()",
+        "kind": "function",
+        "mine": true,
+        "fn": "onMany"
+      },
+      {
+        "id": "emitter",
+        "label": "createEmitter()",
+        "kind": "function",
+        "mine": true,
+        "fn": "createEmitter"
+      },
+      {
+        "id": "announce",
+        "label": "announce()",
+        "kind": "function",
+        "mine": true,
+        "fn": "announce"
+      },
+      {
+        "id": "desk",
+        "label": "Front desk",
+        "kind": "story"
+      }
+    ],
+    "edges": [
+      {
+        "from": "hill",
+        "to": "emitter",
+        "label": "event, data"
+      },
+      {
+        "from": "once",
+        "to": "emitter",
+        "label": "one listener"
+      },
+      {
+        "from": "wait",
+        "to": "emitter",
+        "label": "listener, test"
+      },
+      {
+        "from": "many",
+        "to": "emitter",
+        "label": "many listeners"
+      },
+      {
+        "from": "emitter",
+        "to": "announce",
+        "label": "event, data"
+      },
+      {
+        "from": "announce",
+        "to": "desk",
+        "label": "data"
+      }
+    ],
+    "note": "Whatever happens on the hill is announced once, and everybody who listens to that event hears it with its data. A name that is not an event, or data of another event, is refused."
+  },
+  "tasks": {
+    "announce": {
+      "steps": [
+        {
+          "active": [
+            "emitter",
+            "emitter->announce"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "listeners",
+                "value": "a list per event"
+              },
+              {
+                "key": "event",
+                "value": "the name of one event"
+              },
+              {
+                "key": "data",
+                "value": "what comes with that event"
+              }
+            ]
+          },
+          "note": "Clouds came in, and it should be announced to whoever listens for clouds."
+        },
+        {
+          "active": [
+            "announce"
+          ],
+          "note": "The function takes the list of that one event. An event nobody listens to may have no list at all."
+        },
+        {
+          "active": [
+            "announce",
+            "announce->desk",
+            "desk"
+          ],
+          "note": "Each listener in the list is called with the data, the first one first."
+        },
+        {
+          "active": [
+            "announce"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "heard",
+                "value": "number"
+              }
+            ]
+          },
+          "note": "What comes back is how many listeners were called."
+        }
+      ]
+    },
+    "emitter": {
+      "steps": [
+        {
+          "active": [
+            "emitter"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what it gives back",
+            "entries": [
+              {
+                "key": "on",
+                "value": "function"
+              },
+              {
+                "key": "emit",
+                "value": "function"
+              }
+            ]
+          },
+          "note": "A new emitter starts with nobody listening, and keeps its listeners to itself."
+        },
+        {
+          "active": [
+            "emitter",
+            "desk"
+          ],
+          "note": "The front desk starts to listen, and gets a function that takes its listener off again."
+        },
+        {
+          "active": [
+            "hill",
+            "hill->emitter",
+            "emitter"
+          ],
+          "note": "Something happens on the hill, and it is announced by name with its data."
+        },
+        {
+          "active": [
+            "emitter",
+            "emitter->announce",
+            "announce",
+            "announce->desk",
+            "desk"
+          ],
+          "note": "Everybody who listens to that event hears it. Those who left do not, and nobody else misses it because of them."
+        }
+      ]
+    },
+    "once-on": {
+      "steps": [
+        {
+          "active": [
+            "once",
+            "once->emitter",
+            "emitter"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "emitter",
+                "value": "whom to listen to"
+              },
+              {
+                "key": "event",
+                "value": "the name of one event"
+              },
+              {
+                "key": "listener",
+                "value": "function"
+              }
+            ]
+          },
+          "note": "Somebody wants to know the first sighting of the night, and no more than that."
+        },
+        {
+          "active": [
+            "hill",
+            "hill->emitter",
+            "emitter"
+          ],
+          "note": "Saturn is found, and the sighting is announced."
+        },
+        {
+          "active": [
+            "emitter",
+            "once"
+          ],
+          "note": "The listener hears it, and is off the emitter for everything that follows."
+        }
+      ]
+    },
+    "wait-for": {
+      "steps": [
+        {
+          "active": [
+            "wait",
+            "wait->emitter",
+            "emitter"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "event",
+                "value": "the name of one event"
+              },
+              {
+                "key": "test",
+                "value": "function, or nothing"
+              }
+            ]
+          },
+          "note": "The roof should open when the sky is clear enough, so it waits for clouds that pass a test."
+        },
+        {
+          "active": [
+            "hill",
+            "hill->emitter",
+            "emitter"
+          ],
+          "note": "Clouds are announced several times. The first ones do not pass, so the wait goes on."
+        },
+        {
+          "active": [
+            "emitter",
+            "wait"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "promise",
+                "value": "the data of that event"
+              }
+            ]
+          },
+          "note": "One announcement passes. The promise brings its data, and the listener is taken off."
+        }
+      ]
+    },
+    "on-many": {
+      "steps": [
+        {
+          "active": [
+            "many"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "clouds",
+                "value": "function"
+              },
+              {
+                "key": "closing",
+                "value": "function"
+              }
+            ]
+          },
+          "note": "The front desk cares about two events, and writes one listener under the name of each."
+        },
+        {
+          "active": [
+            "many",
+            "many->emitter",
+            "emitter"
+          ],
+          "note": "Every listener is put on the emitter under its own name. The events left out get none."
+        },
+        {
+          "active": [
+            "hill",
+            "hill->emitter",
+            "emitter",
+            "emitter->announce",
+            "announce",
+            "announce->desk",
+            "desk"
+          ],
+          "note": "From now on each announcement reaches the listener that stands under its name."
+        },
+        {
+          "active": [
+            "many",
+            "emitter"
+          ],
+          "note": "One function comes back. It takes off all the listeners that were put on, and no others."
+        }
+      ]
+    }
+  }
+}

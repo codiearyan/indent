@@ -1,0 +1,141 @@
+{
+  "id": "keys-and-fields",
+  "title": "Work with any field",
+  "files": ["src/fields.ts", "src/fields.js"],
+  "terminal": {
+    "description": "A shell in your workspace. `node src/fields.js` shows what Wystan's helpers do today, `npm run types` lists what is still missing in yours, and `node src/fields.ts` runs them.",
+    "suggestedCommand": "npm run types"
+  },
+  "tasks": [
+    {
+      "id": "pluck",
+      "title": "Pluck one field",
+      "file": "src/fields.ts",
+      "description": "Bring `pluck(items, key)` over. It gives back that one field of every item, as a list of whatever type the field has.\n\n```ts\npluck(sightings, 'object')  // ['Saturn', 'Orion Nebula', 'Jupiter'], text\npluck(sightings, 'minutes') // [25, 40, 10], numbers\n```\n\nCheck plucks fields from other lists, also one that may be missing, and makes sure a field the items do not have is refused.",
+      "nextSteps": [
+        "Run `node src/fields.js` and look at what a misspelt field gives today.",
+        "Name the type of an item, and the type of the key.",
+        "Write the result: a list of what that one field holds.",
+        "Run `npm run types`: the errors for Task 1 should be gone."
+      ],
+      "hints": [
+        "Two things change from call to call: the type of the items, and which field is asked for. Each needs a name of its own.",
+        "`K extends keyof T` lets in only the field names of `T`, and remembers which one this call uses. `T[K]` is the type of that field.",
+        "It starts `export function pluck<T, K extends keyof T>(items: T[], key: K)`. The result is a list of `T[K]`."
+      ],
+      "docs": [
+        {
+          "title": "The keyof type operator",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/keyof-types.html"
+        },
+        {
+          "title": "Indexed access types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/indexed-access-types.html"
+        },
+        {
+          "title": "Type parameters in constraints",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/generics.html#using-type-parameters-in-generic-constraints"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "sort-by",
+      "title": "Sort by any field",
+      "file": "src/fields.ts",
+      "description": "Bring `sortBy(items, key)` over. It gives back a new list, numbers from low to high or text from A to Z. Equal items keep their order, and the list it was given stays as it was.\n\n```ts\nsortBy(sightings, 'magnitude') // Jupiter, Saturn, Orion Nebula\nsortBy(sightings, 'object')    // Jupiter, Orion Nebula, Saturn\n```\n\nThe field must always hold text or a number. A booking's `email` may be missing, so it is refused.\n\nCheck sorts by numbers and by text, and tries fields that cannot be sorted.",
+      "nextSteps": [
+        "Run `node src/fields.js` and read its last three sorting lines: two of them are wrong.",
+        "Write the types, and say what the field has to hold.",
+        "Read what the compiler says about the `-`, and compare in a way that works for text too.",
+        "Print the list you passed in: is it still in its own order?"
+      ],
+      "hints": [
+        "Wystan's `-` only works for numbers, and `sort` rearranges the very list it is called on.",
+        "`<` and `>` compare numbers and text alike. For the types, start from the key: every item must have, under that key, text or a number. The lesson does the same for numbers alone.",
+        "It starts `sortBy<K extends string, T extends Record<K, string | number>>(items: T[], key: K): T[]`. Sort a copy, `[...items]`, with a comparison that gives -1, 1 or 0."
+      ],
+      "docs": [
+        {
+          "title": "Generic constraints",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/generics.html#generic-constraints"
+        },
+        {
+          "title": "Record<Keys, Type>",
+          "url": "https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type"
+        },
+        {
+          "title": "Array.prototype.sort()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "pick-fields",
+      "title": "Keep only some fields",
+      "file": "src/fields.ts",
+      "description": "Bring `pickFields(item, keys)` over. It gives back a new object with only the fields in `keys`. Its type has only those fields too.\n\n```ts\nconst line = pickFields(booking, ['name', 'seats'])\n// { name: 'Ada Fenn', seats: 2 }\nline.email // refused\n```\n\nOne `as` is fair here, if what it says is true.\n\nCheck picks from other objects, and reads fields it picked and one it did not.",
+      "nextSteps": [
+        "Type the item and the list of keys the way you typed `pluck`.",
+        "Find the type that keeps only some fields of another, and use it for the result.",
+        "Read what the compiler says about the empty object.",
+        "Decide where a cast is true, and keep it on that one line."
+      ],
+      "hints": [
+        "The keys are a list this time, and the result depends on which ones are in it.",
+        "`Pick<T, K>` is `T` with only the fields in `K`. The object starts empty and the loop fills it, which the compiler cannot follow, but you can.",
+        "The result is `Pick<T, K>` and the object starts as `{} as Pick<T, K>`. The loop in the JavaScript then works as it is."
+      ],
+      "docs": [
+        {
+          "title": "Pick<Type, Keys>",
+          "url": "https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys"
+        },
+        {
+          "title": "Type assertions",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#type-assertions"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Pick, Omit and the other utility types",
+          "url": "https://www.youtube.com/watch?v=EU0TB_8KHpY"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "omit-fields",
+      "title": "Leave some fields out",
+      "file": "src/fields.ts",
+      "description": "Bring `omitFields(item, keys)` over. It gives back a new object with every field except the ones in `keys`, and its type leaves them out too. The object it was given keeps all of its fields.\n\n```ts\nomitFields(booking, ['email'])\n// { id: 'B-12', name: 'Ada Fenn', seats: 2, night: '2027-03-14' }\nbooking.email // still 'ada@fenn.example'\n```\n\nCheck leaves out one field, several and none, then looks at the object it passed in.",
+      "nextSteps": [
+        "Run `node src/fields.js` and read its last line: where did the email go?",
+        "Type it the way you typed `pickFields`, with the type that leaves fields out.",
+        "Find the line that changes the booking, and give it something else to change.",
+        "Run `node src/fields.ts`: the email should still be there."
+      ],
+      "hints": [
+        "Nobody warns you about this one: with the types filled in, Wystan's body compiles. Look at what `delete` works on.",
+        "`{ ...item }` makes a new object with the same fields. What you take off the new one stays on the old one. `Omit<T, K>` is the type to go with it.",
+        "The first line of the body is `const rest = { ...item }`, and the result is `Omit<T, K>`."
+      ],
+      "docs": [
+        {
+          "title": "Omit<Type, Keys>",
+          "url": "https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys"
+        },
+        {
+          "title": "delete",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/delete"
+        },
+        {
+          "title": "Spread syntax (...)",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax"
+        }
+      ],
+      "points": 10
+    }
+  ]
+}

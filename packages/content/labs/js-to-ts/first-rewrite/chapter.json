@@ -1,0 +1,152 @@
+{
+  "id": "first-rewrite",
+  "title": "Your first rewrite",
+  "files": [
+    "src/text.ts",
+    "src/text.js"
+  ],
+  "terminal": {
+    "description": "A shell in your workspace. `npm run types` lists what the compiler finds, `node src/text.ts` runs your version and `node src/text.js` runs Wystan's.",
+    "suggestedCommand": "npm run types"
+  },
+  "tasks": [
+    {
+      "id": "minutes-text",
+      "title": "Say how long a night takes",
+      "file": "src/text.ts",
+      "description": "Write `formatMinutes(minutes)`, with the body from `src/text.js`. It gives back the time as text, and leaves out the part that is 0.\n\n```ts\nformatMinutes(85)  // '1 h 25 min'\nformatMinutes(45)  // '45 min'\nformatMinutes(120) // '2 h'\n```\n\nCheck tries short nights, long ones, and nights of whole hours.",
+      "nextSteps": [
+        "Open `src/text.js` and copy the body of `formatMinutes` into yours.",
+        "Write the type of the parameter and the type of the result.",
+        "Run `npm run types` and read what it says about the function.",
+        "Run both files and compare the first three lines they print."
+      ],
+      "hints": [
+        "Copy first, then type the edges: what goes in, and what comes out?",
+        "The compiler says the function can reach its end without giving anything back. Which nights get past both `if` lines?",
+        "The function starts `export function formatMinutes(minutes: number): string {`, and it needs one more `return` as its last line."
+      ],
+      "docs": [
+        {
+          "title": "Return type annotations",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#return-type-annotations"
+        },
+        {
+          "title": "Migrating from JavaScript",
+          "url": "https://www.typescriptlang.org/docs/handbook/migrating-from-javascript.html"
+        },
+        {
+          "title": "return",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/return"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Types for parameters and results",
+          "url": "https://www.youtube.com/watch?v=jXoSaX_yFh4"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "slug",
+      "title": "Turn a title into an address",
+      "file": "src/text.ts",
+      "description": "Write `slugify(title)`, for the web address of a night. It gives back the title in small letters, with one hyphen between two words. Any sign that is not a letter or a digit is simply gone, so `Wystan's` becomes `wystans`.\n\n```ts\nslugify('Saturn, up close') // 'saturn-up-close'\nslugify('Comets & cocoa')   // 'comets-cocoa'\n```\n\nCheck tries titles with capitals, digits, signs and loose spaces.",
+      "nextSteps": [
+        "Bring the body over and type the edges.",
+        "Run `npm run types`. Fix the first error before you read the second.",
+        "Follow `slug` through the body: what kind of value is it on each line?",
+        "Give the second kind of value a name of its own."
+      ],
+      "hints": [
+        "Wystan's code is right. What the compiler dislikes is how one variable is used.",
+        "`slug` starts as text, and one line later it has to hold a list of words. A variable keeps the type of its first value.",
+        "Two names solve it: a `const` for the cleaned text, and another, such as `const words = ...`, for the list that `split` gives."
+      ],
+      "docs": [
+        {
+          "title": "Type inference",
+          "url": "https://www.typescriptlang.org/docs/handbook/type-inference.html"
+        },
+        {
+          "title": "String.prototype.split()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/split"
+        },
+        {
+          "title": "Array.prototype.join()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/join"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Reading TypeScript errors",
+          "url": "https://www.youtube.com/watch?v=2DSVPAvWYK4"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "clamp",
+      "title": "Keep the telescope in range",
+      "file": "src/text.ts",
+      "description": "Write `clamp(value, low, high)`. It gives back `value`, or the nearest end when `value` lies outside the two. A telescope moves by parts of a degree, so those must survive.\n\n```ts\nclamp(95, 10, 80)   // 80\nclamp(42.5, 10, 80) // 42.5\n```\n\nCheck tries values below, between and above the ends, and makes sure text is refused.",
+      "nextSteps": [
+        "Read the comment above `clamp` in `src/text.js`: why does the first line of the body exist?",
+        "Bring the body over and give the edges their types.",
+        "Read what the compiler says about `parseInt`.",
+        "Decide whether that line still has a job, then compare what both files print."
+      ],
+      "hints": [
+        "All three parameters are the same kind of thing. Decide that first, then listen to the compiler.",
+        "`parseInt` reads text, and it stops at the decimal point. Once the types refuse text, nothing is left for it to read.",
+        "Without the `parseInt` line, the body only compares `value` with the two ends, as in `if (value < low) return low`."
+      ],
+      "docs": [
+        {
+          "title": "Parameter type annotations",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#parameter-type-annotations"
+        },
+        {
+          "title": "parseInt()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/parseInt"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "clear-sky",
+      "title": "Open the dome, or not",
+      "file": "src/text.ts",
+      "description": "Write `isClearEnough(cloudPercent, windKmh)`. It says whether the dome may open: yes or no, and nothing else.\n\n| Wind | Opens when |\n| --- | --- |\n| under 15 km/h | cloud is 30 percent or less |\n| 15 to 45 km/h | cloud is 50 percent or less |\n| over 45 km/h | never |\n\n```ts\nisClearEnough(20, 10) // true\nisClearEnough(90, 10) // false\n```\n\nCheck tries nights right on the limits.",
+      "nextSteps": [
+        "Run `node src/text.js` and look at the last line: 90 percent cloud, and the dome is open.",
+        "Bring the body over. Which type says yes or no?",
+        "Read which `return` lines the compiler refuses.",
+        "Run both files again: this time the last lines should differ."
+      ],
+      "hints": [
+        "What does Wystan's function give back on a cloudy night, and what does an `if` make of that?",
+        "Any text that is not empty counts as yes in an `if`. Promise `boolean`, and every `return` has to be `true` or `false`.",
+        "It starts `export function isClearEnough(cloudPercent: number, windKmh: number): boolean {`, and each reason in the old body becomes a plain no."
+      ],
+      "docs": [
+        {
+          "title": "The primitives: string, number and boolean",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#the-primitives-string-number-and-boolean"
+        },
+        {
+          "title": "Truthy",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Truthy"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Strings, numbers and booleans",
+          "url": "https://www.youtube.com/watch?v=0DzDqtcxnz0"
+        }
+      ],
+      "points": 10
+    }
+  ]
+}

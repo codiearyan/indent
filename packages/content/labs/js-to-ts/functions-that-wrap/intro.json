@@ -1,0 +1,41 @@
+{
+  "stations": [
+    {
+      "title": "Odalys",
+      "say": "Why did the roof open twice?",
+      "note": "Two people pressed the button."
+    },
+    {
+      "title": "Wystan's helpers",
+      "text": "Wrap a function, and lose track of it."
+    },
+    {
+      "title": "Your wrappers",
+      "file": "wrap.ts",
+      "mine": true,
+      "gap": "Nobody counts the presses",
+      "tasks": ["Join two functions", "Run it only once", "Remember answers", "Wait for the last call"]
+    },
+    {
+      "title": "Star night",
+      "rows": [
+        ["Roof", "one motor"],
+        ["Search box", "saturn"]
+      ],
+      "mark": 0
+    }
+  ],
+  "ticket": {
+    "label": "Roof",
+    "wrong": "opened twice",
+    "why": "Lost count",
+    "right": "opened once"
+  },
+  "captions": [
+    "Two people pressed the button at the observatory, and the motor started twice.",
+    "Wystan's wrapper forgets that it ran when the function has nothing to say.",
+    "You write wrappers that keep count, keep the answers and keep the types.",
+    "However many people press the button now, the motor starts one time.",
+    "The function inside stays what it was. The wrapper decides when it runs."
+  ]
+}

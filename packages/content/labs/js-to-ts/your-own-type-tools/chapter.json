@@ -1,0 +1,175 @@
+{
+  "id": "your-own-type-tools",
+  "title": "Build your own type tools",
+  "files": [
+    "src/tools.ts"
+  ],
+  "terminal": {
+    "description": "A shell in your workspace. `npm run types` is where these types do their work, and `node src/tools.ts` runs the examples below them.",
+    "suggestedCommand": "npm run types"
+  },
+  "tasks": [
+    {
+      "id": "optional-all",
+      "title": "Make everything optional",
+      "file": "src/tools.ts",
+      "description": "Write the type `OptionalAll<T>`. It has every property of `T` with the type it had, and each of them may be left out. Nerys uses it to send only what changed on a booking.\n\n```ts\nOptionalAll<{ id: string; seats: number }>\n// { id?: string; seats?: number }\n```\n\nCheck gives it types of its own, and compares what comes out property by property.",
+      "nextSteps": [
+        "Start with `export type OptionalAll<T> =`, above the line that makes `change`.",
+        "Go through every name of `T`.",
+        "Give each property the type it had, and let it be left out.",
+        "Run `npm run types`: the errors of Task 1 should be gone."
+      ],
+      "hints": [
+        "The lesson's `Texts<Shape>` goes through every property too. What should differ is the type of each property, and one more mark.",
+        "The type of a property is `T[Key]`. The mark that lets a property be left out goes where it always goes, just before the colon.",
+        "It has the shape `{ [Key in keyof T]...: ... }`, with the mark and the type in place of the dots."
+      ],
+      "docs": [
+        {
+          "title": "Mapped types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/mapped-types.html"
+        },
+        {
+          "title": "Mapping modifiers",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/mapped-types.html#mapping-modifiers"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "only-fields",
+      "title": "Keep only some fields",
+      "file": "src/tools.ts",
+      "description": "Write the type `OnlyFields<T, Keys>`. It has only the properties of `T` that `Keys` names, each just as it was. The gate list needs names and seats, and nobody's email.\n\n```ts\nOnlyFields<Booking, 'name' | 'seats'>\n// { name: string; seats: number }\n```\n\nCheck also asks for a field that is not there, which should be refused.",
+      "nextSteps": [
+        "Write a type with two type parameters.",
+        "Say which names `Keys` may hold.",
+        "Go through `Keys` in place of all the names.",
+        "Try a name that is not a field of a booking, read the message, and undo it."
+      ],
+      "hints": [
+        "Two things are new next to Task 1: which names you go through, and who may be asked for.",
+        "`Flags<Names>` in the lesson goes through a union it was given. Your union should only hold names of `T`, and `extends` says so.",
+        "The type parameters are `<T, Keys extends keyof T>`, and the part between the square brackets starts `Key in Keys`."
+      ],
+      "docs": [
+        {
+          "title": "Mapped types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/mapped-types.html"
+        },
+        {
+          "title": "Type parameters in constraints",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/generics.html#using-type-parameters-in-generic-constraints"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "result-of",
+      "title": "What does it give back?",
+      "file": "src/tools.ts",
+      "description": "Write the type `ResultOf<F>`. For the type of a function, it is the type of what that function gives back. For anything else it is `never`.\n\n```ts\nResultOf<(night: string) => number> // number\nResultOf<string>                    // never\n```\n\nWystan's `nightReport` never says what it gives back, so the lines below it use your type to find out.\n\nCheck tries functions with different parameters, and things that are not functions.",
+      "nextSteps": [
+        "Ask the question first: is `F` a function?",
+        "Name the piece you want out of it with `infer`.",
+        "Decide what the answer is for each side of the `?`.",
+        "Give `report` a wrong value for a moment, and read what its type is."
+      ],
+      "hints": [
+        "`FirstOf` in the lesson takes one piece out of a function. Here you want a different piece.",
+        "The parameters may be anything, and you do not need them. The lesson says which type to use for that, and what happens with `unknown[]`.",
+        "The question has the shape `F extends (...args: never[]) => infer Result ? ... : ...`."
+      ],
+      "docs": [
+        {
+          "title": "Inferring within conditional types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/conditional-types.html#inferring-within-conditional-types"
+        },
+        {
+          "title": "typeof in types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/typeof-types.html"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Conditional types, step by step",
+          "url": "https://www.youtube.com/watch?v=QFWrbNehKk0",
+          "start": 5,
+          "end": 379
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "unwrap",
+      "title": "Open the promise",
+      "file": "src/tools.ts",
+      "description": "Write the type `Unwrap<T>`. For a promise, it is the type of what the promise brings. When that is a promise again, open that one too, however deep it goes. Anything that is not a promise stays as it is.\n\n```ts\nUnwrap<Promise<Promise<number>>> // number\nUnwrap<string>                   // string\n```\n\nBelow it, your `ResultOf` and `Unwrap` work together to name the forecast.\n\nCheck tries promises of several depths.",
+      "nextSteps": [
+        "Ask whether `T` is a promise of something, and name that something.",
+        "Get one promise open first, and run `npm run types`.",
+        "Now think about what you found inside. Could it be a promise as well?",
+        "Decide what comes out when `T` was not a promise."
+      ],
+      "hints": [
+        "`ItemOf` in the lesson opens a list. A promise opens the same way.",
+        "What you find inside may need the very same treatment as `T`. A type may use itself, like `Deepest` in the lesson.",
+        "It starts `T extends Promise<infer Inner> ?`. What follows the `?` is not `Inner` alone."
+      ],
+      "docs": [
+        {
+          "title": "Conditional types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/conditional-types.html"
+        },
+        {
+          "title": "Recursive conditional types",
+          "url": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-1.html#recursive-conditional-types"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "event-names",
+      "title": "Name the listeners",
+      "file": "src/tools.ts",
+      "description": "Write two types.\n\n- `OnName<Name>` puts `on` in front of a name and gives the name a capital letter.\n- `Handlers<Events>` has one function for every event, under its `OnName`. The function takes the event's data and gives nothing back.\n\n```ts\nOnName<'booking'> // 'onBooking'\nHandlers<{ booking: string; clouds: number }>\n// { onBooking: (data: string) => void; onClouds: (data: number) => void }\n```\n\nCheck brings events of its own, and leaves a function out.",
+      "nextSteps": [
+        "Write `OnName` first. It is text, so say so about its type parameter.",
+        "Write `Handlers` as a mapped type over the names of the events.",
+        "Give each property its new name with `as`.",
+        "Run `npm run types`. If a name does not fit in text, the end of the lesson says why."
+      ],
+      "hints": [
+        "`OnName` is a small template literal type. `Handlers` is a mapped type that renames its properties with it.",
+        "The data of an event is `Events[Name]`, with the name the event had before. Only names that are text can go through `OnName`.",
+        "The part between the square brackets is `Name in keyof Events & string as OnName<Name>`. After the colon comes the type of a function."
+      ],
+      "docs": [
+        {
+          "title": "Template literal types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/template-literal-types.html"
+        },
+        {
+          "title": "Key remapping via as",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/mapped-types.html#key-remapping-via-as"
+        },
+        {
+          "title": "Capitalize",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/template-literal-types.html#capitalizestringtype"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Template literal types in five minutes",
+          "url": "https://www.youtube.com/watch?v=8KIkLPQPt98"
+        },
+        {
+          "title": "Renaming keys in a mapped type",
+          "url": "https://www.youtube.com/watch?v=gRf8ZbvLcAA"
+        }
+      ],
+      "points": 10
+    }
+  ]
+}

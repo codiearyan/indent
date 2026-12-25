@@ -1,0 +1,56 @@
+{
+  "stations": [
+    {
+      "title": "Wystan",
+      "say": "Why is a booking typed three times?",
+      "note": "One got an email. Two did not."
+    },
+    {
+      "title": "The helpers",
+      "text": "Whole booking, change form and gate list."
+    },
+    {
+      "title": "Your types",
+      "mine": true,
+      "file": "tools.ts",
+      "gap": "Every copy made by hand",
+      "tasks": [
+        "All or some fields",
+        "What comes back",
+        "Open a promise",
+        "Name the listeners"
+      ]
+    },
+    {
+      "title": "Front desk",
+      "rows": [
+        [
+          "Change form",
+          "one field"
+        ],
+        [
+          "Gate list",
+          "two fields"
+        ],
+        [
+          "Listeners",
+          "by name"
+        ]
+      ],
+      "mark": 0
+    }
+  ],
+  "ticket": {
+    "label": "Booking",
+    "wrong": "three copies",
+    "why": "Out of step",
+    "right": "one source"
+  },
+  "captions": [
+    "Wystan finds the same booking typed out three times at Merrowdale.",
+    "Somebody added an email to one of the copies, and the other two never heard of it.",
+    "You write types that take a type and compute a new one from it.",
+    "The booking is written once, and the form and the list are made from it.",
+    "Change the booking, and everything made from it changes too. Even Wystan likes it."
+  ]
+}

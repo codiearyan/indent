@@ -1,0 +1,368 @@
+{
+  "scene": {
+    "nodes": [
+      {
+        "id": "nerys",
+        "label": "Nerys at the desk",
+        "kind": "story"
+      },
+      {
+        "id": "read",
+        "label": "readBooking()",
+        "kind": "function",
+        "mine": true,
+        "fn": "readBooking"
+      },
+      {
+        "id": "ok",
+        "label": "ok()",
+        "kind": "function",
+        "mine": true,
+        "fn": "ok"
+      },
+      {
+        "id": "fail",
+        "label": "fail()",
+        "kind": "function",
+        "mine": true,
+        "fn": "fail"
+      },
+      {
+        "id": "valueor",
+        "label": "valueOr()",
+        "kind": "function",
+        "mine": true,
+        "fn": "valueOr"
+      },
+      {
+        "id": "next",
+        "label": "next()",
+        "kind": "function",
+        "mine": true,
+        "fn": "next"
+      },
+      {
+        "id": "board",
+        "label": "Night board",
+        "kind": "story"
+      }
+    ],
+    "edges": [
+      {
+        "from": "nerys",
+        "to": "read",
+        "label": "booking text"
+      },
+      {
+        "from": "read",
+        "to": "ok",
+        "label": "a booking"
+      },
+      {
+        "from": "read",
+        "to": "fail",
+        "label": "a reason"
+      },
+      {
+        "from": "ok",
+        "to": "valueor",
+        "label": "good result"
+      },
+      {
+        "from": "fail",
+        "to": "valueor",
+        "label": "bad result"
+      },
+      {
+        "from": "valueor",
+        "to": "board",
+        "label": "a value"
+      },
+      {
+        "from": "nerys",
+        "to": "next",
+        "label": "state, event"
+      },
+      {
+        "from": "next",
+        "to": "board",
+        "label": "new state"
+      }
+    ],
+    "note": "Bad news travels as a value like good news does, and a telescope is always in exactly one state."
+  },
+  "tasks": {
+    "result-type": {
+      "trace": {
+        "file": "src/results.ts",
+        "call": "ok",
+        "args": [
+          3
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "read->ok",
+            "ok"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "value",
+                "value": "anything"
+              }
+            ]
+          },
+          "note": "Something went well: three seats are free. The value goes in a good result."
+        },
+        {
+          "active": [
+            "read->fail"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "reason",
+                "value": "text"
+              }
+            ]
+          },
+          "note": "Something went wrong: there is no value, only a reason in words."
+        },
+        {
+          "active": [
+            "ok->valueor",
+            "fail->valueor"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "a result",
+            "entries": [
+              {
+                "key": "ok",
+                "value": "true or false"
+              },
+              {
+                "key": "value",
+                "value": "only when ok is true"
+              },
+              {
+                "key": "reason",
+                "value": "only when ok is false"
+              }
+            ]
+          },
+          "note": "Both kinds go the same way from here, and whoever gets one has to ask which it is."
+        }
+      ]
+    },
+    "value-or": {
+      "trace": {
+        "file": "src/results.ts",
+        "call": "valueOr",
+        "args": [
+          {
+            "ok": false,
+            "reason": "no answer"
+          },
+          40
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "fail->valueor"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "result",
+                "value": "good or bad"
+              },
+              {
+                "key": "fallback",
+                "value": "same type as the value"
+              }
+            ]
+          },
+          "note": "The website did not answer when it was asked how many seats are left."
+        },
+        {
+          "active": [
+            "valueor"
+          ],
+          "note": "The function asks the result which of the two it is, not whether the value looks like something."
+        },
+        {
+          "active": [
+            "valueor",
+            "valueor->board",
+            "board"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "value",
+                "value": "same type every time"
+              }
+            ]
+          },
+          "note": "The board gets a value of the type it expects, whatever happened before."
+        }
+      ]
+    },
+    "read-booking": {
+      "trace": {
+        "file": "src/results.ts",
+        "call": "readBooking",
+        "args": [
+          "{ \"name\": \"Ada Fenn\", \"seats\": 2 }"
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "nerys",
+            "nerys->read"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "text",
+                "value": "JSON, or so they say"
+              }
+            ]
+          },
+          "note": "The website sends a booking for Ada Fenn. It arrives as text, and nobody has looked at it yet."
+        },
+        {
+          "active": [
+            "read"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "questions, in order",
+            "entries": [
+              {
+                "key": "1",
+                "value": "is it JSON"
+              },
+              {
+                "key": "2",
+                "value": "is there a name"
+              },
+              {
+                "key": "3",
+                "value": "are the seats right"
+              }
+            ]
+          },
+          "note": "The text becomes a value nothing is known about, and each question makes it a little clearer."
+        },
+        {
+          "active": [
+            "read->fail"
+          ],
+          "note": "The first question that gets a no ends it, with a reason Nerys can read."
+        },
+        {
+          "active": [
+            "read->ok"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "a booking",
+            "entries": [
+              {
+                "key": "name",
+                "value": "text"
+              },
+              {
+                "key": "seats",
+                "value": "number"
+              }
+            ]
+          },
+          "note": "When every answer is yes, a new booking is built from the parts that were checked."
+        }
+      ]
+    },
+    "telescope-state": {
+      "trace": {
+        "file": "src/results.ts",
+        "call": "next",
+        "args": [
+          {
+            "kind": "parked"
+          },
+          {
+            "kind": "aim",
+            "object": "Saturn"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "nerys",
+            "nerys->next"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "state",
+                "value": "one of three kinds"
+              },
+              {
+                "key": "event",
+                "value": "one of three kinds"
+              }
+            ]
+          },
+          "note": "Old Brass is parked, and somebody aims it at Saturn."
+        },
+        {
+          "active": [
+            "next"
+          ],
+          "note": "Each kind of event has its own place. Where it matters, the state is asked for too."
+        },
+        {
+          "active": [
+            "next",
+            "next->board",
+            "board"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "kind",
+                "value": "one of three"
+              },
+              {
+                "key": "object",
+                "value": "not when parked"
+              }
+            ]
+          },
+          "note": "The board shows the new state. An event that makes no sense leaves it as it was."
+        }
+      ]
+    }
+  }
+}

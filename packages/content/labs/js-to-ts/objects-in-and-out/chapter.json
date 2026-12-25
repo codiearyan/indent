@@ -1,0 +1,156 @@
+{
+  "id": "objects-in-and-out",
+  "title": "Objects in, objects out",
+  "files": [
+    "src/bookings.ts",
+    "src/bookings.js"
+  ],
+  "terminal": {
+    "description": "A shell in your workspace. `node src/bookings.js` runs Wystan's helpers, `node src/bookings.ts` runs yours, and `npm run types` lists what is left.",
+    "suggestedCommand": "node src/bookings.js"
+  },
+  "tasks": [
+    {
+      "id": "booking-line",
+      "title": "One line for the gate",
+      "file": "src/bookings.ts",
+      "description": "Write the type `Booking`: an id that nothing may change, a name, the seats and the night. Then bring over `bookingLine(booking)`, which gives back one line for the list at the gate.\n\n```ts\nbookingLine({ id: 'B-12', name: 'Ada Fenn', seats: 2, night: '2027-03-14' })\n// 'B-12 Ada Fenn, 2 seats, 2027-03-14'\n```\n\nCheck tries other bookings, one with a single seat included, and tries to give a booking a new id.",
+      "nextSteps": [
+        "Read `bookingLine` in `src/bookings.js`: every `booking.something` is a property the type needs.",
+        "Write `Booking` with `export` in front, and decide which of its properties is text and which is a number.",
+        "Mark the id so that it can only be read.",
+        "Give `bookingLine` its parameter, its result type and its body, then run `npm run types`."
+      ],
+      "hints": [
+        "`ada`, at the top of the file, is a booking. Your type should describe it.",
+        "A type for an object lists each property with a colon and its type. One word in front of a property lets everybody read it and nobody write to it.",
+        "It starts `export type Booking = { readonly id: string`, with the other three properties after it. The function starts `export function bookingLine(booking: Booking): string {`."
+      ],
+      "docs": [
+        {
+          "title": "Object types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#object-types"
+        },
+        {
+          "title": "Type aliases",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#type-aliases"
+        },
+        {
+          "title": "Readonly properties",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/objects.html#readonly-properties"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Object types",
+          "url": "https://www.youtube.com/watch?v=kujlXOtYVao"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "add-seats",
+      "title": "Add seats to a booking",
+      "file": "src/bookings.ts",
+      "description": "Bring over `addSeats(booking, extra)`. It gives back a new booking with the extra seats and everything else as it was, the id included. One booking never holds more than 8 seats. The booking you pass in does not change.\n\n```ts\naddSeats(ada, 3)\n// { id: 'B-12', name: 'Ada Fenn', seats: 5, night: '2027-03-14' }\nada.seats // still 2\n```\n\nCheck also looks at the old booking after the call.",
+      "nextSteps": [
+        "Paste Wystan's body in and read what the compiler says about the star.",
+        "Decide what the function should give back instead of the booking it was given.",
+        "Keep the limit of `MOST_SEATS`.",
+        "Run the file: the line that starts with `Before:` should still say 2 seats."
+      ],
+      "hints": [
+        "The compiler refuses one line of the old body. Another line does harm too, and the compiler says nothing about it.",
+        "Make a new object that has all the properties of the old one, and give it its own number of seats. The old one is then never written to.",
+        "The object has the shape `{ ...booking, seats: ... }`. `Math.min(MOST_SEATS, ...)` keeps the seats under the limit."
+      ],
+      "docs": [
+        {
+          "title": "Spread syntax",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax"
+        },
+        {
+          "title": "Readonly properties",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/objects.html#readonly-properties"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Values and references",
+          "url": "https://www.youtube.com/watch?v=--Md6-8GAio"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "contact",
+      "title": "Reach a visitor",
+      "file": "src/bookings.ts",
+      "description": "Write the type `Visitor`, then bring over `contactFor(visitor)`. It gives back the visitor's email. Without one it gives the phone number, and without either, a note to leave. What a visitor did not give is left out, and some gave no contact details at all.\n\n```ts\ncontactFor({ name: 'Ada Fenn', contact: { email: 'ada@fenn.example' } })\n// 'ada@fenn.example'\ncontactFor({ name: 'Ivo Marsh' }) // 'Leave a note for Ivo Marsh'\n```\n\nCheck tries every mix of an email, a phone number and nothing.",
+      "nextSteps": [
+        "Look at the three calls under the stub: what does every visitor have, and what do some of them leave out?",
+        "Write `Visitor` with a question mark after each property that may be missing.",
+        "Bring the body over and read what the compiler says about `visitor.contact`.",
+        "Run the file. All three calls should print a line."
+      ],
+      "hints": [
+        "Three things may be missing: the email, the phone number, and the whole object they sit in.",
+        "Reading a property of something missing stops the program. There is a dot that gives `undefined` instead, and an operator that steps in when a value is `undefined`.",
+        "In the type, `contact?: { email?: string; phone?: string }`. In the body, start with `visitor.contact?.email ?? ...`."
+      ],
+      "docs": [
+        {
+          "title": "Optional properties",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/objects.html#optional-properties"
+        },
+        {
+          "title": "Optional chaining (?.)",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Optional_chaining"
+        },
+        {
+          "title": "Nullish coalescing (??)",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Optional chaining in five minutes",
+          "url": "https://www.youtube.com/watch?v=K7rHYyf6E0g"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "night-totals",
+      "title": "Add up one night",
+      "file": "src/bookings.ts",
+      "description": "Write the type `NightTotals` with three numbers: `bookings`, `seats` and `free`. Then bring over `nightTotals(bookings, night)`, which gives back the totals of that night. The hill has 40 seats. A night without bookings has totals like any other.\n\n```ts\nnightTotals(bookings, '2027-03-14')\n// { bookings: 2, seats: 5, free: 35 }\n```\n\nCheck tries a busy night, a quiet one and an empty one.",
+      "nextSteps": [
+        "Write `NightTotals`, and use it as the result type of the function.",
+        "Type the two parameters. The first is a list.",
+        "Bring the body over and read what the compiler says about Wystan's shortcut.",
+        "Run the file and compare the two lines that start with `Totals:`."
+      ],
+      "hints": [
+        "Look at every `return` in Wystan's function. Do they all give back the same kind of thing?",
+        "With a named result type, each `return` has to give that shape. What does the rest of the body work out when there are no bookings?",
+        "It starts `export function nightTotals(bookings: Booking[], night: string): NightTotals {`, and it needs only one `return`."
+      ],
+      "docs": [
+        {
+          "title": "Return type annotations",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#return-type-annotations"
+        },
+        {
+          "title": "Arrays",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#arrays"
+        },
+        {
+          "title": "Array.prototype.filter()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/filter"
+        }
+      ],
+      "points": 10
+    }
+  ]
+}

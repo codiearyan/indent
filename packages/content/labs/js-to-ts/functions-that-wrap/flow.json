@@ -1,0 +1,122 @@
+{
+  "scene": {
+    "nodes": [
+      { "id": "nerys", "label": "Nerys at the desk", "kind": "story" },
+      { "id": "pipe", "label": "pipe()", "kind": "function", "mine": true, "fn": "pipe" },
+      { "id": "once", "label": "once()", "kind": "function", "mine": true, "fn": "once" },
+      { "id": "memoize", "label": "memoize()", "kind": "function", "mine": true, "fn": "memoize" },
+      { "id": "debounce", "label": "debounce()", "kind": "function", "mine": true, "fn": "debounce" },
+      { "id": "helper", "label": "The function inside", "kind": "story" }
+    ],
+    "edges": [
+      { "from": "nerys", "to": "pipe", "label": "a value" },
+      { "from": "nerys", "to": "once", "label": "every press" },
+      { "from": "nerys", "to": "memoize", "label": "a night" },
+      { "from": "nerys", "to": "debounce", "label": "every key" },
+      { "from": "pipe", "to": "helper", "label": "two in a row" },
+      { "from": "once", "to": "helper", "label": "first press" },
+      { "from": "memoize", "to": "helper", "label": "new nights" },
+      { "from": "debounce", "to": "helper", "label": "last key" }
+    ],
+    "note": "A wrapper stands between the desk and a function and decides when it runs, while the types of the function pass straight through."
+  },
+  "tasks": {
+    "pipe": {
+      "steps": [
+        {
+          "active": ["nerys", "nerys->pipe"],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [{ "key": "value", "value": "a list of minutes" }]
+          },
+          "note": "Nerys has the minutes of every sighting and wants one line for the sign."
+        },
+        {
+          "active": ["pipe", "pipe->helper", "helper"],
+          "note": "The first function gets the value, and its answer goes straight into the second."
+        },
+        {
+          "active": ["pipe"],
+          "note": "What the first one gives has to be what the second one takes, or the two are refused before anything runs."
+        },
+        {
+          "active": ["nerys->pipe", "nerys"],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [{ "key": "answer", "value": "what second gives" }]
+          },
+          "note": "The answer of the second function comes back as if there had been only one."
+        }
+      ]
+    },
+    "once": {
+      "steps": [
+        {
+          "active": ["nerys", "nerys->once", "once"],
+          "note": "Nerys presses the button that opens the roof."
+        },
+        {
+          "active": ["once", "once->helper", "helper"],
+          "note": "It is the first press, so the function inside runs, with the arguments of that press."
+        },
+        {
+          "active": ["nerys", "nerys->once", "once"],
+          "note": "Somebody presses again. The wrapper knows the function has run, whatever it gave back, and leaves it alone."
+        }
+      ]
+    },
+    "memoize": {
+      "steps": [
+        {
+          "active": ["nerys", "nerys->memoize"],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [{ "key": "value", "value": "a night" }]
+          },
+          "note": "Nerys asks how cloudy a night will be."
+        },
+        {
+          "active": ["memoize", "memoize->helper", "helper"],
+          "note": "Nobody asked about this night before, so the function inside calls the weather station."
+        },
+        {
+          "active": ["memoize"],
+          "value": {
+            "kind": "map",
+            "label": "what it remembers",
+            "entries": [{ "key": "a night", "value": "its answer" }]
+          },
+          "note": "The wrapper keeps the answer under that night, whatever the answer is."
+        },
+        {
+          "active": ["nerys", "nerys->memoize", "memoize"],
+          "note": "The next time somebody asks about that night, the answer comes from memory and the station sends no bill."
+        }
+      ]
+    },
+    "debounce": {
+      "steps": [
+        {
+          "active": ["nerys", "nerys->debounce"],
+          "value": {
+            "kind": "array",
+            "label": "typed so far",
+            "values": ["sat", "satu", "saturn"]
+          },
+          "note": "Nerys types in the search box, and every key calls the search."
+        },
+        {
+          "active": ["debounce"],
+          "note": "Each call stops the wait of the one before and starts a new one."
+        },
+        {
+          "active": ["debounce", "debounce->helper", "helper"],
+          "note": "The typing stops and the wait runs out, so the search inside runs a single time, for what was typed last."
+        }
+      ]
+    }
+  }
+}

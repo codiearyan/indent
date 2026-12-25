@@ -1,0 +1,359 @@
+{
+  "scene": {
+    "nodes": [
+      {
+        "id": "nerys",
+        "label": "Nerys at the desk",
+        "kind": "story"
+      },
+      {
+        "id": "list",
+        "label": "Bookings",
+        "kind": "data"
+      },
+      {
+        "id": "line",
+        "label": "bookingLine()",
+        "kind": "function",
+        "mine": true,
+        "fn": "bookingLine"
+      },
+      {
+        "id": "add",
+        "label": "addSeats()",
+        "kind": "function",
+        "mine": true,
+        "fn": "addSeats"
+      },
+      {
+        "id": "contact",
+        "label": "contactFor()",
+        "kind": "function",
+        "mine": true,
+        "fn": "contactFor"
+      },
+      {
+        "id": "totals",
+        "label": "nightTotals()",
+        "kind": "function",
+        "mine": true,
+        "fn": "nightTotals"
+      },
+      {
+        "id": "gate",
+        "label": "The gate",
+        "kind": "story"
+      }
+    ],
+    "edges": [
+      {
+        "from": "nerys",
+        "to": "add",
+        "label": "booking, extra"
+      },
+      {
+        "from": "nerys",
+        "to": "contact",
+        "label": "visitor"
+      },
+      {
+        "from": "nerys",
+        "to": "list",
+        "label": "new bookings"
+      },
+      {
+        "from": "add",
+        "to": "list",
+        "label": "new booking"
+      },
+      {
+        "from": "list",
+        "to": "line",
+        "label": "booking"
+      },
+      {
+        "from": "list",
+        "to": "totals",
+        "label": "list, night"
+      },
+      {
+        "from": "line",
+        "to": "gate",
+        "label": "line"
+      },
+      {
+        "from": "totals",
+        "to": "gate",
+        "label": "totals"
+      }
+    ],
+    "note": "Each function says which object it takes and which it gives back, so a booking keeps its id from the desk to the gate."
+  },
+  "tasks": {
+    "booking-line": {
+      "trace": {
+        "file": "src/bookings.ts",
+        "call": "bookingLine",
+        "args": [
+          {
+            "id": "B-12",
+            "name": "Ada Fenn",
+            "seats": 2,
+            "night": "2027-03-14"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "list",
+            "list->line"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "a booking",
+            "entries": [
+              {
+                "key": "id",
+                "value": "text, read only"
+              },
+              {
+                "key": "name",
+                "value": "text"
+              },
+              {
+                "key": "seats",
+                "value": "number"
+              },
+              {
+                "key": "night",
+                "value": "text"
+              }
+            ]
+          },
+          "note": "Ada Fenn's booking comes out of the list, an object with four properties."
+        },
+        {
+          "active": [
+            "line"
+          ],
+          "note": "The type says what a booking holds, so a misspelt property is refused before the line is printed."
+        },
+        {
+          "active": [
+            "line",
+            "line->gate",
+            "gate"
+          ],
+          "note": "One line of text goes to the gate, with the id that is on the ticket."
+        }
+      ]
+    },
+    "add-seats": {
+      "trace": {
+        "file": "src/bookings.ts",
+        "call": "addSeats",
+        "args": [
+          {
+            "id": "B-12",
+            "name": "Ada Fenn",
+            "seats": 2,
+            "night": "2027-03-14"
+          },
+          3
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "nerys",
+            "nerys->add"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "booking",
+                "value": "a Booking"
+              },
+              {
+                "key": "extra",
+                "value": "number"
+              }
+            ]
+          },
+          "note": "Ada Fenn brings friends, so Nerys asks for more seats on the booking."
+        },
+        {
+          "active": [
+            "add"
+          ],
+          "note": "A new booking is made from the old one. The old one is only read, and the id cannot be written at all."
+        },
+        {
+          "active": [
+            "add",
+            "add->list",
+            "list"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "id",
+                "value": "as it was"
+              },
+              {
+                "key": "name",
+                "value": "as it was"
+              },
+              {
+                "key": "seats",
+                "value": "number"
+              },
+              {
+                "key": "night",
+                "value": "as it was"
+              }
+            ]
+          },
+          "note": "The new booking goes in the list under the same id, so the gate can find it."
+        }
+      ]
+    },
+    "contact": {
+      "trace": {
+        "file": "src/bookings.ts",
+        "call": "contactFor",
+        "args": [
+          {
+            "name": "Ivo Marsh"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "nerys",
+            "nerys->contact"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "a visitor",
+            "entries": [
+              {
+                "key": "name",
+                "value": "text"
+              },
+              {
+                "key": "contact",
+                "value": "an object, or nothing"
+              }
+            ]
+          },
+          "note": "Clouds are coming in, and Nerys wants to reach Ivo Marsh, who left no contact details."
+        },
+        {
+          "active": [
+            "contact"
+          ],
+          "note": "The type says what may be missing, so the compiler asks what happens then."
+        },
+        {
+          "active": [
+            "contact",
+            "nerys->contact",
+            "nerys"
+          ],
+          "note": "Whatever the visitor left, Nerys gets a line of text to act on."
+        }
+      ]
+    },
+    "night-totals": {
+      "trace": {
+        "file": "src/bookings.ts",
+        "call": "nightTotals",
+        "args": [
+          [
+            {
+              "id": "B-14",
+              "name": "Ivo Marsh",
+              "seats": 1,
+              "night": "2027-03-14"
+            },
+            {
+              "id": "B-15",
+              "name": "Tove Lind",
+              "seats": 4,
+              "night": "2027-03-14"
+            },
+            {
+              "id": "B-16",
+              "name": "Sefa Oduya",
+              "seats": 3,
+              "night": "2027-03-15"
+            }
+          ],
+          "2027-03-14"
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "list",
+            "list->totals"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "bookings",
+                "value": "a list of Booking"
+              },
+              {
+                "key": "night",
+                "value": "text"
+              }
+            ]
+          },
+          "note": "The whole list goes in, with the night the gate wants to know about."
+        },
+        {
+          "active": [
+            "totals"
+          ],
+          "note": "Only the bookings of that night count, and the rest of the hill is free."
+        },
+        {
+          "active": [
+            "totals",
+            "totals->gate",
+            "gate"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "bookings",
+                "value": "number"
+              },
+              {
+                "key": "seats",
+                "value": "number"
+              },
+              {
+                "key": "free",
+                "value": "number"
+              }
+            ]
+          },
+          "note": "The gate gets the same three numbers for every night, a night without bookings included."
+        }
+      ]
+    }
+  }
+}

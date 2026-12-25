@@ -1,0 +1,53 @@
+{
+  "stations": [
+    {
+      "title": "Odalys",
+      "say": "Why does the sign say undefined?",
+      "note": "She runs Merrowdale Observatory."
+    },
+    {
+      "title": "Wystan's helpers",
+      "text": "Nine years of JavaScript.",
+      "note": "Fine, says Wystan."
+    },
+    {
+      "title": "Your rewrite",
+      "file": "text.ts",
+      "mine": true,
+      "gap": "Nobody checks the helpers",
+      "tasks": [
+        "Write a night's length",
+        "Make a web address",
+        "Limit the tilt",
+        "Open the dome or not"
+      ]
+    },
+    {
+      "title": "Sign at the gate",
+      "rows": [
+        [
+          "Eclipse night",
+          "two hours"
+        ],
+        [
+          "Dome",
+          "yes or no"
+        ]
+      ],
+      "mark": 0
+    }
+  ],
+  "ticket": {
+    "label": "Eclipse night",
+    "wrong": "undefined",
+    "why": "No types",
+    "right": "two hours"
+  },
+  "captions": [
+    "At Merrowdale Observatory, the sign for the eclipse night says it runs for undefined.",
+    "Wystan's helpers missed a case for nine years, and JavaScript never said a word.",
+    "You bring four helpers over to TypeScript, one function at a time.",
+    "The compiler points at the missing case, and the sign gets a real time.",
+    "Same helpers, now with types. The old mistakes had nowhere to hide."
+  ]
+}

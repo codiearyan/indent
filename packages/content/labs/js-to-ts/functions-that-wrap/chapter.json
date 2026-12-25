@@ -1,0 +1,145 @@
+{
+  "id": "functions-that-wrap",
+  "title": "Functions that wrap functions",
+  "files": ["src/wrap.ts", "src/wrap.js"],
+  "terminal": {
+    "description": "A shell in your workspace. `node src/wrap.js` shows what Wystan's wrappers do today, `npm run types` lists what is still missing in yours, and `node src/wrap.ts` runs them.",
+    "suggestedCommand": "npm run types"
+  },
+  "tasks": [
+    {
+      "id": "pipe",
+      "title": "Join two functions into one",
+      "file": "src/wrap.ts",
+      "description": "Bring `pipe(first, second)` over. It gives back one function. The value you call it with goes through `first`, and what `first` gives goes through `second`.\n\n```ts\nconst skyTime = pipe(sum, asText)\nskyTime([25, 40, 10]) // '75 min of sky'\n```\n\nWhen `second` cannot take what `first` gives, the call to `pipe` is refused.\n\nCheck pipes functions of its own, some that fit together and some that do not.",
+      "nextSteps": [
+        "Follow one value through `skyTime`: what type is it at the start, in the middle and at the end?",
+        "Give each of those a name of its own, in angle brackets.",
+        "Write the types of `first`, of `second` and of the function you give back.",
+        "Take the `//` off the last line of the task and run the file."
+      ],
+      "hints": [
+        "Wystan's body is right. All of the work is in the first line.",
+        "Three types take part, and the middle one appears twice: it is what `first` gives and what `second` takes. That is what makes the two fit.",
+        "It starts `export function pipe<A, B, C>(first: (value: A) => B, ...`. The other two function types follow the same pattern."
+      ],
+      "docs": [
+        {
+          "title": "Function type expressions",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html#function-type-expressions"
+        },
+        {
+          "title": "Generic functions",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html#generic-functions"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "once",
+      "title": "Run it only once",
+      "file": "src/wrap.ts",
+      "description": "Bring `once(fn)` over. It gives back a function that takes what `fn` takes. The first call runs `fn`. Every later call gives back that first answer and does not run `fn` again, even when the answer was `undefined`.\n\n```ts\nconst openRoof = once((who: string) => console.log(`${who} opens the roof`))\nopenRoof('Nerys')  // Nerys opens the roof\nopenRoof('Wystan') // nothing: the roof is open\n```\n\nCheck wraps functions with other arguments and answers, and counts how often they run.",
+      "nextSteps": [
+        "Run `node src/wrap.js` and count who opens the roof.",
+        "Write the types: one name for all the arguments, one for the answer.",
+        "Find out why Wystan's version opens it twice. What does `fn` give back here?",
+        "Remember in another way that `fn` has run."
+      ],
+      "hints": [
+        "The bell rings once and the roof opens twice. The two functions differ in what they give back.",
+        "`undefined` stands for two things in Wystan's code: not run yet, and ran with nothing to say. Keep the two apart, as in the last part of the lesson.",
+        "The first line is `export function once<A extends unknown[], R>(fn: (...args: A) => R): (...args: A) => R {`. A `let done = false` next to `let result: R` can remember the rest."
+      ],
+      "docs": [
+        {
+          "title": "Rest parameters and arguments",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html#rest-parameters-and-arguments"
+        },
+        {
+          "title": "Closures",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "memoize",
+      "title": "Remember every answer",
+      "file": "src/wrap.ts",
+      "description": "Bring `memoize(fn)` over, for an `fn` that takes one value of any type. The function it gives back runs `fn` once for each value, and after that gives the answer it remembers. `0`, `false` and `undefined` are answers too.\n\n```ts\ncloudsOn('2027-03-14') // calls the weather station, gives 0\ncloudsOn('2027-03-14') // gives 0, no call\n```\n\nCheck uses text and objects as values, tries all kinds of answers, and counts how often `fn` runs.",
+      "nextSteps": [
+        "Run `node src/wrap.js`: about which night is the station called twice?",
+        "Write the types: one name for the value, one for the answer.",
+        "Read what the compiler says about `seen[value]`, and keep the answers in something else.",
+        "Ask whether the value was seen, not what its answer looks like."
+      ],
+      "hints": [
+        "A clear night has 0 percent cloud. Look at what `!` makes of that.",
+        "A plain object only has text for keys, so it cannot hold a value of any type. A `Map` can, and its `has` answers the question that `!seen[value]` gets wrong.",
+        "Keep the answers in `new Map<A, R>()`. After `if (seen.has(value))` you know that `get` finds an answer and the compiler does not: `seen.get(value) as R` is a fair cast."
+      ],
+      "docs": [
+        {
+          "title": "Map",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+        },
+        {
+          "title": "Map.prototype.has()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/has"
+        },
+        {
+          "title": "Type assertions",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#type-assertions"
+        }
+      ],
+      "videos": [
+        {
+          "title": "What memoization is and when it helps",
+          "url": "https://www.youtube.com/watch?v=WbwP4w6TpCk"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "debounce",
+      "title": "Wait until the calls stop",
+      "file": "src/wrap.ts",
+      "description": "Bring `debounce(fn, waitMs)` over. It gives back a function that takes what `fn` takes and returns nothing. Every call starts the wait again. When `waitMs` milliseconds pass without a call, `fn` runs once, with the arguments of the last call.\n\n```ts\nconst search = debounce((text: string) => console.log('Searching for', text), 200)\nsearch('sat')\nsearch('saturn') // 200 ms later: Searching for saturn\n```\n\nCheck makes quick calls and calls with a pause, and looks at when `fn` runs and with what.",
+      "nextSteps": [
+        "Run `node src/wrap.js`: what does Nerys's search look for?",
+        "Write the types, the ones from `once` for the arguments.",
+        "Give the timer a type.",
+        "Hand the arguments of the last call on to `fn`, when the wait is over and not before."
+      ],
+      "hints": [
+        "The sign needs no arguments, so nobody noticed that they get lost. Follow the text from `search('saturn')` to `fn`.",
+        "`setTimeout(fn, waitMs)` calls `fn` with nothing. Give it a small function of your own that calls `fn` the right way. The timer must live outside the function you give back, so the next call can find it and stop it.",
+        "The timer is `let timer: ReturnType<typeof setTimeout> | undefined`. Inside, after `clearTimeout(timer)`, comes `timer = setTimeout(() => ..., waitMs)`, with the call to `fn` in place of the dots."
+      ],
+      "docs": [
+        {
+          "title": "Debounce",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Debounce"
+        },
+        {
+          "title": "setTimeout()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout"
+        },
+        {
+          "title": "ReturnType<Type>",
+          "url": "https://www.typescriptlang.org/docs/handbook/utility-types.html#returntypetype"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Why a search box should not search on every key",
+          "url": "https://www.youtube.com/watch?v=cjIswDCKgu0",
+          "start": 27,
+          "end": 155
+        }
+      ],
+      "points": 10
+    }
+  ]
+}

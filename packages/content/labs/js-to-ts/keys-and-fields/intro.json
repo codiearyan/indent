@@ -1,0 +1,41 @@
+{
+  "stations": [
+    {
+      "title": "Odalys",
+      "say": "Where did all the emails go?",
+      "note": "It rained. Nobody could be told."
+    },
+    {
+      "title": "Wystan's helpers",
+      "text": "Take any field name, even one that is wrong."
+    },
+    {
+      "title": "Your helpers",
+      "file": "fields.ts",
+      "mine": true,
+      "gap": "Nobody checks a field name",
+      "tasks": ["Pluck one field", "Sort by any field", "Keep some fields", "Leave some out"]
+    },
+    {
+      "title": "Bookings",
+      "rows": [
+        ["Ada Fenn", "email"],
+        ["B-12", "2 seats"]
+      ],
+      "mark": 0
+    }
+  ],
+  "ticket": {
+    "label": "Email",
+    "wrong": "gone",
+    "why": "Deleted",
+    "right": "still there"
+  },
+  "captions": [
+    "Odalys pinned up a guest list without emails. Then it rained, and nobody could be told.",
+    "The helper took the emails off the bookings themselves, and nothing said so.",
+    "You write helpers that know which fields there are, and leave their input alone.",
+    "The list goes up without the emails, and the bookings still have them.",
+    "One helper for any field, and a wrong name is refused before it reaches the board."
+  ]
+}

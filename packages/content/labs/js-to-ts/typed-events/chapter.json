@@ -1,0 +1,172 @@
+{
+  "id": "typed-events",
+  "title": "Events that know their data",
+  "files": [
+    "src/emitter.ts"
+  ],
+  "terminal": {
+    "description": "A shell in your workspace. `npm run types` lists what is still missing, and `node src/emitter.ts` runs the announcements.",
+    "suggestedCommand": "npm run types"
+  },
+  "tasks": [
+    {
+      "id": "announce",
+      "title": "Tell everyone who listens",
+      "file": "src/emitter.ts",
+      "description": "Write the type `Listeners<Events>`: for each event, a list of listeners for that event's data. An event nobody listens to may be left out.\n\nThen write `announce(listeners, event, data)`. It calls the listeners of that event in order and gives back how many there were.\n\n```ts\nannounce(signs, 'clouds', 70)            // 2\nannounce(signs, 'closing', 'Good night') // 0\n```\n\nCheck announces events of its own, and tries to pair an event with the data of another one.",
+      "nextSteps": [
+        "Write `Listeners` first, above the function, with `export type` in front.",
+        "Give `announce` a type parameter for the events and one for the name in the call.",
+        "Read the list of that event, and decide what happens when there is none.",
+        "Call each listener with the data, then give back how many there were."
+      ],
+      "hints": [
+        "The lesson's `Tests<Shape>` has one function per property. Here each property holds a list of them.",
+        "`Listener<Events[Name]>` is one listener for the data of the event `Name`. The list may be missing, so the compiler asks what to use in its place before you loop over it.",
+        "The type has the shape `{ [Name in keyof Events]?: ...[] }`, and the function starts `announce<Events, Name extends keyof Events>(listeners: Listeners<Events>, event: Name, data: Events[Name])`."
+      ],
+      "docs": [
+        {
+          "title": "Mapped types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/mapped-types.html"
+        },
+        {
+          "title": "Type parameters in constraints",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/generics.html#using-type-parameters-in-generic-constraints"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Mapped types in four minutes",
+          "url": "https://www.youtube.com/watch?v=fn12l_8LfxI"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "emitter",
+      "title": "Build the emitter",
+      "file": "src/emitter.ts",
+      "description": "Write the type `Emitter<Events>` with two functions, and `createEmitter()`, which makes one.\n\n- `emit(event, data)` announces the data and gives back how many heard it.\n- `on(event, listener)` adds a listener and gives back a function that takes it off. Calling that twice does no harm, and in the middle of an announcement it makes nobody else miss it.\n\n```ts\nconst quiet = hill.on('closing', print)\nhill.emit('closing', 'Good night') // 1\nquiet()\n```\n\nCheck makes two emitters, and switches listeners off at awkward moments.",
+      "nextSteps": [
+        "Write the type `Emitter` with `on` and `emit`, each with a type parameter for the name in the call.",
+        "In `createEmitter`, start with no listeners, and give back an object with the two functions.",
+        "Let `emit` use your `announce`.",
+        "In `on`, add the listener, then give back a function that takes it off.",
+        "Take the `//` off the lines below and run the file."
+      ],
+      "hints": [
+        "The lesson's `createForm` keeps its values and gives back an object of functions. An emitter keeps a `Listeners<Events>`.",
+        "A list that is changed while a loop goes through it makes the loop skip. So do not change it when a listener leaves: put a new list without that listener in its place.",
+        "In the type, `on` has the shape `on<Name extends keyof Events>(event: Name, listener: Listener<Events[Name]>): () => void`. In the body, `on(event, listener)` ends with `return () => { ... }`."
+      ],
+      "docs": [
+        {
+          "title": "Generic functions",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html#generic-functions"
+        },
+        {
+          "title": "Closures",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures"
+        },
+        {
+          "title": "Array.prototype.filter()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/filter"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "once-on",
+      "title": "Hear it once",
+      "file": "src/emitter.ts",
+      "description": "Write `once(emitter, event, listener)`. The listener hears the next announcement of that event and none after it. `once` gives back a function that switches the listener off before it has heard anything.\n\n```ts\nonce(dome, 'sighting', print)\ndome.emit('sighting', saturn) // prints Saturn\ndome.emit('sighting', nebula) // prints nothing\n```\n\nCheck also tries a listener that announces the same event again while it is being called.",
+      "nextSteps": [
+        "Write the parameters so that the event and the listener belong together, as in `announce`.",
+        "Put a listener of your own on the emitter, one that calls the listener you were given.",
+        "Decide where in that listener it switches itself off.",
+        "Give back the function that switches it off."
+      ],
+      "hints": [
+        "`emitter.on` already gives back what you need to switch a listener off. Who should call it, and when?",
+        "Your own listener does two things: it takes itself off, and it calls the listener with the data. If the listener announces the same event again, the order of the two matters.",
+        "It starts `const off = emitter.on(event, (data) => {`, and `off` may be called inside those very brackets, because they run later."
+      ],
+      "docs": [
+        {
+          "title": "Generic constraints",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/generics.html#generic-constraints"
+        },
+        {
+          "title": "Closures",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures"
+        },
+        {
+          "title": "emitter.once() in Node.js",
+          "url": "https://nodejs.org/api/events.html#emitteronceeventname-listener"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "wait-for",
+      "title": "Wait until it happens",
+      "file": "src/emitter.ts",
+      "description": "Write `waitFor(emitter, event, test)`. It gives back a promise of the data of the next announcement that passes the test. A call may leave the test out, and then the next announcement will do. Once it has its data, it stops listening.\n\n```ts\nconst clear = waitFor(roof, 'clouds', (percent) => percent < 20)\nroof.emit('clouds', 60)\nroof.emit('clouds', 15)\nawait clear // 15\n```\n\nCheck counts who is still listening, and tries data that looks like nothing at all.",
+      "nextSteps": [
+        "Write the result type first: a promise of what?",
+        "Make a new promise, and listen to the event inside it.",
+        "For each announcement, ask whether it counts. What if there is no test?",
+        "When it counts, stop listening and hand the data to the promise."
+      ],
+      "hints": [
+        "The promise is finished by one announcement, but several may come before it that do not count.",
+        "A listener that is called with the wrong data simply returns and stays on the emitter. Only an announcement that passes takes it off and calls `resolve`.",
+        "Inside `return new Promise((resolve) => { ... })`, start with `const off = emitter.on(event, (data) => {` and first deal with the case where there is a test and it says no."
+      ],
+      "docs": [
+        {
+          "title": "Promise() constructor",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/Promise"
+        },
+        {
+          "title": "Optional parameters",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html#optional-parameters"
+        },
+        {
+          "title": "Indexed access types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/indexed-access-types.html"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "on-many",
+      "title": "Listen to many at once",
+      "file": "src/emitter.ts",
+      "description": "Write `onMany(emitter, handlers)`. `handlers` is an object with one listener under the name of each event you care about; the other events may be left out. It gives back one function that switches all of them off.\n\n```ts\nconst allQuiet = onMany(desk, {\n  clouds: (percent) => console.log(percent),\n  closing: (words) => console.log(words)\n})\n```\n\nCheck puts a listener under a name that is not an event, and makes sure other people's listeners stay.",
+      "nextSteps": [
+        "Work out the type of `handlers`: it follows `Events`, like `Listeners` does.",
+        "Go through the names in `handlers`, the way the end of the lesson shows.",
+        "Put each listener on the emitter and keep what `on` gives back.",
+        "Give back a function that calls everything you kept."
+      ],
+      "hints": [
+        "`handlers` is a mapped type with one listener per event, not a list of them.",
+        "Each `on` gives back an off function of its own, so keep them in a list. The compiler wants to know what is in it: functions that take nothing and give nothing back.",
+        "Start with `const offs: (() => void)[] = []`, then `for (const event in handlers)`. Read `handlers[event]` into a `const` first, and only add it when it is there."
+      ],
+      "docs": [
+        {
+          "title": "Mapped types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/mapped-types.html"
+        },
+        {
+          "title": "for...in",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...in"
+        }
+      ],
+      "points": 10
+    }
+  ]
+}

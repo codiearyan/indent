@@ -1,0 +1,35 @@
+{
+  "id": "js-to-ts",
+  "title": "From JavaScript to TypeScript",
+  "description": "Merrowdale Observatory sells tickets to star nights on a hill, and everything it runs on is one folder of JavaScript helpers that Wystan has written over nine years. You bring it over to TypeScript: first you rewrite his working files function by function, then you build the core functions every codebase has, such as groupBy, memoize and debounce, with types that hold, and at the end you write TypeScript from an empty file. You learn what changes when JavaScript gets types, which habits the compiler refuses, and how to write generic functions and type tools of your own.",
+  "category": "JavaScript and TypeScript",
+  "language": "typescript",
+  "tags": ["TypeScript", "JavaScript"],
+  "kind": "foundations",
+  "parts": [
+    {
+      "title": "The same function, now with types",
+      "chapters": [
+        "first-rewrite",
+        "optional-and-rest",
+        "objects-in-and-out",
+        "lists-and-callbacks",
+        "habits-typescript-refuses"
+      ]
+    },
+    {
+      "title": "The core functions, typed",
+      "chapters": [
+        "your-own-array-methods",
+        "grouping",
+        "keys-and-fields",
+        "functions-that-wrap",
+        "promises-with-types"
+      ]
+    },
+    {
+      "title": "TypeScript from an empty file",
+      "chapters": ["results-and-states", "typed-events", "your-own-type-tools"]
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "id": "grouping",
+  "title": "Sort things into groups",
+  "files": ["src/groups.ts", "src/groups.js"],
+  "terminal": {
+    "description": "A shell in your workspace. `npm run types` checks your file, `node src/groups.ts` runs it, and `node src/groups.js` runs Wystan's.",
+    "suggestedCommand": "npm run types"
+  },
+  "tasks": [
+    {
+      "id": "partition",
+      "title": "Split a list in two",
+      "file": "src/groups.ts",
+      "description": "Bring `partition(list, test)` over. It gives back exactly two lists: the items that pass `test`, then the rest. Either may be empty, and the type says that there are two.\n\n```ts\nconst [long, short] = partition([25, 40, 15], (minutes) => minutes >= 20)\n// long is [25, 40], short is [15]\n```\n\nCheck splits numbers, text and bookings, and asks for a third list to see it refused.",
+      "nextSteps": [
+        "Write the signature with one type parameter for what the list holds.",
+        "Write a result type that says two lists, not some lists.",
+        "Copy the body and run `npm run types`.",
+        "Give the lists you start with a type before you push into them."
+      ],
+      "hints": [
+        "`T[][]` means any number of lists. Which kind of type has a fixed length?",
+        "A tuple type names each place between square brackets. The word `never` in the message means the compiler thinks your empty lists stay empty, so say what they will hold.",
+        "The result type is `[T[], T[]]`. With `const passed: T[] = []` and one more like it, each item goes into one of the two."
+      ],
+      "docs": [
+        {
+          "title": "Tuple types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/objects.html#tuple-types"
+        },
+        {
+          "title": "Destructuring",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Tuples",
+          "url": "https://www.youtube.com/watch?v=5q0VtzJjvNc"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "unique-by",
+      "title": "Keep one of each",
+      "file": "src/groups.ts",
+      "description": "Bring `uniqueBy(list, toKey)` over. `toKey` gives the key of an item, and the result holds the first item for each key, in order. A key may be of any type, and the number `7` and the text `'7'` are two keys.\n\n```ts\nuniqueBy(['Mars', 'Moon', 'Vega'], (name) => name[0]) // ['Mars', 'Vega']\nuniqueBy([7, '7', 7], (seat) => seat)                 // [7, '7']\n```\n\nCheck uses text, numbers and true or false as keys.",
+      "nextSteps": [
+        "Run `node src/groups.js` and compare the line that starts with Seats taken with the example.",
+        "Write the signature. What does the function do with a key, apart from comparing it?",
+        "Copy the body and read what the compiler says about the key.",
+        "Keep the keys you have seen in something that takes any value."
+      ],
+      "hints": [
+        "The compiler refuses to use a key of any type as the name of a property. It has a reason, and the Seats taken line shows it.",
+        "A `Set` keeps every value as it is, so a number stays a number. Ask it whether it has the key, and add the key when it does not.",
+        "`const seen = new Set<unknown>()` goes before the loop. Inside it, `if (!seen.has(key))` stands where Wystan looked in his object."
+      ],
+      "docs": [
+        {
+          "title": "Set",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set"
+        },
+        {
+          "title": "Guidelines for writing good generic functions",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html#guidelines-for-writing-good-generic-functions"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "key-by",
+      "title": "Look things up by a key",
+      "file": "src/groups.ts",
+      "description": "Write `keyBy(list, toKey)` so that it gives back a `Map` from each key to its item, instead of Wystan's object. When two items share a key, the later one stays.\n\n```ts\nconst byId = keyBy(sightings, (sighting) => sighting.id)\nbyId.get('S-102')?.object // 'Andromeda'\n```\n\nCheck makes one Map with text as keys and one with numbers, and looks up a key of the wrong type.",
+      "nextSteps": [
+        "Name two types: what the list holds, and what `toKey` gives back.",
+        "Write the result type with both of them.",
+        "Make an empty Map before the loop and put each item in under its key.",
+        "Run the file: the line that starts with By id should say Map."
+      ],
+      "hints": [
+        "Here the key comes back out, in the Map. So this time its type is worth a name.",
+        "A `Map` type takes two types between its angle brackets: first the keys, then the values. `set` writes over what was there under the same key.",
+        "The result type is `Map<K, T>`, and the Map is made with `new Map<K, T>()`."
+      ],
+      "docs": [
+        {
+          "title": "Map",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map"
+        },
+        {
+          "title": "Inference with several type parameters",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html#inference"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Maps and Sets explained",
+          "url": "https://www.youtube.com/watch?v=hLgUTM3FOII"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "count-by",
+      "title": "Count each kind",
+      "file": "src/groups.ts",
+      "description": "Bring `countBy(list, toKey)` over. It gives back an object with a count for every key that came up. The keys are text, and the type knows which ones are possible. A key that never came up is not in the object, and the type admits that too.\n\n```ts\nconst counts = countBy(sightings, (sighting) => sighting.kind)\n// { planet: 3, galaxy: 1 }\ncounts.nebula // a number or undefined\n```\n\nCheck reads a count that may be missing, and one that can never exist.",
+      "nextSteps": [
+        "Write the signature, with a type parameter for the key.",
+        "Read what the compiler says about using that type as the key of an object, and limit it.",
+        "Give `counts` the same type as the result.",
+        "Copy the loop and run the file."
+      ],
+      "hints": [
+        "The result is an object whose keys have the type `toKey` gives back. Not every key has to be there.",
+        "`Record` with a key type and a value type describes the object, and `Partial` around it lets keys be missing. For that, the key type has to be limited to text with `extends`.",
+        "The type parameters are `<T, K extends string>`, and both the result and `counts` are `Partial<Record<K, number>>`."
+      ],
+      "docs": [
+        {
+          "title": "Record<Keys, Type>",
+          "url": "https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type"
+        },
+        {
+          "title": "Partial<Type>",
+          "url": "https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype"
+        },
+        {
+          "title": "Generic constraints",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/generics.html#generic-constraints"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Utility types in short",
+          "url": "https://www.youtube.com/watch?v=EU0TB_8KHpY"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "group-by",
+      "title": "Sort into groups, for the wall screen",
+      "file": "src/groups.ts",
+      "description": "Bring over `groupBy(list, toKey)`, which gives every key that came up a list of its items, and `screenLine(list, kind)`, which writes one line of the wall screen from tonight's sightings. A kind nobody saw gets `none`.\n\n```ts\nscreenLine(sightings, 'planet') // 'planet: Saturn, Mars, Saturn'\nscreenLine(sightings, 'nebula') // 'nebula: none'\n```\n\nCheck groups lists of its own, reads groups that may be missing, and asks for a kind that does not exist.",
+      "nextSteps": [
+        "Type `groupBy` the way you typed `countBy`. What does each key hold this time?",
+        "Copy its body, and give `groups` its type.",
+        "Write `screenLine` with the types from the top of the file, then copy its body.",
+        "Read what the compiler says about the group, and decide what the line says without one."
+      ],
+      "hints": [
+        "`groupBy` is `countBy` with a list in place of a number. In `screenLine`, the compiler stops you at the very spot where the screen went black.",
+        "A group may be `undefined`. Keep it in a variable, deal with the missing one first, and after that the compiler knows it is a list.",
+        "`groupBy` gives back `Partial<Record<K, T[]>>`. In `screenLine`, take the group out into a variable, and let `if (group === undefined)` return the line for a kind nobody saw before you join the objects."
+      ],
+      "docs": [
+        {
+          "title": "Partial<Type>",
+          "url": "https://www.typescriptlang.org/docs/handbook/utility-types.html#partialtype"
+        },
+        {
+          "title": "Narrowing by equality",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#equality-narrowing"
+        },
+        {
+          "title": "Array.prototype.join()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/join"
+        }
+      ],
+      "points": 10
+    }
+  ]
+}

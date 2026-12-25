@@ -1,0 +1,56 @@
+{
+  "stations": [
+    {
+      "title": "Nerys",
+      "say": "Ada wants more seats. Easy!",
+      "note": "Booking B-12, two seats so far."
+    },
+    {
+      "title": "Wystan's helper",
+      "text": "Adds the seats, and a star to the id."
+    },
+    {
+      "title": "Your code",
+      "file": "bookings.ts",
+      "mine": true,
+      "gap": "Anything may be changed",
+      "tasks": [
+        "A line for the gate",
+        "Add seats",
+        "Reach a visitor",
+        "Add up one night"
+      ]
+    },
+    {
+      "title": "The gate",
+      "rows": [
+        [
+          "B-12",
+          "Ada Fenn"
+        ],
+        [
+          "B-14",
+          "Ivo Marsh"
+        ],
+        [
+          "B-15",
+          "Tove Lind"
+        ]
+      ],
+      "mark": 0
+    }
+  ],
+  "ticket": {
+    "label": "B-12",
+    "wrong": "not on the list",
+    "why": "New id",
+    "right": "welcome in"
+  },
+  "captions": [
+    "At Merrowdale Observatory, Ada Fenn asks Nerys for more seats.",
+    "The old helper changes the id too, so the gate no longer knows the ticket.",
+    "You bring the helpers over, and say what each object holds and what may change.",
+    "The seats are added, the id stays, and the gate finds the booking.",
+    "Ada is inside, and every booking keeps the id on its ticket."
+  ]
+}

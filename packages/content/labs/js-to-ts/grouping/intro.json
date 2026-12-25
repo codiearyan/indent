@@ -1,0 +1,42 @@
+{
+  "stations": [
+    {
+      "title": "Odalys",
+      "say": "Why is the wall screen black?",
+      "note": "It has been since Tuesday."
+    },
+    {
+      "title": "Wystan's helpers",
+      "text": "A group for every kind somebody saw."
+    },
+    {
+      "title": "Your helpers",
+      "file": "groups.ts",
+      "mine": true,
+      "gap": "Nobody says a group is missing",
+      "tasks": ["Split a list in two", "Keep one of each", "Look up and count", "Sort into groups"]
+    },
+    {
+      "title": "Wall screen",
+      "rows": [
+        ["Planets", "a line"],
+        ["Galaxies", "a line"],
+        ["Nebulae", "a line"]
+      ],
+      "mark": 2
+    }
+  ],
+  "ticket": {
+    "label": "Nebulae",
+    "wrong": "black screen",
+    "why": "No group",
+    "right": "a line"
+  },
+  "captions": [
+    "Odalys at Merrowdale Observatory wants the wall screen back on.",
+    "Nobody saw a nebula on Tuesday, so its group was missing and the page stopped.",
+    "You write the grouping helpers, with types that admit what may be missing.",
+    "Now the compiler asks about the missing group, and the screen has a line for it.",
+    "A cloudy night is no surprise any more. Every kind has its line on the wall."
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "id": "habits-typescript-refuses",
+  "title": "Habits TypeScript refuses",
+  "files": [
+    "src/habits.ts",
+    "src/habits.js"
+  ],
+  "terminal": {
+    "description": "A shell in your workspace. `node src/habits.js` runs Wystan's helpers, `node src/habits.ts` runs yours, and `npm run types` lists what the compiler refuses.",
+    "suggestedCommand": "node src/habits.js"
+  },
+  "tasks": [
+    {
+      "id": "make-card",
+      "title": "Make a card in one go",
+      "file": "src/habits.ts",
+      "description": "Write the type `Card`, then bring over `makeCard(telescope)`, which makes the card that stands next to a telescope. A telescope of 300 mm or more also gets a note. The other cards have none.\n\n```ts\nmakeCard({ id: 'T-4', name: 'The Bucket', apertureMm: 400 })\n// { title: 'The Bucket', size: '400 mm', note: 'Bring the ladder' }\n```\n\nCheck tries telescopes around that size, and makes sure an unfinished card is refused.",
+      "nextSteps": [
+        "Write `Card`: which two properties does every card have, and which one only some?",
+        "Paste Wystan's body in and read what the compiler says about each line.",
+        "Make the object with everything every card has, all at once.",
+        "Add the note afterwards, only when it belongs there."
+      ],
+      "hints": [
+        "The errors are on the lines that fill the card, but the cause is the line that makes it.",
+        "Give the object its two sure properties between the curly braces, and give the variable its type. An optional property can still be added later.",
+        "The card starts `const card: Card = { title: telescope.name, size: ... }`. In the type, the last property is `note?: string`."
+      ],
+      "docs": [
+        {
+          "title": "Optional properties",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/objects.html#optional-properties"
+        },
+        {
+          "title": "Object types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#object-types"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "find-row",
+      "title": "A row, or nothing",
+      "file": "src/habits.ts",
+      "description": "Bring over two functions. `findRow(rows, name)` gives back the place of a name in the list, counting from 0, or `undefined` when it is not there. `rowSign(rows, name)` gives back the sign for that name, counting from 1. For a name without a row, the sign says `Ask at the desk`.\n\n```ts\nrowSign(['Ada Fenn', 'Ivo Marsh'], 'Ivo Marsh') // 'Row 2'\nrowSign(['Ada Fenn', 'Ivo Marsh'], 'Bram Oake') // 'Ask at the desk'\n```\n\nCheck tries every place in a list, and names that are not there.",
+      "nextSteps": [
+        "Run `node src/habits.js` and look at the sign for Bram Oake, who has no row.",
+        "Write `findRow` with a result type that says there may be no row.",
+        "Bring `rowSign` over and read what the compiler says about the `+`.",
+        "Keep the row in a variable, and deal with a missing one first."
+      ],
+      "hints": [
+        "In JavaScript, `false + 1` is `1`. That is how Bram Oake got into row 1.",
+        "The result type of `findRow` is a number or `undefined`. In `rowSign`, ask for exactly `undefined`: the first row is 0, and 0 is falsy.",
+        "`findRow` ends in `: number | undefined {`. In `rowSign`, start with `const row = findRow(rows, name)`, then `if (row === undefined) ...`."
+      ],
+      "docs": [
+        {
+          "title": "Union types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#union-types"
+        },
+        {
+          "title": "Equality narrowing",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#equality-narrowing"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Truthy and falsy values",
+          "url": "https://www.youtube.com/watch?v=Xp60QbXRAPI"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "price-of",
+      "title": "Only tickets that exist",
+      "file": "src/habits.ts",
+      "description": "Write the type `Ticket`, one of the kinds in `PRICES`, then bring over `priceOf(ticket, seats)`. It gives back the price in whole pence. A misspelt ticket should not compile, and nothing may change a price while the code runs.\n\n```ts\npriceOf('student', 2) // 1800\npriceOf('studnet', 2) // refused, not free\n```\n\nCheck adds a kind of ticket to `PRICES`, and expects `Ticket` to know it.",
+      "nextSteps": [
+        "Type `ticket` as text first, paste Wystan's body in, and read the error.",
+        "Write `Ticket` with `export` in front, and let the compiler read the kinds from `PRICES`.",
+        "Use `Ticket` for the parameter. Is the `|| 0` still needed?",
+        "Make the prices read-only, in the line that makes `PRICES`."
+      ],
+      "hints": [
+        "The kinds are written down once already, as the keys of `PRICES`. Do not write them a second time.",
+        "In a type, `typeof` gives the type of a value and `keyof` gives the names of its properties. Two words after the object make all of it read-only.",
+        "The type is `export type Ticket = keyof typeof PRICES`, and the line of `PRICES` ends in `} as const`."
+      ],
+      "docs": [
+        {
+          "title": "The keyof type operator",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/keyof-types.html"
+        },
+        {
+          "title": "The typeof type operator",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/typeof-types.html"
+        },
+        {
+          "title": "Literal inference and as const",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#literal-inference"
+        }
+      ],
+      "videos": [
+        {
+          "title": "keyof typeof explained",
+          "url": "https://www.youtube.com/watch?v=KfrJCg4tWZg"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "to-date-text",
+      "title": "Any date, as text",
+      "file": "src/habits.ts",
+      "description": "Bring over `toDateText(when)`. `when` is text that starts with the day, a number of milliseconds since 1970, or a `Date`. It gives back the day, in UTC, as text.\n\n```ts\ntoDateText('2027-03-14T19:30')       // '2027-03-14'\ntoDateText(1804982400000)            // '2027-03-14'\ntoDateText(new Date('2027-03-14'))   // '2027-03-14'\n```\n\nCheck tries all three. Some of its numbers are 0 or lower, because the log goes back to before 1970.",
+      "nextSteps": [
+        "Write the type of `when`: three types, with a `|` between them.",
+        "Paste Wystan's body in and read what the compiler says about `getTime`.",
+        "Ask what `when` is, one kind at a time, and return in each branch.",
+        "Add a line that tries 0, and one that tries a number below it."
+      ],
+      "hints": [
+        "Wystan asks whether `when` has a `getTime`, and whether it is above 0. Neither question says what kind of value it is.",
+        "`typeof` tells text and numbers apart, and `instanceof` knows a `Date`. The day of a text is its first ten characters. `new Date(...)` takes any number of milliseconds.",
+        "Start with `if (typeof when === 'string') return when.slice(0, 10)`. After it, only a number or a `Date` is left."
+      ],
+      "docs": [
+        {
+          "title": "typeof type guards",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#typeof-type-guards"
+        },
+        {
+          "title": "instanceof narrowing",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#instanceof-narrowing"
+        },
+        {
+          "title": "Date.prototype.toISOString()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/toISOString"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Type guards for narrowing",
+          "url": "https://www.youtube.com/watch?v=ZdMfiVK7fcM"
+        }
+      ],
+      "points": 10
+    }
+  ]
+}
