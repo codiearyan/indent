@@ -202,11 +202,12 @@ describe('resetWorkspace', () => {
   it('drops the database of a Prisma issue', async () => {
     const { starterDir, dir } = await setup({ 'a.ts': 'a' })
     await openWorkspace(starterDir, dir, [])
-    await writeTree(dir, { '.indent/database/PG_VERSION': '19' })
+    await writeTree(dir, { '.indent/database/PG_VERSION': '19', '.indent/database.port': '1 2' })
 
     await resetWorkspace(starterDir, dir, [])
 
     expect(existsSync(join(dir, '.indent/database'))).toBe(false)
+    expect(existsSync(join(dir, '.indent/database.port'))).toBe(false)
     expect(existsSync(join(dir, '.indent/starter.json'))).toBe(true)
   })
 

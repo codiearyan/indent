@@ -165,7 +165,11 @@ export async function resetWorkspace(
   const next = await readStarter(starterDir, first)
   await unlock(dir)
   // The PostgreSQL of a Prisma issue (kit/prisma) and migrations belong to the code that goes away.
-  for (const made of [join(APP_DIR, 'database'), ...MIGRATION_FOLDERS]) {
+  // The port goes first: a program that has the database open stops when it is gone.
+  for (const made of ['database.port', 'database'].map((name) => join(APP_DIR, name))) {
+    await rm(join(dir, made), { recursive: true, force: true, maxRetries: 10 })
+  }
+  for (const made of MIGRATION_FOLDERS) {
     await rm(join(dir, made), { recursive: true, force: true, maxRetries: 3 })
   }
   if (!old) await emptyDir(dir)

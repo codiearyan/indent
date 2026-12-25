@@ -391,11 +391,13 @@ it, and each learner downloads it once. A release before the workflow finishes c
 together, so the tools have a small `prisma` of their own (`kit/prisma`): the same ORM commands from
 `@prisma/orm-toolchain`, with usage stats off. Its `localDatabase()` (`prisma/local-database`) runs
 PostgreSQL inside Node and returns its address. The files live in `.indent/database` of the
-workspace, so every issue and every check has its own database. Reset removes it, and the migrations
-in `drizzle/` and `migrations/` that did not come with the issue (`shared/migrations.ts`). After a change
-in `kit/prisma`, pack it again (`npm pack` there, moved to `runtime/prisma.tgz`) and run
-`npm install` in `runtime`; a test holds the two together. Drizzle needs none of this: it runs on
-`node:sqlite`.
+workspace, so every issue and every check has its own database. One program has them open at a time
+and the others share it: `.indent/database.port` names its process and port, and a program stops when
+that file goes away. Reset removes both, and the migrations in `drizzle/` and `migrations/` that did
+not come with the issue (`shared/migrations.ts`). In a repo's scripts, `emptyLocalDatabase()` starts
+the database over. After a change in `kit/prisma`, pack it again (`npm pack` there, moved to
+`runtime/prisma.tgz`) and run `npm install` in `runtime`; a test holds the two together. Drizzle
+needs none of this: it runs on `node:sqlite`.
 
 Other languages will follow the same pattern (`<language>-tools-<platform>-<arch>.tar.gz` in a
 `tools-<language>-<version>` release) when their repos exist.
