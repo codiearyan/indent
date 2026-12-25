@@ -1,0 +1,38 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+model Pitch {
+  id         Int       @id @default(autoincrement())
+  name       String    @unique
+  kind       PitchKind
+  nightPence Int
+  power      Boolean   @default(false)
+  season     String    @default("all year")
+  ground     Ground
+}
+
+enum PitchKind {
+  tent
+  van
+  cabin
+}
+
+enum Ground {
+  grass
+  gravel
+  wood
+}
+
+model Guest {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  phone     String?
+  createdAt DateTime @default(now())
+}
+
+// Task 1: the model Stay, one booking of one pitch by one guest

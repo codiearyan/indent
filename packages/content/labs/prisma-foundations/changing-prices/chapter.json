@@ -1,0 +1,107 @@
+{
+  "id": "changing-prices",
+  "title": "Changing prices",
+  "files": [
+    "src/pitches.ts",
+    "src/guests.ts",
+    "try.ts",
+    "src/prisma/contract.prisma",
+    "src/diary.ts"
+  ],
+  "terminal": {
+    "description": "A shell in your workspace. npm run setup makes the tables once, and npm run demo puts the diary back, makes the changes for August and prints what they did.",
+    "suggestedCommand": "npm run setup"
+  },
+  "tasks": [
+    {
+      "id": "set-price",
+      "title": "Change one price",
+      "file": "src/pitches.ts",
+      "description": "Implement `setPrice(id, nightPence)` in `src/pitches.ts`. It gives the pitch with that `id` a new price and returns the pitch as it is afterwards, with all its fields. When no pitch has that `id`, it returns `null` and nothing changes.\n\nA price of `0` is allowed: that pitch is free.\n\nThe check changes prices in a table of its own, and compares what you return and every row that is left.",
+      "nextSteps": [
+        "Say which pitch you mean.",
+        "Choose the method that changes one row and gives it back.",
+        "Hand it only the field that changes.",
+        "Run `npm run demo` and look at the two lines about a new price."
+      ],
+      "hints": [
+        "A change is a filter and then a method, like a question is. The method decides how many rows change and what you get back.",
+        "The lesson lists three endings for a change. You want the one that gives back the changed row, or `null` when there was none.",
+        "`db.orm.public.Pitch.where({ id })`, and after it `.updateFirst(...)` with an object that has the new `nightPence`."
+      ],
+      "docs": [
+        {
+          "title": "Update one record",
+          "url": "https://www.prisma.io/docs/orm/fundamentals/writing-data"
+        },
+        {
+          "title": "SQL UPDATE in PostgreSQL",
+          "url": "https://www.postgresql.org/docs/current/sql-update.html"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "raise-prices",
+      "title": "Raise a whole kind",
+      "file": "src/pitches.ts",
+      "description": "Implement `raisePrices(kind, byPence)` in `src/pitches.ts`. Every pitch of that kind gets `byPence` more expensive, and you return how many pitches changed. A negative `byPence` makes them cheaper, and a kind without pitches gives `0`.\n\nAll of it is one statement: the database adds the amount to the price each row has at that moment. Your code does not read the prices first.\n\nThe check raises and lowers prices in a table of its own, looks at every row, and counts the statements.",
+      "nextSteps": [
+        "Say which pitches you mean.",
+        "Choose the method that changes all of them and tells you how many there were.",
+        "Give it a function, so the new price can be worked out from the old one.",
+        "Run `npm run demo` and compare Stream and Orchard in the first two tables."
+      ],
+      "hints": [
+        "The new price is different for each pitch, so there is no single number you could hand over. You hand over how to work it out.",
+        "The lesson takes one pot from every plant in a bed. The function gets the row and `{ fns }`, and gives back an object with the fields that change.",
+        "`.updateAndCount((pitch, { fns }) => ({ nightPence: ... }))`, with `fns.add` in the place of the dots. It takes the price of the pitch and the amount."
+      ],
+      "docs": [
+        {
+          "title": "Set a value from the row itself",
+          "url": "https://www.prisma.io/docs/orm/fundamentals/writing-data"
+        },
+        {
+          "title": "updateAndCount() in the client reference",
+          "url": "https://www.prisma.io/docs/orm/reference/orm-client"
+        }
+      ],
+      "videos": [
+        {
+          "title": "UPDATE and DELETE, and what WHERE does for them",
+          "url": "https://www.youtube.com/watch?v=OB2leB2iZ6U"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "close-and-forget",
+      "title": "Take a pitch and a guest out",
+      "file": "src/pitches.ts",
+      "description": "Two short functions that remove one row each:\n\n- `closePitch(id)` in `src/pitches.ts` removes the pitch with that `id`. It returns `true` when there was one and `false` when there was not.\n- `forgetGuest(email)` in `src/guests.ts` removes the guest with that email. It returns the name of the guest, so Rosalind can say goodbye by name, or `null` when nobody has that email.\n\nEverybody else stays. The check calls both with a row that is there and one that is not, and looks at what is left in the tables.",
+      "nextSteps": [
+        "The endings for a delete have the same names as the ones for a change.",
+        "For each function, choose the ending whose answer is closest to what you have to return.",
+        "Turn that answer into `true` or `false`, and into a name or `null`.",
+        "Run `npm run demo`. The last lines show who is left."
+      ],
+      "hints": [
+        "Both need a filter and one method. You do not have to look first: the answer of the delete already says whether there was a row.",
+        "One ending gives a number of rows, another gives the row that was removed or `null`. A number can be compared with `0`, and a row has a name.",
+        "`const guest = await db.orm.public.Guest.where({ email }).deleteFirst()`, and then return its name when there is a guest. For the pitch, the same method or `deleteAndCount()` both work."
+      ],
+      "docs": [
+        {
+          "title": "Delete one record",
+          "url": "https://www.prisma.io/docs/orm/fundamentals/writing-data"
+        },
+        {
+          "title": "The error ORM.WHERE_MISSING",
+          "url": "https://www.prisma.io/docs/orm/reference/error-reference"
+        }
+      ],
+      "points": 10
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "id": "the-bookings-api",
+  "title": "The bookings API",
+  "files": ["src/app.ts", "src/bookings.ts", "src/values.ts", "src/pitches.ts", "try.ts", "server.ts"],
+  "terminal": {
+    "description": "A shell in your workspace. npm run setup makes an empty database from the migrations. npm run demo sends requests to your API and prints the answers. npm start keeps the API running on http://localhost:3000 until you press Ctrl+C.",
+    "suggestedCommand": "npm run setup"
+  },
+  "tasks": [
+    {
+      "id": "ask-for-pitches",
+      "title": "Let the website ask for pitches",
+      "file": "src/app.ts",
+      "description": "Add two routes under `// Task 1` in `src/app.ts`.\n\n`GET /pitches` answers with the pitches from `findPitches`. The address may carry any of three filters:\n\n- `kind`: `tent`, `van` or `cabin`\n- `maxNightPence`: a whole number, 0 or more\n- `power`: `true` or `false`\n\nA filter with any other value, or with nothing in it, gets status 400 and `{ \"error\": { \"code\": \"invalid\", \"field\": \"kind\" } }`, with the name of the filter that is wrong.\n\n`GET /pitches/:id` answers with one pitch from `pitchById`. When there is no such pitch, whatever stands in the address, the answer is 404 and `{ \"error\": { \"code\": \"not_found\" } }`.\n\nThe check asks for right and wrong filters, one by one and together, and for pitches that exist and pitches that cannot.",
+      "nextSteps": [
+        "Write `GET /pitches` without filters, and run `npm run demo` to see the list.",
+        "Take the filters from the address one at a time, and refuse what is not right.",
+        "Read `src/values.ts`: it has a function for numbers that arrive as text.",
+        "Write `GET /pitches/:id`, and ask for pitch `40` and pitch `oak`."
+      ],
+      "hints": [
+        "Start with an empty object of filters. Look at one filter at a time: is it in the address at all, is its value a right one, and what is it as a real number or boolean?",
+        "A value of `0` or `false` is a filter too, so ask whether something is `undefined` and not whether it is true. `wholeNumber` gives `null` for a text that is not a number.",
+        "For one filter: `if (power !== undefined) { if (power !== 'true' && power !== 'false') return invalid(res, 'power'); filters.power = power === 'true' }`, where `invalid` is a function of yours that sends the 400. For one pitch: `const id = wholeNumber(req.params.id)`, and only ask `pitchById` when `id` is not `null`."
+      ],
+      "docs": [
+        { "title": "Routing in Express", "url": "https://expressjs.com/en/5x/guide/routing" },
+        { "title": "The query of a request", "url": "https://expressjs.com/en/5x/api/request#reqquery" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "take-a-booking",
+      "title": "Take a booking",
+      "file": "src/app.ts",
+      "description": "Add `POST /bookings` under `// Task 2` in `src/app.ts`. The body is JSON with `guestId`, `pitchId`, `arrives` and `nights`. The route gives them to `book` from the last issue and answers:\n\n- 201 and the new stay, when it is booked\n- 409 and `{ \"error\": { \"code\": \"taken\" } }`, when the pitch is taken\n- 404 and `{ \"error\": { \"code\": \"not_found\" } }`, when the guest or the pitch does not exist\n- 400 and `{ \"error\": { \"code\": \"invalid\", \"field\": \"nights\" } }`, with the name of the wrong field, when a field is missing or wrong\n\nBoth ids are whole numbers from 1 up, `arrives` is a day such as `2026-08-14`, and `nights` is a whole number from 1 to 28. A request without a body is a 400 as well. An error that is none of these is not yours to answer here: let it go on.\n\nThe check sends good and bad bookings, looks at what is in the database after each, and makes the database fail once.",
+      "nextSteps": [
+        "Check the four fields before anything goes to the database. `src/values.ts` helps.",
+        "Call `book`, and look at the two shapes it can return.",
+        "Ask for pitch `40` in the demo and see which error `book` lets through.",
+        "Run `npm run demo` and compare each status with the list above."
+      ],
+      "hints": [
+        "Four questions come before the booking, one for each field. `isWhole` and `isDate` in `src/values.ts` answer most of them.",
+        "`book` already tells you about a pitch that is taken. A guest who is not there arrives as an error with a `sqlState`: the lesson of the last issue says which code means that a row points at nothing.",
+        "`const { guestId, pitchId, arrives, nights } = req.body ?? {}` also works without a body. After the checks: `try { const answer = await book({ ... }) ... } catch (error) { ... }`. Use `'problem' in answer` to tell the two shapes apart, answer 404 when `sqlState` is `23503`, and `throw error` for everything else."
+      ],
+      "docs": [
+        { "title": "What each HTTP status means", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status" },
+        { "title": "Reading a JSON body", "url": "https://expressjs.com/en/5x/api/express#expressjson" }
+      ],
+      "videos": [
+        { "title": "HTTP status codes in five minutes", "url": "https://www.youtube.com/watch?v=qmpUfWN7hh4" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "cancel-and-errors",
+      "title": "Cancel a stay, and keep trouble inside",
+      "file": "src/bookings.ts",
+      "description": "Write `cancel(stayId)` under `// Task 3` in `src/bookings.ts`. It takes the stay and its nights out of the diary, together or not at all, and returns `true`, or `false` when there is no such stay.\n\nThen add two things under `// Task 3` in `src/app.ts`:\n\n- `DELETE /bookings/:id` calls `cancel` and answers 204 without a body. When there is no such stay, whatever stands in the address, it answers 404 as in Task 1.\n- One error handler for the whole API. It writes the error to the terminal with `console.error`, and answers 500 and `{ \"error\": { \"code\": \"internal\" } }`, with nothing else in it. A body that is not JSON is the exception: that one gets 400 and `{ \"error\": { \"code\": \"invalid\" } }`.\n\nThe check cancels stays, books the same nights again, makes the database fail halfway, and reads both the answer and your terminal.",
+      "nextSteps": [
+        "Write `cancel`. Which rows point at the stay, and so have to go before it?",
+        "Add the route, and run `npm run demo`: it cancels the same stay twice.",
+        "Write the error handler, and think about where in the app it has to stand.",
+        "Run `npm start`, open `http://localhost:3000/pitches` in a browser, and look at your work."
+      ],
+      "hints": [
+        "Two tables change in `cancel`, like in `move`. The nights point at the stay, so the database does not let the stay go first.",
+        "`deleteFirst()` gives back the row it deleted, or `null`. In the app, Express knows an error handler by its four parameters, and it only hears of errors from what stands above it.",
+        "In a transaction: `await tx.orm.public.StayNight.where({ stayId }).deleteAndCount()`, then `tx.orm.public.Stay.where({ id: stayId }).deleteFirst()`. At the end of the app: `app.use((error: unknown, req: Request, res: Response, next: NextFunction) => { ... })`. For a body that is not JSON, `(error as { status?: number }).status` is 400."
+      ],
+      "docs": [
+        { "title": "Error handling in Express", "url": "https://expressjs.com/en/5x/guide/error-handling" },
+        { "title": "Transactions in Prisma", "url": "https://www.prisma.io/docs/orm/fundamentals/transactions" }
+      ],
+      "points": 10
+    }
+  ]
+}

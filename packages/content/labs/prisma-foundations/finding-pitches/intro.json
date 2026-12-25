@@ -1,0 +1,42 @@
+{
+  "stations": [
+    {
+      "title": "A family",
+      "say": "Power, and under thirty pounds?",
+      "note": "On the phone, with a van."
+    },
+    {
+      "title": "Rosalind",
+      "text": "Runs a finger down the whole page.",
+      "note": "And the next caller is waiting."
+    },
+    {
+      "title": "Your code",
+      "file": "pitches.ts",
+      "mine": true,
+      "gap": "No way to ask for a pitch",
+      "tasks": ["By its name", "By half a name", "By what they need"]
+    },
+    {
+      "title": "Pitches that fit",
+      "rows": [
+        ["Stream", "van"],
+        ["Orchard", "van"]
+      ],
+      "mark": 0
+    }
+  ],
+  "ticket": {
+    "label": "The family",
+    "wrong": "on hold",
+    "why": "Too slow",
+    "right": "has a pitch"
+  },
+  "captions": [
+    "A family rings Skylark. They want a pitch with power, under thirty pounds.",
+    "Rosalind reads the whole page to find one, and the line stays silent.",
+    "You write the questions: by name, by half a name, and by what a caller needs.",
+    "The pitches that fit come back at once, and Stream is the first of them.",
+    "Every caller asks in their own way, and the database does the looking."
+  ]
+}

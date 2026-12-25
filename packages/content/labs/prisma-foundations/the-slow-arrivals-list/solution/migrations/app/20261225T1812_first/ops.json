@@ -1,0 +1,213 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.Guest",
+    "label": "Create table \"Guest\"",
+    "summary": "Creates table \"Guest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Guest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Guest\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Guest\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Guest\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Guest\"",
+        "sql": "CREATE TABLE \"public\".\"Guest\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"email\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"name\" text NOT NULL,\n  \"phone\" text,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Guest\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Guest\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Guest\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Pitch",
+    "label": "Create table \"Pitch\"",
+    "summary": "Creates table \"Pitch\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Pitch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Pitch\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Pitch\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Pitch\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Pitch\"",
+        "sql": "CREATE TABLE \"public\".\"Pitch\" (\n  \"id\" SERIAL NOT NULL,\n  \"kind\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"nightPence\" int4 NOT NULL,\n  \"power\" bool DEFAULT false NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Pitch_kind_check_c98e520f\" CHECK (\"kind\" IN ('tent', 'van', 'cabin'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Pitch\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Pitch\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Pitch\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.Guest.Guest_email_key",
+    "label": "Add unique constraint on \"Guest\" (email)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Guest_email_key",
+        "table": "Guest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Guest_email_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Guest_email_key",
+          "public",
+          "\"public\".\"Guest\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Guest_email_key\" on \"Guest\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Guest_email_key\"",
+        "sql": "ALTER TABLE \"public\".\"Guest\" ADD CONSTRAINT \"Guest_email_key\" UNIQUE (\"email\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Guest_email_key\" exists on (email)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Guest_email_key",
+          "public",
+          "\"public\".\"Guest\"",
+          "u",
+          "[\"email\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Pitch.Pitch_name_key",
+    "label": "Add unique constraint on \"Pitch\" (name)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Pitch_name_key",
+        "table": "Pitch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Pitch_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Pitch_name_key",
+          "public",
+          "\"public\".\"Pitch\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Pitch_name_key\" on \"Pitch\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Pitch_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"Pitch\" ADD CONSTRAINT \"Pitch_name_key\" UNIQUE (\"name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Pitch_name_key\" exists on (name)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Pitch_name_key",
+          "public",
+          "\"public\".\"Pitch\"",
+          "u",
+          "[\"name\"]"
+        ]
+      }
+    ]
+  }
+]

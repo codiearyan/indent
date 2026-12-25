@@ -1,6 +1,6 @@
 // Copied into a check's sandbox as .grader/run.mjs and run from there. The learner's code opens the
 // PostgreSQL of the sandbox as it does in the workspace; every case starts with fresh rows.
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import pg from 'pg'
@@ -83,6 +83,9 @@ const problem = (e) => {
 const pack = (value) =>
   value === undefined ? { kind: 'undefined' } : { kind: 'value', value: JSON.parse(JSON.stringify(value) ?? 'null') }
 
+// A query nobody waited for may fail after its case; the other cases should still run.
+process.on('unhandledRejection', () => {})
+
 const results = []
 for (const one of plan.cases) {
   try {
@@ -110,4 +113,6 @@ for (const one of plan.cases) {
   await failing(one.failOn, false)
   results.push({ ...result, sql, tables: await dump() })
 }
-process.stdout.write(`\n@@results ${JSON.stringify(results)}\n`, () => process.exit(0))
+// A file, because the kit cuts what a child prints.
+writeFileSync(`${process.argv[2]}.out`, JSON.stringify(results))
+process.exit(0)

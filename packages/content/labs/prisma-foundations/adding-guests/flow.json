@@ -1,0 +1,103 @@
+{
+  "scene": {
+    "nodes": [
+      { "id": "call", "label": "Phone at the desk", "kind": "story" },
+      { "id": "cover", "label": "Inside cover", "kind": "story" },
+      { "id": "contract", "label": "contract.prisma", "kind": "file", "mine": true },
+      { "id": "add", "label": "addGuest()", "kind": "function", "mine": true, "fn": "addGuest" },
+      {
+        "id": "import",
+        "label": "importGuests()",
+        "kind": "function",
+        "mine": true,
+        "fn": "importGuests"
+      },
+      { "id": "table", "label": "Guest table", "kind": "data" }
+    ],
+    "edges": [
+      { "from": "call", "to": "add", "label": "one guest" },
+      { "from": "cover", "to": "import", "label": "many guests" },
+      { "from": "contract", "to": "table", "label": "setup" },
+      { "from": "add", "to": "table", "label": "one row" },
+      { "from": "import", "to": "table", "label": "new rows" }
+    ],
+    "note": "Guests come in one by one from the phone and all at once from the cover, and the table makes sure nobody is in it twice."
+  },
+  "tasks": {
+    "guest-model": {
+      "steps": [
+        {
+          "active": ["contract"],
+          "value": {
+            "kind": "array",
+            "label": "about every guest",
+            "values": ["name", "email", "phone", "createdAt"]
+          },
+          "note": "The cover says who somebody is and how to reach them, and you write that down as fields."
+        },
+        {
+          "active": ["contract"],
+          "note": "Each field also says whether it may be missing, whether two guests may share it, and who fills it in."
+        },
+        {
+          "active": ["contract", "contract->table", "table"],
+          "note": "Prisma makes the table, and from then on the database keeps those promises."
+        }
+      ]
+    },
+    "add-guest": {
+      "steps": [
+        {
+          "active": ["call", "call->add", "add"],
+          "value": {
+            "kind": "map",
+            "label": "what Asha says",
+            "entries": [
+              { "key": "name", "value": "Asha Rao" },
+              { "key": "email", "value": "asha.rao@example.com" }
+            ]
+          },
+          "note": "Asha rings. She gives a name and an email, and no phone number."
+        },
+        {
+          "active": ["add", "add->table", "table"],
+          "note": "Her guest goes into the table as one row, and the database adds what only it knows."
+        },
+        {
+          "active": ["add", "call->add", "call"],
+          "value": {
+            "kind": "array",
+            "label": "the row that comes back",
+            "values": ["id", "name", "email", "phone", "createdAt"]
+          },
+          "note": "The finished row comes back to the desk, so her booking can point at it."
+        }
+      ]
+    },
+    "import-guests": {
+      "steps": [
+        {
+          "active": ["cover", "cover->import", "import"],
+          "value": {
+            "kind": "array",
+            "label": "the cover",
+            "values": ["Mina", "Peter", "Asha", "Mina", "Colm"]
+          },
+          "note": "The whole cover comes in as one list, with Mina on it twice and Asha known already."
+        },
+        {
+          "active": ["import", "import->table", "table"],
+          "note": "The list travels to the database in one go, together with what to do about a guest it knows."
+        },
+        {
+          "active": ["table"],
+          "note": "The database compares the email of every line with the guests it has, and leaves the known ones alone."
+        },
+        {
+          "active": ["import", "cover->import", "cover"],
+          "note": "Rosalind hears how many of the guests on the cover were new."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,229 @@
+[
+  {
+    "id": "column.public.Pitch.ground",
+    "label": "Add column \"ground\" to \"Pitch\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "ground",
+        "table": "Pitch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"ground\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Pitch",
+          "ground"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"ground\" on \"Pitch\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"ground\"",
+        "sql": "ALTER TABLE \"public\".\"Pitch\" ADD COLUMN \"ground\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"ground\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Pitch",
+          "ground"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"ground\" on \"Pitch\""
+        }
+      },
+      {
+        "description": "verify column \"ground\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Pitch",
+          "ground",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data_migration.backfill-Pitch-ground",
+    "label": "Data transform: backfill-Pitch-ground",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "ground",
+        "table": "Pitch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "Check backfill-Pitch-ground has work to do",
+        "sql": "SELECT EXISTS (SELECT \"id\" AS \"id\" FROM \"public\".\"Pitch\" WHERE \"Pitch\".\"ground\" IS NULL LIMIT 1) AS ok",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "Run backfill-Pitch-ground",
+        "sql": "UPDATE \"public\".\"Pitch\" SET \"ground\" = $1 WHERE \"Pitch\".\"kind\" = $2",
+        "params": [
+          "grass",
+          "tent"
+        ]
+      },
+      {
+        "description": "Run backfill-Pitch-ground",
+        "sql": "UPDATE \"public\".\"Pitch\" SET \"ground\" = $1 WHERE \"Pitch\".\"kind\" = $2",
+        "params": [
+          "gravel",
+          "van"
+        ]
+      },
+      {
+        "description": "Run backfill-Pitch-ground",
+        "sql": "UPDATE \"public\".\"Pitch\" SET \"ground\" = $1 WHERE \"Pitch\".\"kind\" = $2",
+        "params": [
+          "wood",
+          "cabin"
+        ]
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "Verify backfill-Pitch-ground resolved all violations",
+        "sql": "SELECT NOT EXISTS (SELECT \"id\" AS \"id\" FROM \"public\".\"Pitch\" WHERE \"Pitch\".\"ground\" IS NULL LIMIT 1) AS ok",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "Pitch",
+            "column": "ground",
+            "reason": "backfillMissedRows"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.setNotNull.Pitch.ground",
+    "label": "Set NOT NULL on \"Pitch\".\"ground\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "ground",
+        "table": "Pitch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"ground\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Pitch",
+          "ground"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"ground\" on \"Pitch\""
+        }
+      },
+      {
+        "description": "ensure no NULL values in \"ground\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"Pitch\" WHERE \"ground\" IS NULL) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "Pitch",
+            "column": "ground",
+            "reason": "nullValues"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"ground\"",
+        "sql": "ALTER TABLE \"public\".\"Pitch\" ALTER COLUMN \"ground\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"ground\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Pitch",
+          "ground",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Pitch.Pitch_ground_check_fe09f732",
+    "label": "Add check constraint \"Pitch_ground_check_fe09f732\" on \"Pitch\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Pitch_ground_check_fe09f732",
+        "table": "Pitch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Pitch_ground_check_fe09f732\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Pitch_ground_check_fe09f732",
+          "public",
+          "\"public\".\"Pitch\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Pitch_ground_check_fe09f732\" on \"Pitch\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Pitch_ground_check_fe09f732\"",
+        "sql": "ALTER TABLE \"public\".\"Pitch\" ADD CONSTRAINT \"Pitch_ground_check_fe09f732\" CHECK (\"ground\" IN ('grass', 'gravel', 'wood'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Pitch_ground_check_fe09f732\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Pitch_ground_check_fe09f732",
+          "public",
+          "\"public\".\"Pitch\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]

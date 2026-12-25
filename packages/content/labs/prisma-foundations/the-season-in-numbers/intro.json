@@ -1,0 +1,42 @@
+{
+  "stations": [
+    {
+      "title": "Rosalind",
+      "say": "Who gets a Christmas card this year?",
+      "note": "The last evening of September."
+    },
+    {
+      "title": "The stays",
+      "text": "A whole season, one line per stay.",
+      "note": "Added up twice, with two answers."
+    },
+    {
+      "title": "Your code",
+      "file": "season.ts",
+      "mine": true,
+      "gap": "Only rows, no numbers",
+      "tasks": ["Count the season", "Nights of each pitch", "The regular guests"]
+    },
+    {
+      "title": "Rosalind's desk",
+      "rows": [
+        ["Mina Okoro", "a card"],
+        ["Asha Rao", "a card"]
+      ],
+      "mark": 0
+    }
+  ],
+  "ticket": {
+    "label": "Mina",
+    "wrong": "not sure",
+    "why": "Two answers",
+    "right": "gets a card"
+  },
+  "captions": [
+    "The season is over, and Rosalind wants to know who gets a card at Christmas.",
+    "The diary has every stay, and adding them up by hand gave two different answers.",
+    "You have the database count, add up and group, and only the numbers travel.",
+    "Mina came back often enough, and nobody had to count twice.",
+    "Three questions about a whole season, and Rosalind can put the calculator away."
+  ]
+}

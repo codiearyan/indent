@@ -1,0 +1,110 @@
+{
+  "scene": {
+    "nodes": [
+      { "id": "callers", "label": "Callers", "kind": "story" },
+      {
+        "id": "named",
+        "label": "pitchNamed()",
+        "kind": "function",
+        "mine": true,
+        "fn": "pitchNamed"
+      },
+      {
+        "id": "search",
+        "label": "searchPitches()",
+        "kind": "function",
+        "mine": true,
+        "fn": "searchPitches"
+      },
+      {
+        "id": "find",
+        "label": "findPitches()",
+        "kind": "function",
+        "mine": true,
+        "fn": "findPitches"
+      },
+      { "id": "table", "label": "Pitch table", "kind": "data" }
+    ],
+    "edges": [
+      { "from": "callers", "to": "named", "label": "a name" },
+      { "from": "callers", "to": "search", "label": "half a name" },
+      { "from": "callers", "to": "find", "label": "wishes" },
+      { "from": "named", "to": "table", "label": "which one" },
+      { "from": "search", "to": "table", "label": "a pattern" },
+      { "from": "find", "to": "table", "label": "filters" }
+    ],
+    "note": "Every caller asks in another way, and each question becomes a query that brings back only the pitches that fit."
+  },
+  "tasks": {
+    "pitch-named": {
+      "steps": [
+        {
+          "active": ["callers", "callers->named", "named"],
+          "note": "A caller knows exactly which pitch they want and says its name."
+        },
+        {
+          "active": ["named", "named->table", "table"],
+          "note": "The question goes to the database with the name in it, and the database looks."
+        },
+        {
+          "active": ["named", "callers"],
+          "value": {
+            "kind": "array",
+            "label": "the pitch, or nothing",
+            "values": ["id", "name", "kind", "nightPence", "power"]
+          },
+          "note": "One pitch comes back, or the clear answer that there is none with that name."
+        }
+      ]
+    },
+    "search-pitches": {
+      "steps": [
+        {
+          "active": ["callers", "callers->search", "search"],
+          "note": "A caller remembers a piece of the name and nothing more."
+        },
+        {
+          "active": ["search"],
+          "note": "What they typed becomes part of a pattern, and every sign in it has to stay an ordinary sign."
+        },
+        {
+          "active": ["search", "search->table", "table"],
+          "note": "The database compares every name with the pattern."
+        },
+        {
+          "active": ["search", "callers"],
+          "note": "The names that fit come back in alphabetical order, or an empty list."
+        }
+      ]
+    },
+    "find-pitches": {
+      "steps": [
+        {
+          "active": ["callers", "callers->find", "find"],
+          "value": {
+            "kind": "map",
+            "label": "the family with the van",
+            "entries": [
+              { "key": "kind", "value": "not said" },
+              { "key": "maxNightPence", "value": 3000 },
+              { "key": "power", "value": "yes" }
+            ]
+          },
+          "note": "The family wants power and has a limit. They did not say which kind of pitch."
+        },
+        {
+          "active": ["find"],
+          "note": "Each wish that was said becomes a filter. The one that was not said leaves the question as it is."
+        },
+        {
+          "active": ["find", "find->table", "table"],
+          "note": "One question goes to the database, with the filters and the order in it."
+        },
+        {
+          "active": ["find", "callers"],
+          "note": "Only pitches that fit every wish come back, the cheapest first."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "stations": [
+    {
+      "title": "Rosalind",
+      "say": "The vans go up, and Stream is out.",
+      "note": "August starts on Saturday."
+    },
+    {
+      "title": "Paper diary",
+      "text": "Changed with an eraser, line by line.",
+      "note": "Hazel went by accident last year."
+    },
+    {
+      "title": "Your code",
+      "file": "pitches.ts",
+      "mine": true,
+      "gap": "No safe way to change a row",
+      "tasks": ["Change one price", "Raise a whole kind", "Take a row out"]
+    },
+    {
+      "title": "August",
+      "rows": [
+        ["Hazel", "still there"],
+        ["Orchard", "new price"],
+        ["Oak", "new price"]
+      ],
+      "mark": 0
+    }
+  ],
+  "ticket": {
+    "label": "Hazel",
+    "wrong": "rubbed out",
+    "why": "By accident",
+    "right": "untouched"
+  },
+  "captions": [
+    "Before August, Rosalind has new prices to write and a flooded pitch to take out.",
+    "Last year she did it with an eraser, and Hazel disappeared by accident.",
+    "You write changes that name the rows they mean, then a way to take one out.",
+    "The prices are new, Stream is out, and nobody touched Hazel.",
+    "Every change says which rows it is about, so the others stay as they were."
+  ]
+}

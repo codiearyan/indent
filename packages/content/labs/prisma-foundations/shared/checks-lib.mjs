@@ -1,7 +1,7 @@
 // What the checks of every issue share. A check copies the workspace, makes its PostgreSQL there from
 // the learner's contract, runs the learner's functions on rows of its own (run.mjs) and looks at what
 // came back, at the SQL that was sent and at the rows that are left.
-import { cp, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -86,19 +86,21 @@ export async function query(t, dir, sql) {
   const file = join(dir, '.grader', 'query.mjs')
   await writeFile(
     file,
-    `import pg from 'pg'
+    `import { writeFileSync } from 'node:fs'
+import pg from 'pg'
 import { localDatabase } from 'prisma/local-database'
 const client = new pg.Client({ connectionString: await localDatabase() })
 await client.connect()
 const { rows } = await client.query(${JSON.stringify(sql)})
-process.stdout.write('\\n@@rows ' + JSON.stringify(rows) + '\\n')
+writeFileSync(${JSON.stringify(`${file}.out`)}, JSON.stringify(rows))
 await client.end()
 `
   )
   const r = await t.node(dir, [file], { timeoutMs: 20000 })
-  const line = r.stdout.split('\n').findLast((l) => l.startsWith('@@rows '))
-  if (!line) throw new Error(r.stderr || 'The database did not answer.')
-  return JSON.parse(line.slice(7))
+  const out = await readFile(`${file}.out`, 'utf8').catch(() => null)
+  await rm(`${file}.out`, { force: true })
+  if (out === null) throw new Error(r.stderr || 'The database did not answer.')
+  return JSON.parse(out)
 }
 
 /** Shows a value the way the learner's terminal would. */
@@ -110,12 +112,12 @@ export async function run(t, dir, cases) {
   const plan = join(dir, '.grader', `plan-${Math.random().toString(36).slice(2)}.json`)
   await writeFile(plan, JSON.stringify({ cases }))
   const r = await t.node(dir, [join('.grader', 'run.mjs'), plan], { timeoutMs: 30000 })
-  const line = r.stdout.split('\n').findLast((l) => l.startsWith('@@results '))
-  if (!line) {
+  const out = await readFile(`${plan}.out`, 'utf8').catch(() => null)
+  if (out === null) {
     const why = r.timedOut ? 'It ran for too long and was stopped.' : r.stderr || r.stdout
     return { crashed: clip(why.replaceAll(dir, '.')) }
   }
-  return { results: JSON.parse(line.slice('@@results '.length)) }
+  return { results: JSON.parse(out) }
 }
 
 const called = (c) =>

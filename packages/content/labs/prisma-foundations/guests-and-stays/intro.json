@@ -1,0 +1,43 @@
+{
+  "stations": [
+    {
+      "title": "Rosalind",
+      "say": "Mina rings. Which pitch was hers?",
+      "note": "From the desk at Skylark."
+    },
+    {
+      "title": "Two lists",
+      "text": "Guests here, pitches there.",
+      "note": "Nothing says who slept where."
+    },
+    {
+      "title": "Your code",
+      "file": "guests.ts",
+      "mine": true,
+      "gap": "Nothing joins the two",
+      "tasks": ["Describe a stay", "One card per guest", "A new guest's stay"]
+    },
+    {
+      "title": "Guest card",
+      "rows": [
+        ["Mina Okoro", "stays"],
+        ["Asha Rao", "stays"],
+        ["Colm Brady", "stays"]
+      ],
+      "mark": 0
+    }
+  ],
+  "ticket": {
+    "label": "Mina",
+    "wrong": "on hold",
+    "why": "Three pages",
+    "right": "one card"
+  },
+  "captions": [
+    "Mina Okoro is on the phone and wants the same pitch as last summer.",
+    "The database has guests and pitches, and nothing that says who slept where.",
+    "You describe a stay, read a guest with all of theirs, and write the first one down.",
+    "Mina's card has every stay on it, and the pitch of each.",
+    "One question to the database, and Rosalind answers while Mina is still on the line."
+  ]
+}

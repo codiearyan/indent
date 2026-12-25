@@ -1,0 +1,301 @@
+[
+  {
+    "id": "table.StayNight",
+    "label": "Create table \"StayNight\"",
+    "summary": "Creates table \"StayNight\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "StayNight"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"StayNight\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StayNight\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"StayNight\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"StayNight\"",
+        "sql": "CREATE TABLE \"public\".\"StayNight\" (\n  \"id\" SERIAL NOT NULL,\n  \"night\" text NOT NULL,\n  \"pitchId\" int4 NOT NULL,\n  \"stayId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"StayNight\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"StayNight\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"StayNight\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.StayNight.StayNight_pitchId_night_key",
+    "label": "Add unique constraint on \"StayNight\" (pitchId, night)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "StayNight_pitchId_night_key",
+        "table": "StayNight"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"StayNight_pitchId_night_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "StayNight_pitchId_night_key",
+          "public",
+          "\"public\".\"StayNight\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"StayNight_pitchId_night_key\" on \"StayNight\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"StayNight_pitchId_night_key\"",
+        "sql": "ALTER TABLE \"public\".\"StayNight\" ADD CONSTRAINT \"StayNight_pitchId_night_key\" UNIQUE (\"pitchId\", \"night\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"StayNight_pitchId_night_key\" exists on (pitchId, night)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "StayNight_pitchId_night_key",
+          "public",
+          "\"public\".\"StayNight\"",
+          "u",
+          "[\"pitchId\",\"night\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.StayNight.StayNight_pitchId_idx_41c75646",
+    "label": "Create index \"StayNight_pitchId_idx_41c75646\" on \"StayNight\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "StayNight_pitchId_idx_41c75646",
+        "table": "StayNight"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"StayNight_pitchId_idx_41c75646\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StayNight_pitchId_idx_41c75646\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"StayNight_pitchId_idx_41c75646\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"StayNight_pitchId_idx_41c75646\"",
+        "sql": "CREATE INDEX \"StayNight_pitchId_idx_41c75646\" ON \"public\".\"StayNight\" (\"pitchId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"StayNight_pitchId_idx_41c75646\" exists on \"StayNight\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"StayNight_pitchId_idx_41c75646\"",
+          "i",
+          "I",
+          "\"public\".\"StayNight\"",
+          "btree",
+          "[\"pitchId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.StayNight.StayNight_stayId_idx_54c90e03",
+    "label": "Create index \"StayNight_stayId_idx_54c90e03\" on \"StayNight\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "StayNight_stayId_idx_54c90e03",
+        "table": "StayNight"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"StayNight_stayId_idx_54c90e03\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StayNight_stayId_idx_54c90e03\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"StayNight_stayId_idx_54c90e03\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"StayNight_stayId_idx_54c90e03\"",
+        "sql": "CREATE INDEX \"StayNight_stayId_idx_54c90e03\" ON \"public\".\"StayNight\" (\"stayId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"StayNight_stayId_idx_54c90e03\" exists on \"StayNight\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"StayNight_stayId_idx_54c90e03\"",
+          "i",
+          "I",
+          "\"public\".\"StayNight\"",
+          "btree",
+          "[\"stayId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.StayNight.StayNight_pitchId_fkey",
+    "label": "Add foreign key \"StayNight_pitchId_fkey\" on \"StayNight\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "StayNight_pitchId_fkey",
+        "table": "StayNight"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"StayNight_pitchId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "StayNight_pitchId_fkey",
+          "public",
+          "\"public\".\"StayNight\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"StayNight_pitchId_fkey\" on \"StayNight\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"StayNight_pitchId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"StayNight\"\nADD CONSTRAINT \"StayNight_pitchId_fkey\"\nFOREIGN KEY (\"pitchId\")\nREFERENCES \"public\".\"Pitch\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"StayNight_pitchId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "StayNight_pitchId_fkey",
+          "public",
+          "\"public\".\"StayNight\"",
+          "f",
+          "[\"pitchId\"]",
+          "\"public\".\"Pitch\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.StayNight.StayNight_stayId_fkey",
+    "label": "Add foreign key \"StayNight_stayId_fkey\" on \"StayNight\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "StayNight_stayId_fkey",
+        "table": "StayNight"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"StayNight_stayId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "StayNight_stayId_fkey",
+          "public",
+          "\"public\".\"StayNight\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"StayNight_stayId_fkey\" on \"StayNight\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"StayNight_stayId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"StayNight\"\nADD CONSTRAINT \"StayNight_stayId_fkey\"\nFOREIGN KEY (\"stayId\")\nREFERENCES \"public\".\"Stay\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"StayNight_stayId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "StayNight_stayId_fkey",
+          "public",
+          "\"public\".\"StayNight\"",
+          "f",
+          "[\"stayId\"]",
+          "\"public\".\"Stay\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

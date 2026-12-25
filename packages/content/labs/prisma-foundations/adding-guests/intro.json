@@ -1,0 +1,43 @@
+{
+  "stations": [
+    {
+      "title": "Rosalind",
+      "say": "Copy the guests, nobody twice.",
+      "note": "From the desk at Skylark."
+    },
+    {
+      "title": "Inside cover",
+      "text": "Names and emails, written down as they came.",
+      "note": "Mina came two summers running."
+    },
+    {
+      "title": "Your code",
+      "file": "guests.ts",
+      "mine": true,
+      "gap": "Nowhere to put a guest",
+      "tasks": ["Describe a guest", "Write down one guest", "Copy the cover"]
+    },
+    {
+      "title": "Guests",
+      "rows": [
+        ["Asha", "Rao"],
+        ["Mina", "Okoro"],
+        ["Colm", "Brady"]
+      ],
+      "mark": 1
+    }
+  ],
+  "ticket": {
+    "label": "Mina",
+    "wrong": "on it twice",
+    "why": "Forgotten",
+    "right": "in once"
+  },
+  "captions": [
+    "Rosalind wants the guests from the inside cover of the diary in the database.",
+    "The cover has Mina twice, because nobody looked whether she was there already.",
+    "You describe a guest, write down one, then copy the whole cover at once.",
+    "Mina is in the table once, and the database would turn a second Mina away.",
+    "Whoever rings or stands on the cover goes in, and nobody goes in twice."
+  ]
+}

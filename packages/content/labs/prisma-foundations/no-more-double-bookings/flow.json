@@ -1,0 +1,82 @@
+{
+  "scene": {
+    "nodes": [
+      { "id": "desk", "label": "Desk and gate", "kind": "story" },
+      { "id": "book", "label": "book()", "kind": "function", "mine": true, "fn": "book" },
+      { "id": "move", "label": "move()", "kind": "function", "mine": true, "fn": "move" },
+      { "id": "contract", "label": "contract.prisma", "kind": "file", "mine": true },
+      { "id": "stays", "label": "Stays", "kind": "data" },
+      { "id": "nights", "label": "Nights taken", "kind": "data", "mine": true }
+    ],
+    "edges": [
+      { "from": "desk", "to": "book", "label": "a booking" },
+      { "from": "desk", "to": "move", "label": "a new pitch" },
+      { "from": "book", "to": "stays", "label": "the stay" },
+      { "from": "book", "to": "nights", "label": "its nights" },
+      { "from": "move", "to": "stays", "label": "the stay" },
+      { "from": "move", "to": "nights", "label": "its nights" },
+      { "from": "contract", "to": "nights", "label": "the rule" }
+    ],
+    "note": "Every night of a stay gets a row of its own, and the database lets a pitch have only one row per night."
+  },
+  "tasks": {
+    "nights-taken": {
+      "steps": [
+        {
+          "active": ["stays"],
+          "value": { "kind": "array", "label": "a stay today", "values": ["arrives", "nights", "pitch"] },
+          "note": "A stay says when it starts and how long it is, so nothing in the database shows that two of them overlap."
+        },
+        {
+          "active": ["contract", "nights"],
+          "value": { "kind": "array", "label": "one row", "values": ["night", "pitch", "stay"] },
+          "note": "You describe one row for every night, and which stay it belongs to."
+        },
+        {
+          "active": ["contract", "contract->nights", "nights"],
+          "note": "The rule goes to the database with a migration, and from then on it holds for everybody who books."
+        }
+      ]
+    },
+    "book-a-stay": {
+      "steps": [
+        {
+          "active": ["desk", "desk->book", "book"],
+          "note": "Rosalind and Tomasz each send a booking for the same pitch, in the same moment."
+        },
+        {
+          "active": ["book", "book->stays", "stays", "book->nights", "nights"],
+          "note": "Each booking writes its stay and its nights together, without asking first whether the pitch is free."
+        },
+        {
+          "active": ["nights", "book"],
+          "note": "The database refuses the second one, and everything that booking had written is undone."
+        },
+        {
+          "active": ["book", "desk"],
+          "note": "One guest has the pitch, and the other hears it while they are still on the phone."
+        }
+      ]
+    },
+    "move-a-stay": {
+      "steps": [
+        {
+          "active": ["desk", "desk->move", "move"],
+          "note": "A guest would like another pitch for the same nights."
+        },
+        {
+          "active": ["move", "move->stays", "stays", "move->nights", "nights"],
+          "note": "The stay and all its nights change over together."
+        },
+        {
+          "active": ["nights", "move"],
+          "note": "If somebody has the other pitch on one of the nights, the whole move is undone."
+        },
+        {
+          "active": ["move", "desk"],
+          "note": "The guest is on the new pitch, or still on the old one, and never between the two."
+        }
+      ]
+    }
+  }
+}

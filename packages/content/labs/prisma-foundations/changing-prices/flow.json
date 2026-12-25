@@ -1,0 +1,105 @@
+{
+  "scene": {
+    "nodes": [
+      { "id": "desk", "label": "Rosalind's list", "kind": "story" },
+      { "id": "set", "label": "setPrice()", "kind": "function", "mine": true, "fn": "setPrice" },
+      {
+        "id": "raise",
+        "label": "raisePrices()",
+        "kind": "function",
+        "mine": true,
+        "fn": "raisePrices"
+      },
+      {
+        "id": "close",
+        "label": "closePitch()",
+        "kind": "function",
+        "mine": true,
+        "fn": "closePitch"
+      },
+      {
+        "id": "forget",
+        "label": "forgetGuest()",
+        "kind": "function",
+        "mine": true,
+        "fn": "forgetGuest"
+      },
+      { "id": "pitches", "label": "Pitch table", "kind": "data" },
+      { "id": "guests", "label": "Guest table", "kind": "data" }
+    ],
+    "edges": [
+      { "from": "desk", "to": "set", "label": "Oak" },
+      { "from": "desk", "to": "raise", "label": "the vans" },
+      { "from": "desk", "to": "close", "label": "Stream" },
+      { "from": "desk", "to": "forget", "label": "Colm" },
+      { "from": "set", "to": "pitches", "label": "one row" },
+      { "from": "raise", "to": "pitches", "label": "many rows" },
+      { "from": "close", "to": "pitches", "label": "one row out" },
+      { "from": "forget", "to": "guests", "label": "one row out" }
+    ],
+    "note": "Each line on Rosalind's list becomes one statement that says which rows it means before it touches any."
+  },
+  "tasks": {
+    "set-price": {
+      "steps": [
+        {
+          "active": ["desk", "desk->set", "set"],
+          "note": "Oak has a new picnic table, so Oak alone gets a new price."
+        },
+        {
+          "active": ["set", "set->pitches", "pitches"],
+          "note": "The statement says which pitch it means and what its price is from now on."
+        },
+        {
+          "active": ["set", "desk"],
+          "value": {
+            "kind": "array",
+            "label": "the pitch as it is now",
+            "values": ["id", "name", "kind", "nightPence", "power"]
+          },
+          "note": "The changed pitch comes back to the desk, or the answer that there is no such pitch."
+        }
+      ]
+    },
+    "raise-prices": {
+      "steps": [
+        {
+          "active": ["desk", "desk->raise", "raise"],
+          "note": "Every van pays the same amount more, and each van starts from its own price."
+        },
+        {
+          "active": ["raise", "raise->pitches"],
+          "note": "The sum itself travels to the database, not a list of new prices."
+        },
+        {
+          "active": ["pitches"],
+          "note": "The database works out the new price of each van in one go."
+        },
+        {
+          "active": ["raise", "desk"],
+          "note": "Rosalind hears how many pitches changed, and can see whether that sounds right."
+        }
+      ]
+    },
+    "close-and-forget": {
+      "steps": [
+        {
+          "active": ["desk", "desk->close", "close", "close->pitches", "pitches"],
+          "note": "Stream is under water. Its row goes, and every other pitch stays."
+        },
+        {
+          "active": ["close", "desk"],
+          "note": "The desk hears whether there was such a pitch at all."
+        },
+        {
+          "active": ["desk", "desk->forget", "forget", "forget->guests", "guests"],
+          "note": "Colm asked to be forgotten. That row is found by its email and removed."
+        },
+        {
+          "active": ["forget", "desk"],
+          "note": "The name of the guest comes back one last time, so Rosalind can say goodbye."
+        }
+      ]
+    }
+  }
+}

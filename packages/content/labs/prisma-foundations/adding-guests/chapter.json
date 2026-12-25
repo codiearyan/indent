@@ -1,0 +1,107 @@
+{
+  "id": "adding-guests",
+  "title": "Adding guests",
+  "files": [
+    "src/prisma/contract.prisma",
+    "src/guests.ts",
+    "try.ts",
+    "src/diary.ts",
+    "src/prisma/db.ts"
+  ],
+  "terminal": {
+    "description": "A shell in your workspace. npm run setup makes the tables from your contract, and npm run demo writes down Asha, copies the inside cover and prints the guests.",
+    "suggestedCommand": "npm run setup"
+  },
+  "tasks": [
+    {
+      "id": "guest-model",
+      "title": "Describe a guest",
+      "file": "src/prisma/contract.prisma",
+      "description": "Write the whole model `Guest` at the end of `src/prisma/contract.prisma`:\n\n- `id`: numbered by the database, as in `Pitch`\n- `name`: text. Two guests may have the same name\n- `email`: text, and no two guests share one\n- `phone`: text, which may be missing\n- `createdAt`: the moment the guest was written down, filled in by the database\n\nAll of them but `phone` always have a value. Afterwards run `npx prisma contract emit`.\n\nThe check makes the tables in an empty database and looks at the columns, the rules and the defaults of `Guest`.",
+      "nextSteps": [
+        "Start the model the way `Pitch` starts, with its `id`.",
+        "Add the three texts. Ask of each one: may it be missing, and may two guests share it?",
+        "Give `createdAt` the type for a moment in time, and say what the database fills in.",
+        "Run `npx prisma contract emit`, then `npm run setup`."
+      ],
+      "hints": [
+        "Each line of the list is one field. The lesson has a singer with the same kinds of facts: something unique, something that may be missing, and a moment the database fills in.",
+        "A mark right after the type says that a value may be missing. A rule for uniqueness and a default both start with an `@` and come after the type.",
+        "`phone String?` and `email String @unique`. The last field is a `DateTime` with a `@default(...)`, and the function that gives the present moment goes inside the brackets."
+      ],
+      "docs": [
+        {
+          "title": "Default values in a contract",
+          "url": "https://www.prisma.io/docs/orm/contract-authoring/psl-syntax"
+        },
+        {
+          "title": "Fields and keys in Prisma",
+          "url": "https://www.prisma.io/docs/orm/data-modeling"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "add-guest",
+      "title": "Write down one guest",
+      "file": "src/guests.ts",
+      "description": "Implement `addGuest(guest)` in `src/guests.ts`. It gets `{ name, email, phone }`, adds one row and returns that row as the database has it: with its `id` and `createdAt`, and with `null` for a phone that was not given.\n\nWhen the email is there already, the database refuses the guest. Let that error go on to whoever called, and leave the guest who has the email as they were.\n\nThe check adds guests with and without a phone, compares what you return with the row in the table, and tries an email that is taken.",
+      "nextSteps": [
+        "Find the method that adds one row, and call it on the model from Task 1.",
+        "Give it the fields of the guest.",
+        "Return what it gives back, not the object you were given.",
+        "Run `npm run demo` and look at what is printed for Asha."
+      ],
+      "hints": [
+        "The model you need is under `db.orm.public`, by the name you gave it. The lesson adds one singer to the choir.",
+        "The method that adds a row also gives the finished row back, with everything the database filled in. You only pass on what you know, and a phone you do not know can be left out.",
+        "`return db.orm.public.Guest` followed by `.create(...)` with the guest inside the brackets."
+      ],
+      "docs": [
+        {
+          "title": "Create one record",
+          "url": "https://www.prisma.io/docs/orm/fundamentals/writing-data"
+        },
+        {
+          "title": "create() in the client reference",
+          "url": "https://www.prisma.io/docs/orm/reference/orm-client"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "import-guests",
+      "title": "Copy the inside cover",
+      "file": "src/guests.ts",
+      "description": "Implement `importGuests(list)` in `src/guests.ts`. It gets a list of guests like the one in Task 2, adds those whose email is not in the table yet, and returns how many were new.\n\n- A guest who is there already stays exactly as they are.\n- When an email is in the list twice, the first of the two goes in.\n- An empty list gives `0`.\n- The guests go in with one statement, however long the list is.\n\nThe check imports lists of its own into a table that has guests, and counts the statements you sent.",
+      "nextSteps": [
+        "Find the method that adds a whole list at once.",
+        "Tell it what to do with a row that breaks the unique rule, and which field that rule is about.",
+        "Return the number of rows that went in, not the length of the list.",
+        "Run `npm run demo`. The cover has five lines, and Asha is there before it is copied."
+      ],
+      "hints": [
+        "You do not have to find the known guests yourself. The database checks the email of every row anyway, so the question is only what it should do when it finds one.",
+        "The methods that add a list take a second argument about conflicts. One of them gives back the rows that went in, and another only their number.",
+        "`createAndCount(list, { onConflict: ..., conflictOn: [...] })`. The first says what happens to a row that collides, and the second names the field."
+      ],
+      "docs": [
+        {
+          "title": "Write many records",
+          "url": "https://www.prisma.io/docs/orm/fundamentals/writing-data"
+        },
+        {
+          "title": "INSERT ... ON CONFLICT in PostgreSQL",
+          "url": "https://www.postgresql.org/docs/current/sql-insert.html"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Skipping rows that are there already with ON CONFLICT",
+          "url": "https://www.youtube.com/watch?v=7yscNEvrrew"
+        }
+      ],
+      "points": 10
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "id": "the-season-in-numbers",
+  "title": "The season in numbers",
+  "files": ["src/season.ts", "try.ts", "src/diary.ts", "src/prisma/contract.prisma", "src/prisma/db.ts"],
+  "terminal": {
+    "description": "A shell in your workspace. npm run setup makes the database from the migrations, and npm run demo fills it with the season and prints what your code finds.",
+    "suggestedCommand": "npm run setup"
+  },
+  "tasks": [
+    {
+      "id": "season-totals",
+      "title": "Count the season",
+      "file": "src/season.ts",
+      "description": "Implement `totals()` under `// Task 1` in `src/season.ts`. It returns `{ stays, nights }` for all stays in the database: how many there are, and how many nights they are together.\n\nIn a year without a stay both are 0. The database does the counting: no stay itself travels to your code.\n\nThe check fills in seasons of its own, an empty one among them, and looks at the SQL.",
+      "nextSteps": [
+        "Start from the model that has the nights.",
+        "Ask for both numbers in one question.",
+        "Think of the year in which nobody came.",
+        "Run `npm run demo` and look at the first line."
+      ],
+      "hints": [
+        "You want numbers about all rows, not the rows. The lesson has one method for that, and it takes a function.",
+        "Both numbers fit in the object that function gives back. One of them is null when there is nothing to add up.",
+        "`db.orm.public.Stay.aggregate((all) => ({ stays: all.count(), nights: ... }))`, then return both, with `?? 0` for the one that can be null."
+      ],
+      "docs": [
+        { "title": "aggregate() in Prisma", "url": "https://www.prisma.io/docs/orm/reference/orm-client" },
+        { "title": "PostgreSQL: aggregate functions", "url": "https://www.postgresql.org/docs/current/functions-aggregate.html" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "nights-per-pitch",
+      "title": "Add up the nights of each pitch",
+      "file": "src/season.ts",
+      "description": "Implement `nightsPerPitch()` under `// Task 2` in `src/season.ts`. It returns one line for every pitch, `{ name, nights }`:\n\n- `nights` is the sum over all stays on that pitch\n- a pitch nobody booked is on the list too, with 0\n- the pitch with the most nights comes first, and pitches with the same number follow each other by name\n\nThe database adds up, and it is asked once or twice, not once for each pitch. You may sort the finished list in your code.\n\nThe check has pitches without a stay and pitches with equal nights, and it counts the statements.",
+      "nextSteps": [
+        "Decide where the question starts, so that no pitch goes missing.",
+        "Get the sum of the nights along with each pitch.",
+        "Turn each row into a name and a number.",
+        "Sort the list, then run `npm run demo`."
+      ],
+      "hints": [
+        "Start from the stays and the pitches nobody wanted are gone. Start from the pitches and they are all there.",
+        "`include` can bring a number along instead of a list. For a pitch without stays that number is missing, and the list should say 0.",
+        "`.include('stays', (stay) => stay.sum('nights'))` on `Pitch`, then `map` to `{ name, nights }` with `?? 0`, then a `sort` like the one in the lesson."
+      ],
+      "docs": [
+        { "title": "Counting and adding up a relation", "url": "https://www.prisma.io/docs/orm/reference/orm-client" },
+        { "title": "Array sort()", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "regulars",
+      "title": "Find the regular guests",
+      "file": "src/season.ts",
+      "description": "Implement `regulars(times)` under `// Task 3` in `src/season.ts`. It returns the guests who have at least `times` stays, as `{ name, stays }`: the most stays first, and guests with the same number by name. `times` is 1 or more. When nobody came that often, the list is empty.\n\nThe database groups the stays and leaves out the guests who came less often. It is asked twice at most, however many guests there are.\n\nThe check has guests with exactly `times` stays, and two different guests with the same name.",
+      "nextSteps": [
+        "Put the stays of each guest together.",
+        "Keep only the groups that are large enough, and count them.",
+        "Fetch the names of those guests in one question.",
+        "Join the two by id, sort, and run `npm run demo`."
+      ],
+      "hints": [
+        "The condition is about how many stays a guest has, and that is only known once the stays are grouped.",
+        "Group by the id of the guest. `having` takes the condition, and `gte` means at least. The names are a second question with `in`.",
+        "`Stay.groupBy('guestId').having((group) => group.count().gte(times)).aggregate((group) => ({ stays: group.count() }))`. Then read the guests whose id is in that list, and look each name up by `guestId`."
+      ],
+      "docs": [
+        { "title": "groupBy() and having() in Prisma", "url": "https://www.prisma.io/docs/orm/reference/orm-client" },
+        { "title": "PostgreSQL: GROUP BY and HAVING", "url": "https://www.postgresql.org/docs/current/queries-table-expressions.html" }
+      ],
+      "videos": [
+        { "title": "GROUP BY, and HAVING against WHERE", "url": "https://www.youtube.com/watch?v=nNrgRVIzeHg" }
+      ],
+      "points": 10
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "scene": {
+    "nodes": [
+      { "id": "desk", "label": "Rosalind's desk", "kind": "story" },
+      { "id": "totals", "label": "totals()", "kind": "function", "mine": true, "fn": "totals" },
+      { "id": "pitches", "label": "nightsPerPitch()", "kind": "function", "mine": true, "fn": "nightsPerPitch" },
+      { "id": "regulars", "label": "regulars()", "kind": "function", "mine": true, "fn": "regulars" },
+      { "id": "stays", "label": "All the stays", "kind": "data" },
+      { "id": "names", "label": "Pitches and guests", "kind": "data" }
+    ],
+    "edges": [
+      { "from": "desk", "to": "totals", "label": "how many?" },
+      { "from": "desk", "to": "pitches", "label": "which pitch?" },
+      { "from": "desk", "to": "regulars", "label": "who?" },
+      { "from": "totals", "to": "stays", "label": "count, sum" },
+      { "from": "pitches", "to": "stays", "label": "sum for each" },
+      { "from": "regulars", "to": "stays", "label": "groups" },
+      { "from": "pitches", "to": "names", "label": "every pitch" },
+      { "from": "regulars", "to": "names", "label": "names by id" }
+    ],
+    "note": "The stays never leave the database: your functions ask for numbers about them, and add the names."
+  },
+  "tasks": {
+    "season-totals": {
+      "steps": [
+        {
+          "active": ["desk", "desk->totals", "totals"],
+          "note": "Rosalind wants two numbers for the whole season."
+        },
+        {
+          "active": ["totals", "totals->stays", "stays"],
+          "note": "The database goes through its own stays and counts them there."
+        },
+        {
+          "active": ["totals"],
+          "value": { "kind": "array", "label": "the answer", "values": ["stays", "nights"] },
+          "note": "One small object comes back, also for a year in which nobody came."
+        }
+      ]
+    },
+    "nights-per-pitch": {
+      "steps": [
+        {
+          "active": ["pitches", "pitches->names", "names"],
+          "note": "The question starts from the pitches, so the ones nobody booked are on the list."
+        },
+        {
+          "active": ["pitches", "pitches->stays", "stays"],
+          "note": "For each pitch the database adds up the nights of its stays."
+        },
+        {
+          "active": ["desk->pitches", "desk", "pitches"],
+          "value": { "kind": "array", "label": "one line", "values": ["name", "nights"] },
+          "note": "Rosalind reads from the busiest pitch down to the ones that stood empty."
+        }
+      ]
+    },
+    "regulars": {
+      "steps": [
+        {
+          "active": ["regulars", "regulars->stays", "stays"],
+          "note": "The database puts the stays of each guest on one pile and counts every pile."
+        },
+        {
+          "active": ["stays"],
+          "note": "Piles that are too small are left out before anything travels."
+        },
+        {
+          "active": ["regulars", "regulars->names", "names"],
+          "note": "A pile only knows the id of its guest, so one more question brings the names."
+        },
+        {
+          "active": ["regulars", "desk->regulars", "desk"],
+          "value": { "kind": "array", "label": "one line", "values": ["name", "stays"] },
+          "note": "The list for the Christmas cards is ready."
+        }
+      ]
+    }
+  }
+}

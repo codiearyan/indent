@@ -1,0 +1,43 @@
+{
+  "stations": [
+    {
+      "title": "Tomasz",
+      "say": "What do I need at Stream today?",
+      "note": "He gets the pitches ready."
+    },
+    {
+      "title": "The database",
+      "text": "Knows its price, not what is under it.",
+      "note": "And starting over loses the guests."
+    },
+    {
+      "title": "Your code",
+      "file": "contract.prisma",
+      "mine": true,
+      "gap": "No way to change it safely",
+      "tasks": ["The first migration", "A season for all", "A ground for each"]
+    },
+    {
+      "title": "Tomasz's field",
+      "rows": [
+        ["Oak", "tent"],
+        ["Stream", "van"],
+        ["Fern", "cabin"]
+      ],
+      "mark": 1
+    }
+  ],
+  "ticket": {
+    "label": "Stream",
+    "wrong": "wrong pegs",
+    "why": "A guess",
+    "right": "right pegs"
+  },
+  "captions": [
+    "At Skylark Campsite, Tomasz asks what he has to bring to a pitch called Stream.",
+    "The database does not say, and making it new would lose every guest in it.",
+    "You change the model, and write each change down as a migration.",
+    "Stream says what it stands on, and Tomasz brings the right pegs.",
+    "The model changed twice, and every row that was there is still there."
+  ]
+}

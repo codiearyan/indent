@@ -1,0 +1,80 @@
+{
+  "id": "guests-and-stays",
+  "title": "Guests and their stays",
+  "files": ["src/prisma/contract.prisma", "src/guests.ts", "src/stays.ts", "try.ts", "src/diary.ts", "src/prisma/db.ts"],
+  "terminal": {
+    "description": "A shell in your workspace. npm run setup makes the database from your migrations, npm run demo fills it from the diary and prints what your code reads, and npm run undo throws the newest migration away.",
+    "suggestedCommand": "npm run setup"
+  },
+  "tasks": [
+    {
+      "id": "stay-model",
+      "title": "Describe a stay",
+      "file": "src/prisma/contract.prisma",
+      "description": "Add the model `Stay` to `src/prisma/contract.prisma`. One stay is one guest on one pitch:\n\n- `id`, counted by the database like the others\n- `arrives`: the date as text, such as `2026-08-14`\n- `nights`: a whole number\n- `guestId`, and `guest`: the `Guest` it belongs to\n- `pitchId`, and `pitch`: the `Pitch` it is on\n\nNone of them is optional. `Guest` and `Pitch` each get the other end, a list called `stays`. Bring it to the database with a migration called `stays`, and apply it.\n\nThe check runs your migrations on a database of its own. It tries to write a stay for a guest who is not there, and one on a pitch that is not there.",
+      "nextSteps": [
+        "Write the fields that are plain values first.",
+        "Add the two lines that say what `guestId` and `pitchId` point at.",
+        "Add the list to `Guest` and to `Pitch`.",
+        "Emit, plan and apply, as in the last issue."
+      ],
+      "hints": [
+        "A stay is to a guest what a trip is to a boat in the lesson. It only has two of those, not one.",
+        "Each relation takes three lines: the number and the relation in `Stay`, and the list in the other model. Prisma stops with a message when it finds a list without its other end.",
+        "`guest Guest @relation(fields: [guestId], references: [id])`, the same again for the pitch, and `stays Stay[]` in both other models. Then `npx prisma contract emit`, `npx prisma migration plan --name stays`, `npx prisma db migrate`."
+      ],
+      "docs": [
+        { "title": "Relations in Prisma", "url": "https://www.prisma.io/docs/orm/fundamentals/relations-and-joins" },
+        { "title": "PostgreSQL: foreign keys", "url": "https://www.postgresql.org/docs/current/tutorial-fk.html" }
+      ],
+      "videos": [
+        { "title": "What a foreign key does", "url": "https://www.youtube.com/watch?v=5kiMg7GXAsY" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "guest-card",
+      "title": "Put a guest on one card",
+      "file": "src/guests.ts",
+      "description": "Implement `guestCard(email)` under `// Task 2` in `src/guests.ts`. It returns the guest with that email, with a list `stays` on it:\n\n- the stay that arrives latest comes first\n- each stay has its `arrives` and `nights`, and a `pitch` with nothing but its name: `pitch: { name: 'Oak' }`\n- a guest who never stayed has an empty list\n- an email nobody has gives `null`\n\nThe whole card comes from the database in one statement, however many stays there are. The check counts them, for a guest with nine stays.",
+      "nextSteps": [
+        "Find the guest by email, as one row or null.",
+        "Bring the stays along, and put them in order.",
+        "Bring the pitch along for each stay, with only the field the desk needs.",
+        "Run `npm run demo` and read Mina's card."
+      ],
+      "hints": [
+        "Start from the guest, not from the stays. The relation you wrote in Task 1 leads from one to the other.",
+        "`include` takes a function as its second argument. In there you can sort the stays, and you can `include` once more.",
+        "`.include('stays', (stay) => stay.orderBy(...).include('pitch', (pitch) => pitch.select('name')))`, between the `where` and the method that gives one row or null."
+      ],
+      "docs": [
+        { "title": "Reading related rows with include", "url": "https://www.prisma.io/docs/orm/fundamentals/relations-and-joins" },
+        { "title": "Reading one row or many", "url": "https://www.prisma.io/docs/orm/fundamentals/reading-data" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "first-stay",
+      "title": "Welcome a new guest",
+      "file": "src/stays.ts",
+      "description": "Implement `welcome({ name, email, arrives, nights, pitchId })` under `// Task 3` in `src/stays.ts`. It writes down a new guest and their first stay, and returns the guest with the list `stays`, which has the one stay in it.\n\nWhen the stay cannot be written, for instance because there is no such pitch, the guest is not written either. The error of the database goes on to whoever called `welcome`.\n\nThe check looks at both tables afterwards. It also asks for a pitch that is not there, and makes the database fail while it writes the stay.",
+      "nextSteps": [
+        "Create the guest with a name and an email.",
+        "Describe the first stay inside the same create.",
+        "Make the answer bring the stay along.",
+        "Run `npm run demo`: Tom should not be in the last table."
+      ],
+      "hints": [
+        "Two creates after each other can stop in between. The lesson writes a boat and its first trip in one.",
+        "In the data of the guest, `stays` takes a function. It gets the relation, and creates a list with one stay, without a `guestId`.",
+        "`db.orm.public.Guest.include('stays').create({ name, email, stays: (stay) => stay.create([{ ... }]) })`, with the three facts about the stay in the inner object."
+      ],
+      "docs": [
+        { "title": "Creating a row and its related rows", "url": "https://www.prisma.io/docs/orm/fundamentals/writing-data" },
+        { "title": "PostgreSQL: all or nothing", "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html" }
+      ],
+      "points": 10
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "scene": {
+    "nodes": [
+      { "id": "website", "label": "Website and phone", "kind": "story" },
+      { "id": "app", "label": "app.ts", "kind": "file", "mine": true },
+      { "id": "pitches", "label": "pitches.ts", "kind": "file" },
+      { "id": "book", "label": "book()", "kind": "function", "fn": "book" },
+      { "id": "cancel", "label": "cancel()", "kind": "function", "mine": true, "fn": "cancel" },
+      { "id": "diary", "label": "Skylark's diary", "kind": "data" }
+    ],
+    "edges": [
+      { "from": "website", "to": "app", "label": "a request" },
+      { "from": "app", "to": "pitches", "label": "filters" },
+      { "from": "app", "to": "book", "label": "a booking" },
+      { "from": "app", "to": "cancel", "label": "a stay" },
+      { "from": "pitches", "to": "diary" },
+      { "from": "book", "to": "diary" },
+      { "from": "cancel", "to": "diary" }
+    ],
+    "note": "Everybody outside talks to your routes, and only your routes talk to the diary."
+  },
+  "tasks": {
+    "ask-for-pitches": {
+      "steps": [
+        {
+          "active": ["website", "website->app", "app"],
+          "value": { "kind": "array", "label": "in the address", "values": ["kind", "maxNightPence", "power"] },
+          "note": "The website asks for pitches, and what it is looking for arrives as text."
+        },
+        {
+          "active": ["app"],
+          "note": "Your route looks at each filter, and sends back the ones that make no sense."
+        },
+        {
+          "active": ["app", "app->pitches", "pitches", "pitches->diary", "diary"],
+          "note": "What is left goes to the query as real values."
+        },
+        {
+          "active": ["app", "website"],
+          "note": "The website gets the pitches, or a short answer it can work with."
+        }
+      ]
+    },
+    "take-a-booking": {
+      "steps": [
+        {
+          "active": ["website", "website->app", "app"],
+          "value": { "kind": "array", "label": "the body", "values": ["guestId", "pitchId", "arrives", "nights"] },
+          "note": "Somebody fills in the form on the website and presses Book."
+        },
+        {
+          "active": ["app"],
+          "note": "Your route checks the fields before the diary hears of them."
+        },
+        {
+          "active": ["app", "app->book", "book", "book->diary", "diary"],
+          "note": "The booking goes to the function from the last issue, and the database has the last word."
+        },
+        {
+          "active": ["app", "website"],
+          "note": "Each way it can end has a status of its own, so the form knows what to say."
+        }
+      ]
+    },
+    "cancel-and-errors": {
+      "steps": [
+        {
+          "active": ["website", "website->app", "app"],
+          "note": "Tomasz stands in the field and cancels a stay on the phone."
+        },
+        {
+          "active": ["app", "app->cancel", "cancel", "cancel->diary", "diary"],
+          "note": "The stay and its nights leave the diary together, and the pitch is free again."
+        },
+        {
+          "active": ["diary", "app"],
+          "note": "If the database fails on the way, the error ends up in one place in your app."
+        },
+        {
+          "active": ["app", "website"],
+          "note": "You can read what broke, and the person outside only hears that something did."
+        }
+      ]
+    }
+  }
+}

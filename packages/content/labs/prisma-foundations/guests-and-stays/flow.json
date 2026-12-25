@@ -1,0 +1,75 @@
+{
+  "scene": {
+    "nodes": [
+      { "id": "phone", "label": "Phone at the desk", "kind": "story" },
+      { "id": "contract", "label": "contract.prisma", "kind": "file", "mine": true },
+      { "id": "card", "label": "guestCard()", "kind": "function", "mine": true, "fn": "guestCard" },
+      { "id": "welcome", "label": "welcome()", "kind": "function", "mine": true, "fn": "welcome" },
+      { "id": "guests", "label": "Guests", "kind": "data" },
+      { "id": "stays", "label": "Stays", "kind": "data" },
+      { "id": "pitches", "label": "Pitches", "kind": "data" }
+    ],
+    "edges": [
+      { "from": "phone", "to": "card", "label": "email" },
+      { "from": "phone", "to": "welcome", "label": "first booking" },
+      { "from": "contract", "to": "stays", "label": "migration" },
+      { "from": "card", "to": "guests", "label": "one question" },
+      { "from": "welcome", "to": "guests", "label": "new guest" },
+      { "from": "guests", "to": "stays", "label": "has many" },
+      { "from": "stays", "to": "pitches", "label": "is on" }
+    ],
+    "note": "A stay points at a guest and at a pitch, so one question can follow the lines from a guest to every pitch they slept on."
+  },
+  "tasks": {
+    "stay-model": {
+      "steps": [
+        {
+          "active": ["contract", "contract->stays", "stays"],
+          "value": { "kind": "array", "label": "one stay", "values": ["arrives", "nights", "guestId", "pitchId"] },
+          "note": "A stay is a row of its own, with two plain facts and two numbers that point somewhere."
+        },
+        {
+          "active": ["guests", "guests->stays", "stays"],
+          "note": "One number says which guest it belongs to, and the database refuses one that belongs to nobody."
+        },
+        {
+          "active": ["stays", "stays->pitches", "pitches"],
+          "note": "The other says which pitch it is on, and that pitch has to be there too."
+        }
+      ]
+    },
+    "guest-card": {
+      "steps": [
+        {
+          "active": ["phone", "phone->card", "card"],
+          "note": "Mina rings, and Rosalind types her email."
+        },
+        {
+          "active": ["card", "card->guests", "guests", "guests->stays", "stays", "stays->pitches", "pitches"],
+          "note": "One question finds the guest and follows the relations to the stays and to their pitches."
+        },
+        {
+          "active": ["card"],
+          "value": { "kind": "array", "label": "the card", "values": ["guest", "stays", "pitch of each stay"] },
+          "note": "Everything comes back as one object, with the latest stay on top."
+        }
+      ]
+    },
+    "first-stay": {
+      "steps": [
+        {
+          "active": ["phone", "phone->welcome", "welcome"],
+          "note": "Somebody new rings and wants to book at once."
+        },
+        {
+          "active": ["welcome", "welcome->guests", "guests", "guests->stays", "stays"],
+          "note": "The guest and the stay are sent as one unit, and the stay gets the id of the new guest."
+        },
+        {
+          "active": ["stays", "stays->pitches", "pitches"],
+          "note": "When the pitch is not there, the stay is refused and the guest is taken back with it."
+        }
+      ]
+    }
+  }
+}
