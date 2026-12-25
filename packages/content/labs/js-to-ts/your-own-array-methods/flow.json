@@ -1,0 +1,311 @@
+{
+  "scene": {
+    "nodes": [
+      {
+        "id": "list",
+        "label": "A list of anything",
+        "kind": "data"
+      },
+      {
+        "id": "filter",
+        "label": "filterList()",
+        "kind": "function",
+        "mine": true,
+        "fn": "filterList"
+      },
+      {
+        "id": "map",
+        "label": "mapList()",
+        "kind": "function",
+        "mine": true,
+        "fn": "mapList"
+      },
+      {
+        "id": "find",
+        "label": "findItem()",
+        "kind": "function",
+        "mine": true,
+        "fn": "findItem"
+      },
+      {
+        "id": "reduce",
+        "label": "reduceList()",
+        "kind": "function",
+        "mine": true,
+        "fn": "reduceList"
+      },
+      {
+        "id": "compact",
+        "label": "compact()",
+        "kind": "function",
+        "mine": true,
+        "fn": "compact"
+      },
+      {
+        "id": "door",
+        "label": "List on the door",
+        "kind": "story"
+      }
+    ],
+    "edges": [
+      {
+        "from": "list",
+        "to": "filter",
+        "label": "items"
+      },
+      {
+        "from": "list",
+        "to": "map",
+        "label": "items"
+      },
+      {
+        "from": "list",
+        "to": "find",
+        "label": "items"
+      },
+      {
+        "from": "list",
+        "to": "reduce",
+        "label": "items"
+      },
+      {
+        "from": "list",
+        "to": "compact",
+        "label": "items, gaps"
+      },
+      {
+        "from": "filter",
+        "to": "door",
+        "label": "fewer items"
+      },
+      {
+        "from": "map",
+        "to": "door",
+        "label": "new items"
+      },
+      {
+        "from": "find",
+        "to": "door",
+        "label": "one item"
+      },
+      {
+        "from": "reduce",
+        "to": "door",
+        "label": "one value"
+      },
+      {
+        "from": "compact",
+        "to": "door",
+        "label": "no gaps"
+      }
+    ],
+    "note": "Each helper takes a list of anything, and the compiler still knows what is in it when it comes out."
+  },
+  "tasks": {
+    "filter-list": {
+      "steps": [
+        {
+          "active": ["list", "list->filter"],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "list",
+                "value": "sightings"
+              },
+              {
+                "key": "keep",
+                "value": "sighting to yes or no"
+              }
+            ]
+          },
+          "note": "Nerys wants only the long looks from tonight's sightings, and a question decides which ones those are."
+        },
+        {
+          "active": ["filter"],
+          "note": "The question is asked about each sighting in turn. The same helper works for bookings and for plain numbers."
+        },
+        {
+          "active": ["filter", "filter->door", "door"],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "result",
+                "value": "list of sightings"
+              }
+            ]
+          },
+          "note": "A list of sightings comes out, even when there is nothing to put in it."
+        }
+      ]
+    },
+    "map-list": {
+      "steps": [
+        {
+          "active": ["list", "list->map"],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "list",
+                "value": "sightings"
+              },
+              {
+                "key": "change",
+                "value": "sighting, position to text"
+              }
+            ]
+          },
+          "note": "The door needs one numbered line for every sighting."
+        },
+        {
+          "active": ["map"],
+          "note": "Each sighting is turned into its line. The position goes along as a number, so it can be counted with."
+        },
+        {
+          "active": ["map", "map->door", "door"],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "result",
+                "value": "list of text"
+              }
+            ]
+          },
+          "note": "What comes out holds lines of text, not sightings any more."
+        }
+      ]
+    },
+    "find-item": {
+      "steps": [
+        {
+          "active": ["list", "list->find"],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "list",
+                "value": "cloud readings"
+              },
+              {
+                "key": "test",
+                "value": "reading to yes or no"
+              }
+            ]
+          },
+          "note": "Odalys asks which cloud reading was the first clear one."
+        },
+        {
+          "active": ["find"],
+          "note": "The readings are tried from the front, and the first one that passes is the answer, whatever its value."
+        },
+        {
+          "active": ["find", "find->door", "door"],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "result",
+                "value": "a reading, or undefined"
+              }
+            ]
+          },
+          "note": "Some nights nothing passes, and the type says so, which means nobody forgets to ask."
+        }
+      ]
+    },
+    "reduce-list": {
+      "steps": [
+        {
+          "active": ["list", "list->reduce"],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "list",
+                "value": "sightings"
+              },
+              {
+                "key": "combine",
+                "value": "so far, sighting to new so far"
+              },
+              {
+                "key": "start",
+                "value": "number"
+              }
+            ]
+          },
+          "note": "Three sightings go in, together with the value to start from."
+        },
+        {
+          "active": ["reduce"],
+          "note": "Each sighting is combined with the result so far, and what comes of that goes on to the next."
+        },
+        {
+          "active": ["reduce", "reduce->door", "door"],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "result",
+                "value": "number"
+              }
+            ]
+          },
+          "note": "One value is left. It has the type of the start, not of the sightings."
+        }
+      ]
+    },
+    "compact": {
+      "trace": {
+        "file": "src/arrays.ts",
+        "call": "compact",
+        "args": [[40, null, 0, 15]]
+      },
+      "steps": [
+        {
+          "active": ["list", "list->compact"],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "list",
+                "value": "numbers, null, undefined"
+              }
+            ]
+          },
+          "note": "The cloud sensor sent four readings, and one of them never arrived."
+        },
+        {
+          "active": ["compact"],
+          "note": "Each item is asked whether it is there at all. That is not the same as asking whether it is zero."
+        },
+        {
+          "active": ["compact", "compact->door", "door"],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "result",
+                "value": "list of numbers"
+              }
+            ]
+          },
+          "note": "Only real readings are left, and the type says so too."
+        }
+      ]
+    }
+  }
+}

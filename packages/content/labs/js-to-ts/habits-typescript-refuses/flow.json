@@ -1,0 +1,331 @@
+{
+  "scene": {
+    "nodes": [
+      {
+        "id": "nerys",
+        "label": "Nerys at the desk",
+        "kind": "story"
+      },
+      {
+        "id": "card",
+        "label": "makeCard()",
+        "kind": "function",
+        "mine": true,
+        "fn": "makeCard"
+      },
+      {
+        "id": "sign",
+        "label": "rowSign()",
+        "kind": "function",
+        "mine": true,
+        "fn": "rowSign"
+      },
+      {
+        "id": "row",
+        "label": "findRow()",
+        "kind": "function",
+        "mine": true,
+        "fn": "findRow"
+      },
+      {
+        "id": "price",
+        "label": "priceOf()",
+        "kind": "function",
+        "mine": true,
+        "fn": "priceOf"
+      },
+      {
+        "id": "date",
+        "label": "toDateText()",
+        "kind": "function",
+        "mine": true,
+        "fn": "toDateText"
+      },
+      {
+        "id": "visitors",
+        "label": "Visitors",
+        "kind": "story"
+      }
+    ],
+    "edges": [
+      {
+        "from": "nerys",
+        "to": "card",
+        "label": "telescope"
+      },
+      {
+        "from": "nerys",
+        "to": "sign",
+        "label": "rows, name"
+      },
+      {
+        "from": "nerys",
+        "to": "price",
+        "label": "ticket, seats"
+      },
+      {
+        "from": "nerys",
+        "to": "date",
+        "label": "any date"
+      },
+      {
+        "from": "sign",
+        "to": "row",
+        "label": "rows, name"
+      },
+      {
+        "from": "card",
+        "to": "visitors",
+        "label": "card"
+      },
+      {
+        "from": "sign",
+        "to": "visitors",
+        "label": "sign"
+      },
+      {
+        "from": "price",
+        "to": "visitors",
+        "label": "price"
+      },
+      {
+        "from": "date",
+        "to": "visitors",
+        "label": "day"
+      }
+    ],
+    "note": "Each helper used to accept anything and guess. Now a misspelt ticket or a missing row is dealt with before a visitor sees it."
+  },
+  "tasks": {
+    "make-card": {
+      "trace": {
+        "file": "src/habits.ts",
+        "call": "makeCard",
+        "args": [
+          {
+            "id": "T-1",
+            "name": "Old Brass",
+            "apertureMm": 200
+          }
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "nerys",
+            "nerys->card"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "a telescope",
+            "entries": [
+              {
+                "key": "id",
+                "value": "text"
+              },
+              {
+                "key": "name",
+                "value": "text"
+              },
+              {
+                "key": "apertureMm",
+                "value": "number"
+              }
+            ]
+          },
+          "note": "Old Brass needs a card to stand next to it."
+        },
+        {
+          "active": [
+            "card"
+          ],
+          "note": "The card is made in one go with everything every card has. Only the note may come later."
+        },
+        {
+          "active": [
+            "card",
+            "card->visitors",
+            "visitors"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "a card",
+            "entries": [
+              {
+                "key": "title",
+                "value": "text"
+              },
+              {
+                "key": "size",
+                "value": "text"
+              },
+              {
+                "key": "note",
+                "value": "text, or missing"
+              }
+            ]
+          },
+          "note": "A finished card stands by the telescope. One without a size would not have compiled."
+        }
+      ]
+    },
+    "find-row": {
+      "trace": {
+        "file": "src/habits.ts",
+        "call": "rowSign",
+        "args": [
+          [
+            "Ada Fenn",
+            "Ivo Marsh",
+            "Tove Lind"
+          ],
+          "Bram Oake"
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "nerys",
+            "nerys->sign",
+            "sign"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "rows",
+                "value": "a list of names"
+              },
+              {
+                "key": "name",
+                "value": "text"
+              }
+            ]
+          },
+          "note": "Bram Oake asks where to sit. Bram has not booked."
+        },
+        {
+          "active": [
+            "sign",
+            "sign->row",
+            "row"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "row",
+                "value": "number, or undefined"
+              }
+            ]
+          },
+          "note": "The sign asks for the place of the name in the list."
+        },
+        {
+          "active": [
+            "sign"
+          ],
+          "note": "There may be no row, so the compiler wants that answered before anything is added to it."
+        },
+        {
+          "active": [
+            "sign",
+            "sign->visitors",
+            "visitors"
+          ],
+          "note": "Every visitor gets a sign that is true, with a row or without one."
+        }
+      ]
+    },
+    "price-of": {
+      "trace": {
+        "file": "src/habits.ts",
+        "call": "priceOf",
+        "args": [
+          "student",
+          2
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "nerys",
+            "nerys->price"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "ticket",
+                "value": "a kind in PRICES"
+              },
+              {
+                "key": "seats",
+                "value": "number"
+              }
+            ]
+          },
+          "note": "Nerys sells two student tickets. The kind has to be one from the price table."
+        },
+        {
+          "active": [
+            "price"
+          ],
+          "note": "The type of a ticket is read from the table, so the table is the only list of kinds there is."
+        },
+        {
+          "active": [
+            "price",
+            "price->visitors",
+            "visitors"
+          ],
+          "note": "The visitor pays the right price. A misspelt ticket never gets this far."
+        }
+      ]
+    },
+    "to-date-text": {
+      "trace": {
+        "file": "src/habits.ts",
+        "call": "toDateText",
+        "args": [
+          "2027-03-14T19:30"
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "nerys",
+            "nerys->date"
+          ],
+          "value": {
+            "kind": "array",
+            "label": "what goes in",
+            "values": [
+              "text",
+              "number",
+              "Date"
+            ]
+          },
+          "note": "A date comes in, and it may be any of three kinds."
+        },
+        {
+          "active": [
+            "date"
+          ],
+          "note": "The function asks what kind it has, and the compiler knows the kind in each branch."
+        },
+        {
+          "active": [
+            "date",
+            "date->visitors",
+            "visitors"
+          ],
+          "note": "The day goes on the ticket, written the same way every time."
+        }
+      ]
+    }
+  }
+}

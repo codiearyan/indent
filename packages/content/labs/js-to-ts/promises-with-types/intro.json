@@ -1,0 +1,56 @@
+{
+  "stations": [
+    {
+      "title": "Odalys",
+      "say": "Why was the dome still closed?",
+      "note": "Forty people were standing there."
+    },
+    {
+      "title": "Wystan's helpers",
+      "text": "They wait for the motor. Wystan says so."
+    },
+    {
+      "title": "Your helpers",
+      "file": "later.ts",
+      "mine": true,
+      "gap": "Failures nobody hears about",
+      "tasks": [
+        "Wait for a while",
+        "Give up on slow work",
+        "Try again",
+        "Wait for all of them"
+      ]
+    },
+    {
+      "title": "Foyer sign",
+      "rows": [
+        [
+          "Dome",
+          "open"
+        ],
+        [
+          "Camera",
+          "sharp"
+        ],
+        [
+          "Old Brass",
+          "no power"
+        ]
+      ],
+      "mark": 0
+    }
+  ],
+  "ticket": {
+    "label": "Dome",
+    "wrong": "still closed",
+    "why": "No waiting",
+    "right": "really open"
+  },
+  "captions": [
+    "The sign at Merrowdale says the dome is open, and Odalys finds forty people outside.",
+    "The helper never waited for the motor, and nothing on the hill said so.",
+    "You write each helper so its promise says what it brings, and fails out loud.",
+    "Now the sign waits for the motor, and a camera that is stuck gets reported.",
+    "Good news and bad news both come down the hill."
+  ]
+}

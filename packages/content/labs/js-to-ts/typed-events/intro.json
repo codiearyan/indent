@@ -1,0 +1,56 @@
+{
+  "stations": [
+    {
+      "title": "Nerys",
+      "say": "Why did nobody tell me about clouds?",
+      "note": "She sold tickets to look at fog."
+    },
+    {
+      "title": "The hill",
+      "text": "Wystan knows first, and shouts downhill."
+    },
+    {
+      "title": "Your emitter",
+      "mine": true,
+      "file": "emitter.ts",
+      "gap": "Nobody passes it on",
+      "tasks": [
+        "Tell the listeners",
+        "Build the emitter",
+        "Hear once, or wait",
+        "Listen to many"
+      ]
+    },
+    {
+      "title": "Who listens",
+      "rows": [
+        [
+          "Front desk",
+          "clouds"
+        ],
+        [
+          "Dome",
+          "sighting"
+        ],
+        [
+          "Gate",
+          "closing"
+        ]
+      ],
+      "mark": 0
+    }
+  ],
+  "ticket": {
+    "label": "Clouds",
+    "wrong": "never heard",
+    "why": "Only a shout",
+    "right": "heard at once"
+  },
+  "captions": [
+    "At Merrowdale the clouds rolled in at ten, and the front desk went on selling tickets.",
+    "Wystan knew first. His way of telling people is to shout down the hill.",
+    "You build an emitter: things are announced by name, with data that fits.",
+    "Clouds are announced once, and everybody who listens for clouds hears it.",
+    "Nerys knows in time, and an event with a wrong name is refused before the night starts."
+  ]
+}

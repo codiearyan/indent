@@ -1,0 +1,56 @@
+{
+  "stations": [
+    {
+      "title": "Nerys",
+      "say": "Where did my good bookings go?",
+      "note": "One of twelve had no name."
+    },
+    {
+      "title": "Booking list",
+      "text": "One bad booking throws, and the list stops."
+    },
+    {
+      "title": "Your code",
+      "file": "results.ts",
+      "mine": true,
+      "gap": "Bad news stops everything",
+      "tasks": [
+        "Good or bad news",
+        "A value either way",
+        "Read a booking",
+        "Follow a telescope"
+      ]
+    },
+    {
+      "title": "Night board",
+      "rows": [
+        [
+          "Bookings",
+          "11 kept"
+        ],
+        [
+          "Without a name",
+          "1"
+        ],
+        [
+          "Old Brass",
+          "parked"
+        ]
+      ],
+      "mark": 0
+    }
+  ],
+  "ticket": {
+    "label": "12 bookings",
+    "wrong": "all lost",
+    "why": "One throw",
+    "right": "11 kept"
+  },
+  "captions": [
+    "Twelve bookings reach Merrowdale, and Nerys cannot find a single one on the board.",
+    "One of them had no name, the helper threw an error, and the rest went with it.",
+    "You start from an empty file, types first, and make bad news a value like any other.",
+    "Eleven bookings are on the board, and the twelfth says what is wrong with it.",
+    "And Old Brass is parked, so the board says parked."
+  ]
+}

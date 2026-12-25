@@ -1,0 +1,321 @@
+{
+  "scene": {
+    "nodes": [
+      {
+        "id": "dome",
+        "label": "Dome and camera",
+        "kind": "story"
+      },
+      {
+        "id": "sleep",
+        "label": "sleep()",
+        "kind": "function",
+        "mine": true,
+        "fn": "sleep"
+      },
+      {
+        "id": "limit",
+        "label": "withTimeout()",
+        "kind": "function",
+        "mine": true,
+        "fn": "withTimeout"
+      },
+      {
+        "id": "retry",
+        "label": "retry()",
+        "kind": "function",
+        "mine": true,
+        "fn": "retry"
+      },
+      {
+        "id": "settle",
+        "label": "settleAll()",
+        "kind": "function",
+        "mine": true,
+        "fn": "settleAll"
+      },
+      {
+        "id": "sign",
+        "label": "Foyer sign",
+        "kind": "story"
+      }
+    ],
+    "edges": [
+      {
+        "from": "dome",
+        "to": "sleep",
+        "label": "motor time"
+      },
+      {
+        "from": "dome",
+        "to": "limit",
+        "label": "one promise"
+      },
+      {
+        "from": "dome",
+        "to": "retry",
+        "label": "a way to ask"
+      },
+      {
+        "from": "dome",
+        "to": "settle",
+        "label": "many promises"
+      },
+      {
+        "from": "limit",
+        "to": "sleep",
+        "label": "the limit"
+      },
+      {
+        "from": "sleep",
+        "to": "sign",
+        "label": "time is over"
+      },
+      {
+        "from": "limit",
+        "to": "sign",
+        "label": "photo or error"
+      },
+      {
+        "from": "retry",
+        "to": "sign",
+        "label": "photo or error"
+      },
+      {
+        "from": "settle",
+        "to": "sign",
+        "label": "one line each"
+      }
+    ],
+    "note": "Each helper says what its promise brings, and a failure on the hill reaches the foyer instead of getting lost."
+  },
+  "tasks": {
+    "sleep": {
+      "trace": {
+        "file": "src/later.ts",
+        "call": "sleep",
+        "args": [
+          50
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "dome",
+            "dome->sleep"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "ms",
+                "value": "number"
+              }
+            ]
+          },
+          "note": "The motor needs a while to open the dome, and the sign should wait that long."
+        },
+        {
+          "active": [
+            "sleep"
+          ],
+          "note": "A promise goes back right away. It is fulfilled only when the timer goes off."
+        },
+        {
+          "active": [
+            "sleep",
+            "sleep->sign",
+            "sign"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "promise brings",
+                "value": "nothing"
+              }
+            ]
+          },
+          "note": "The time is over, and that is all the promise says. Now the sign may say the dome is open."
+        }
+      ]
+    },
+    "with-timeout": {
+      "steps": [
+        {
+          "active": [
+            "dome",
+            "dome->limit"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "work",
+                "value": "promise of anything"
+              },
+              {
+                "key": "ms",
+                "value": "number"
+              }
+            ]
+          },
+          "note": "The camera is taking a photo. It may be done soon, or never."
+        },
+        {
+          "active": [
+            "limit",
+            "limit->sleep",
+            "sleep"
+          ],
+          "note": "The limit starts to run at the same moment as the wait for the photo."
+        },
+        {
+          "active": [
+            "limit",
+            "limit->sign",
+            "sign"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "promise brings",
+                "value": "the same kind of value"
+              }
+            ]
+          },
+          "note": "When the photo is first, its value goes through with the type it had."
+        },
+        {
+          "active": [
+            "limit",
+            "limit->sign",
+            "sign"
+          ],
+          "note": "When the limit is first, the promise fails, so nobody takes a warning for a photo."
+        }
+      ]
+    },
+    "retry": {
+      "steps": [
+        {
+          "active": [
+            "dome",
+            "dome->retry"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "work",
+                "value": "function that gives a promise"
+              },
+              {
+                "key": "tries",
+                "value": "number"
+              }
+            ]
+          },
+          "note": "Clouds come and go, so the camera hands over a way to ask for a photo, not a photo."
+        },
+        {
+          "active": [
+            "retry"
+          ],
+          "note": "The work is started and waited for. When it fails, what was thrown is kept, and the next try starts."
+        },
+        {
+          "active": [
+            "retry",
+            "retry->sign",
+            "sign"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "promise brings",
+                "value": "what the work brings"
+              }
+            ]
+          },
+          "note": "The first photo that works goes to the sign, and the asking stops."
+        },
+        {
+          "active": [
+            "retry",
+            "retry->sign",
+            "sign"
+          ],
+          "note": "When the tries are used up, the last failure goes out, so the foyer knows."
+        }
+      ]
+    },
+    "settle-all": {
+      "steps": [
+        {
+          "active": [
+            "dome",
+            "dome->settle"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "works",
+                "value": "list of promises"
+              }
+            ]
+          },
+          "note": "Every telescope reports at the end of the night, each in its own time."
+        },
+        {
+          "active": [
+            "settle"
+          ],
+          "note": "All of them are listened to at once. One that fails does not stop the others."
+        },
+        {
+          "active": [
+            "settle"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "one result",
+            "entries": [
+              {
+                "key": "state",
+                "value": "done or failed"
+              },
+              {
+                "key": "value",
+                "value": "only when done"
+              },
+              {
+                "key": "reason",
+                "value": "only when failed"
+              }
+            ]
+          },
+          "note": "Each ending becomes one of two shapes, told apart by its state."
+        },
+        {
+          "active": [
+            "settle",
+            "settle->sign",
+            "sign"
+          ],
+          "note": "The sign gets one result for every telescope, in the order they were asked."
+        }
+      ]
+    }
+  }
+}

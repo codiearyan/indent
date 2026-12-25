@@ -354,6 +354,41 @@ const repos: { labId: string; expected: string[] }[] = [
       'proof-escape/reproduce',
       'leaky-log/reproduce'
     ]
+  },
+  {
+    labId: 'js-to-ts',
+    expected: [
+      'first-rewrite/minutes-text',
+      'first-rewrite/slug',
+      'first-rewrite/clamp',
+      'first-rewrite/clear-sky',
+      'optional-and-rest/shorten',
+      'optional-and-rest/greeting',
+      'optional-and-rest/average',
+      'optional-and-rest/ticket-line',
+      'objects-in-and-out/booking-line',
+      'objects-in-and-out/add-seats',
+      'objects-in-and-out/contact',
+      'objects-in-and-out/night-totals',
+      'lists-and-callbacks/total-minutes',
+      'lists-and-callbacks/brightest',
+      'lists-and-callbacks/minutes-by-observer',
+      'habits-typescript-refuses/make-card',
+      'habits-typescript-refuses/find-row',
+      'habits-typescript-refuses/price-of',
+      'habits-typescript-refuses/to-date-text',
+      'your-own-array-methods/compact',
+      'grouping/group-by',
+      'keys-and-fields/pluck',
+      'keys-and-fields/sort-by',
+      'keys-and-fields/pick-fields',
+      'keys-and-fields/omit-fields',
+      'promises-with-types/sleep',
+      'results-and-states/result-type',
+      'results-and-states/value-or',
+      'results-and-states/read-booking',
+      'results-and-states/telescope-state'
+    ]
   }
 ]
 

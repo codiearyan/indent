@@ -1,0 +1,324 @@
+{
+  "scene": {
+    "nodes": [
+      {
+        "id": "nerys",
+        "label": "Nerys at the desk",
+        "kind": "story"
+      },
+      {
+        "id": "shorten",
+        "label": "shorten()",
+        "kind": "function",
+        "mine": true,
+        "fn": "shorten"
+      },
+      {
+        "id": "greeting",
+        "label": "greeting()",
+        "kind": "function",
+        "mine": true,
+        "fn": "greeting"
+      },
+      {
+        "id": "average",
+        "label": "average()",
+        "kind": "function",
+        "mine": true,
+        "fn": "average"
+      },
+      {
+        "id": "ticket",
+        "label": "ticketLine()",
+        "kind": "function",
+        "mine": true,
+        "fn": "ticketLine"
+      },
+      {
+        "id": "door",
+        "label": "Signs at the door",
+        "kind": "story"
+      },
+      {
+        "id": "visitor",
+        "label": "Visitor",
+        "kind": "story"
+      }
+    ],
+    "edges": [
+      {
+        "from": "nerys",
+        "to": "shorten",
+        "label": "title, width?"
+      },
+      {
+        "from": "nerys",
+        "to": "greeting",
+        "label": "name, title?"
+      },
+      {
+        "from": "nerys",
+        "to": "average",
+        "label": "readings"
+      },
+      {
+        "from": "nerys",
+        "to": "ticket",
+        "label": "name, options?"
+      },
+      {
+        "from": "shorten",
+        "to": "door",
+        "label": "short title"
+      },
+      {
+        "from": "greeting",
+        "to": "door",
+        "label": "greeting"
+      },
+      {
+        "from": "average",
+        "to": "door",
+        "label": "seeing"
+      },
+      {
+        "from": "ticket",
+        "to": "visitor",
+        "label": "ticket"
+      }
+    ],
+    "note": "Each helper says what a call may leave out, and what it does when something is not there."
+  },
+  "tasks": {
+    "shorten": {
+      "trace": {
+        "file": "src/signs.ts",
+        "call": "shorten",
+        "args": [
+          "The moons of Jupiter, all four"
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "nerys",
+            "nerys->shorten"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "text",
+                "value": "text"
+              },
+              {
+                "key": "most",
+                "value": "number, or left out"
+              }
+            ]
+          },
+          "note": "Nerys gives a long title and says nothing about the width."
+        },
+        {
+          "active": [
+            "shorten"
+          ],
+          "note": "The function has a usual width of its own, so the call is allowed and there is always a number to cut by."
+        },
+        {
+          "active": [
+            "shorten",
+            "shorten->door",
+            "door"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "title",
+                "value": "text"
+              }
+            ]
+          },
+          "note": "A title that fits goes on the sign."
+        }
+      ]
+    },
+    "greeting": {
+      "trace": {
+        "file": "src/signs.ts",
+        "call": "greeting",
+        "args": [
+          "Ada Fenn"
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "nerys",
+            "nerys->greeting"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "name",
+                "value": "text"
+              },
+              {
+                "key": "title",
+                "value": "text, or left out"
+              }
+            ]
+          },
+          "note": "Ada Fenn left the box for a title empty, as most visitors do."
+        },
+        {
+          "active": [
+            "greeting"
+          ],
+          "note": "The title may be missing, so the compiler wants that settled before the title is used."
+        },
+        {
+          "active": [
+            "greeting",
+            "greeting->door",
+            "door"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "greeting",
+                "value": "text"
+              }
+            ]
+          },
+          "note": "The board greets the visitor, with or without a title."
+        }
+      ]
+    },
+    "average": {
+      "trace": {
+        "file": "src/signs.ts",
+        "call": "average",
+        "args": [
+          3,
+          4,
+          5
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "nerys",
+            "nerys->average"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "readings",
+                "value": "any number of numbers"
+              }
+            ]
+          },
+          "note": "Three people wrote down how steady the sky was. Another night it may be nine, or nobody."
+        },
+        {
+          "active": [
+            "average"
+          ],
+          "note": "All the readings arrive together in one list, however many there are."
+        },
+        {
+          "active": [
+            "average",
+            "average->door",
+            "door"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "average",
+                "value": "number, or nothing"
+              }
+            ]
+          },
+          "note": "The sign gets an average, or is told that there is none."
+        }
+      ]
+    },
+    "ticket-line": {
+      "trace": {
+        "file": "src/signs.ts",
+        "call": "ticketLine",
+        "args": [
+          "Ada Fenn",
+          {
+            "seats": 2,
+            "tea": false
+          }
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "nerys",
+            "nerys->ticket"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "name",
+                "value": "text"
+              },
+              {
+                "key": "seats",
+                "value": "number, or left out"
+              },
+              {
+                "key": "tea",
+                "value": "true or false, or left out"
+              }
+            ]
+          },
+          "note": "Ada Fenn books, and does not want tea."
+        },
+        {
+          "active": [
+            "ticket"
+          ],
+          "note": "Each option that is not there gets its usual value. One that is there is kept, even when it says no."
+        },
+        {
+          "active": [
+            "ticket",
+            "ticket->visitor",
+            "visitor"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "line",
+                "value": "text"
+              }
+            ]
+          },
+          "note": "The visitor gets a ticket that says what was asked for."
+        }
+      ]
+    }
+  }
+}

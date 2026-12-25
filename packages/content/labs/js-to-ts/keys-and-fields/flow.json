@@ -1,0 +1,170 @@
+{
+  "scene": {
+    "nodes": [
+      { "id": "sightings", "label": "Sighting list", "kind": "data" },
+      { "id": "bookings", "label": "Bookings", "kind": "data" },
+      { "id": "pluck", "label": "pluck()", "kind": "function", "mine": true, "fn": "pluck" },
+      { "id": "sort", "label": "sortBy()", "kind": "function", "mine": true, "fn": "sortBy" },
+      { "id": "pick", "label": "pickFields()", "kind": "function", "mine": true, "fn": "pickFields" },
+      { "id": "omit", "label": "omitFields()", "kind": "function", "mine": true, "fn": "omitFields" },
+      { "id": "board", "label": "Notice board", "kind": "story" }
+    ],
+    "edges": [
+      { "from": "sightings", "to": "pluck", "label": "list, field" },
+      { "from": "sightings", "to": "sort", "label": "list, field" },
+      { "from": "bookings", "to": "pick", "label": "one, fields" },
+      { "from": "bookings", "to": "omit", "label": "one, fields" },
+      { "from": "pluck", "to": "board", "label": "one column" },
+      { "from": "sort", "to": "board", "label": "new list" },
+      { "from": "pick", "to": "board", "label": "few fields" },
+      { "from": "omit", "to": "board", "label": "the rest" }
+    ],
+    "note": "Each helper takes the name of a field, and now the types know which names there are, so a slip is refused before anything is pinned to the board."
+  },
+  "tasks": {
+    "pluck": {
+      "trace": {
+        "file": "src/fields.ts",
+        "call": "pluck",
+        "args": [
+          [
+            { "id": "S-101", "object": "Saturn", "minutes": 25 },
+            { "id": "S-103", "object": "Jupiter", "minutes": 10 }
+          ],
+          "object"
+        ]
+      },
+      "steps": [
+        {
+          "active": ["sightings", "sightings->pluck"],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              { "key": "items", "value": "a list of things" },
+              { "key": "key", "value": "the name of a field" }
+            ]
+          },
+          "note": "The board needs only the objects seen tonight, so the list goes in with the name of that field."
+        },
+        {
+          "active": ["pluck"],
+          "note": "The types know which fields a sighting has, so a misspelt name is refused."
+        },
+        {
+          "active": ["pluck", "pluck->board", "board"],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [{ "key": "list", "value": "what that field holds" }]
+          },
+          "note": "One column of the list goes on the board, with the type of the field that was asked for."
+        }
+      ]
+    },
+    "sort-by": {
+      "trace": {
+        "file": "src/fields.ts",
+        "call": "sortBy",
+        "args": [
+          [
+            { "id": "S-101", "object": "Saturn", "magnitude": 0.6 },
+            { "id": "S-102", "object": "Orion Nebula", "magnitude": 4 },
+            { "id": "S-103", "object": "Jupiter", "magnitude": -2.2 }
+          ],
+          "magnitude"
+        ]
+      },
+      "steps": [
+        {
+          "active": ["sightings", "sightings->sort"],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              { "key": "items", "value": "a list of things" },
+              { "key": "key", "value": "a field you can sort" }
+            ]
+          },
+          "note": "Odalys wants the brightest object at the top, so the list goes in with the field to sort by."
+        },
+        {
+          "active": ["sort"],
+          "note": "Two items at a time are compared by that field, whether it holds text or a number."
+        },
+        {
+          "active": ["sort", "sort->board", "board"],
+          "note": "A new list goes on the board, in order."
+        },
+        {
+          "active": ["sightings"],
+          "note": "The sighting list itself stays in the order it was written down."
+        }
+      ]
+    },
+    "pick-fields": {
+      "trace": {
+        "file": "src/fields.ts",
+        "call": "pickFields",
+        "args": [
+          { "id": "B-12", "name": "Ada Fenn", "seats": 2, "night": "2027-03-14" },
+          ["name", "seats"]
+        ]
+      },
+      "steps": [
+        {
+          "active": ["bookings", "bookings->pick"],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              { "key": "item", "value": "one booking" },
+              { "key": "keys", "value": "a list of field names" }
+            ]
+          },
+          "note": "The door needs a short line for booking B-12, so the booking goes in with the fields to keep."
+        },
+        {
+          "active": ["pick"],
+          "note": "A new object starts out empty and gets the asked fields, one after the other."
+        },
+        {
+          "active": ["pick", "pick->board", "board"],
+          "note": "Only those fields go up, and reading any other one from the result is refused."
+        }
+      ]
+    },
+    "omit-fields": {
+      "trace": {
+        "file": "src/fields.ts",
+        "call": "omitFields",
+        "args": [
+          { "id": "B-12", "name": "Ada Fenn", "seats": 2, "email": "ada@fenn.example" },
+          ["email"]
+        ]
+      },
+      "steps": [
+        {
+          "active": ["bookings", "bookings->omit"],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              { "key": "item", "value": "one booking" },
+              { "key": "keys", "value": "a list of field names" }
+            ]
+          },
+          "note": "The guest list goes on the board without email addresses, so the booking goes in with the field to leave out."
+        },
+        {
+          "active": ["omit", "omit->board", "board"],
+          "note": "Everything else goes up, and the type of the result no longer has the email."
+        },
+        {
+          "active": ["bookings"],
+          "note": "The booking itself is untouched, so when it rains Odalys can still write to every guest."
+        }
+      ]
+    }
+  }
+}

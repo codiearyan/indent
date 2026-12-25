@@ -1,0 +1,285 @@
+{
+  "scene": {
+    "nodes": [
+      {
+        "id": "booking",
+        "label": "Booking",
+        "kind": "data"
+      },
+      {
+        "id": "report",
+        "label": "nightReport()",
+        "kind": "function"
+      },
+      {
+        "id": "forecast",
+        "label": "loadForecast()",
+        "kind": "function"
+      },
+      {
+        "id": "events",
+        "label": "Desk events",
+        "kind": "data"
+      },
+      {
+        "id": "tools",
+        "label": "Your type tools",
+        "kind": "file",
+        "mine": true
+      },
+      {
+        "id": "compiler",
+        "label": "Compiler",
+        "kind": "story"
+      },
+      {
+        "id": "nerys",
+        "label": "Front desk",
+        "kind": "story"
+      }
+    ],
+    "edges": [
+      {
+        "from": "booking",
+        "to": "tools",
+        "label": "its properties"
+      },
+      {
+        "from": "report",
+        "to": "tools",
+        "label": "its type"
+      },
+      {
+        "from": "forecast",
+        "to": "tools",
+        "label": "its type"
+      },
+      {
+        "from": "events",
+        "to": "tools",
+        "label": "names, data"
+      },
+      {
+        "from": "tools",
+        "to": "compiler",
+        "label": "new types"
+      },
+      {
+        "from": "compiler",
+        "to": "nerys",
+        "label": "checked lines"
+      }
+    ],
+    "note": "A type is written once. The change form, the gate list, the report and the listeners get their types computed from it, so nobody types the same thing out again."
+  },
+  "tasks": {
+    "optional-all": {
+      "steps": [
+        {
+          "active": [
+            "nerys"
+          ],
+          "note": "Nerys changes the seats of one booking and wants to send only that."
+        },
+        {
+          "active": [
+            "booking",
+            "booking->tools",
+            "tools"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "id",
+                "value": "text"
+              },
+              {
+                "key": "name",
+                "value": "text"
+              },
+              {
+                "key": "seats",
+                "value": "number"
+              },
+              {
+                "key": "night",
+                "value": "text"
+              }
+            ]
+          },
+          "note": "Your type takes the booking and goes through its properties one by one."
+        },
+        {
+          "active": [
+            "tools",
+            "tools->compiler",
+            "compiler"
+          ],
+          "note": "A change with one property is allowed now. A misspelt one is still refused."
+        }
+      ]
+    },
+    "only-fields": {
+      "steps": [
+        {
+          "active": [
+            "nerys"
+          ],
+          "note": "The list at the gate shows a few fields of each booking, and leaves the rest private."
+        },
+        {
+          "active": [
+            "booking",
+            "booking->tools",
+            "tools"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "T",
+                "value": "a type"
+              },
+              {
+                "key": "Keys",
+                "value": "names of its fields"
+              }
+            ]
+          },
+          "note": "Your type takes the booking and the names of the fields to keep."
+        },
+        {
+          "active": [
+            "tools",
+            "tools->compiler",
+            "compiler"
+          ],
+          "note": "Asking for a field a booking does not have is refused."
+        }
+      ]
+    },
+    "result-of": {
+      "steps": [
+        {
+          "active": [
+            "report"
+          ],
+          "note": "Wystan never wrote down what his report gives back."
+        },
+        {
+          "active": [
+            "report",
+            "report->tools",
+            "tools"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "F",
+                "value": "the type of a function"
+              }
+            ]
+          },
+          "note": "Your type takes the type of the function and asks what comes out of it."
+        },
+        {
+          "active": [
+            "tools",
+            "tools->compiler",
+            "compiler"
+          ],
+          "note": "The report has a type now, and it follows the function when the function changes."
+        }
+      ]
+    },
+    "unwrap": {
+      "steps": [
+        {
+          "active": [
+            "forecast"
+          ],
+          "note": "The forecast is loaded, so the function gives back a promise of it."
+        },
+        {
+          "active": [
+            "forecast",
+            "forecast->tools",
+            "tools"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "T",
+                "value": "a promise, or not"
+              }
+            ]
+          },
+          "note": "Your tool from the task before finds the promise, and the new one opens it."
+        },
+        {
+          "active": [
+            "tools"
+          ],
+          "note": "What was inside may be a promise as well, so the same question is asked again."
+        },
+        {
+          "active": [
+            "tools",
+            "tools->compiler",
+            "compiler"
+          ],
+          "note": "The type of the forecast itself comes out, and a line that uses it can be checked."
+        }
+      ]
+    },
+    "event-names": {
+      "steps": [
+        {
+          "active": [
+            "events",
+            "events->tools",
+            "tools"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "booking",
+                "value": "name and seats"
+              },
+              {
+                "key": "clouds",
+                "value": "number"
+              }
+            ]
+          },
+          "note": "The front desk has events, each with a name and its data."
+        },
+        {
+          "active": [
+            "tools"
+          ],
+          "note": "One type computes the new name. The other makes a function for each event and puts it under that name."
+        },
+        {
+          "active": [
+            "tools",
+            "tools->compiler",
+            "compiler",
+            "compiler->nerys",
+            "nerys"
+          ],
+          "note": "Nerys writes one function per event. A forgotten one, or one for the wrong data, is refused."
+        }
+      ]
+    }
+  }
+}

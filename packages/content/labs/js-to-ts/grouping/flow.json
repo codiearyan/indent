@@ -1,0 +1,333 @@
+{
+  "scene": {
+    "nodes": [
+      {
+        "id": "list",
+        "label": "Tonight's sightings",
+        "kind": "data"
+      },
+      {
+        "id": "partition",
+        "label": "partition()",
+        "kind": "function",
+        "mine": true,
+        "fn": "partition"
+      },
+      {
+        "id": "unique",
+        "label": "uniqueBy()",
+        "kind": "function",
+        "mine": true,
+        "fn": "uniqueBy"
+      },
+      {
+        "id": "key",
+        "label": "keyBy()",
+        "kind": "function",
+        "mine": true,
+        "fn": "keyBy"
+      },
+      {
+        "id": "count",
+        "label": "countBy()",
+        "kind": "function",
+        "mine": true,
+        "fn": "countBy"
+      },
+      {
+        "id": "screen",
+        "label": "screenLine()",
+        "kind": "function",
+        "mine": true,
+        "fn": "screenLine"
+      },
+      {
+        "id": "group",
+        "label": "groupBy()",
+        "kind": "function",
+        "mine": true,
+        "fn": "groupBy"
+      }
+    ],
+    "edges": [
+      {
+        "from": "list",
+        "to": "partition",
+        "label": "items, test"
+      },
+      {
+        "from": "list",
+        "to": "unique",
+        "label": "items, key"
+      },
+      {
+        "from": "list",
+        "to": "key",
+        "label": "items, key"
+      },
+      {
+        "from": "list",
+        "to": "count",
+        "label": "items, key"
+      },
+      {
+        "from": "list",
+        "to": "screen",
+        "label": "sightings, kind"
+      },
+      {
+        "from": "screen",
+        "to": "group",
+        "label": "items, key"
+      }
+    ],
+    "note": "The type of every result says what may be missing from it, so the wall screen has a line for a kind nobody saw."
+  },
+  "tasks": {
+    "partition": {
+      "steps": [
+        {
+          "active": ["list", "list->partition"],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "list",
+                "value": "minutes"
+              },
+              {
+                "key": "test",
+                "value": "minutes to yes or no"
+              }
+            ]
+          },
+          "note": "Nerys wants the long looks on one list and the quick ones on another."
+        },
+        {
+          "active": ["partition"],
+          "note": "Each item is tested once and goes to one of the two lists."
+        },
+        {
+          "active": ["partition"],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "first",
+                "value": "what passed"
+              },
+              {
+                "key": "second",
+                "value": "the rest"
+              }
+            ]
+          },
+          "note": "Two lists come back, and the type says two, so nobody can ask for a third."
+        }
+      ]
+    },
+    "unique-by": {
+      "steps": [
+        {
+          "active": ["list", "list->unique"],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "list",
+                "value": "sightings"
+              },
+              {
+                "key": "toKey",
+                "value": "sighting to its object"
+              }
+            ]
+          },
+          "note": "Saturn was seen twice tonight, and Odalys wants every object named once."
+        },
+        {
+          "active": ["unique"],
+          "note": "Each key is compared with the keys that came before it, as it is, without turning it into text."
+        },
+        {
+          "active": ["unique"],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "result",
+                "value": "list of sightings"
+              }
+            ]
+          },
+          "note": "The first sighting of every object is left, whole and in order."
+        }
+      ]
+    },
+    "key-by": {
+      "steps": [
+        {
+          "active": ["list", "list->key"],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "list",
+                "value": "sightings"
+              },
+              {
+                "key": "toKey",
+                "value": "sighting to its id"
+              }
+            ]
+          },
+          "note": "Someone at the desk has a sighting number and wants the sighting."
+        },
+        {
+          "active": ["key"],
+          "note": "Each sighting is put under its own key, and the key keeps its type."
+        },
+        {
+          "active": ["key"],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "keys",
+                "value": "the ids"
+              },
+              {
+                "key": "values",
+                "value": "the sightings"
+              }
+            ]
+          },
+          "note": "Looking up a number that is not there gives undefined, and the type warns about it."
+        }
+      ]
+    },
+    "count-by": {
+      "steps": [
+        {
+          "active": ["list", "list->count"],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "list",
+                "value": "sightings"
+              },
+              {
+                "key": "toKey",
+                "value": "sighting to its kind"
+              }
+            ]
+          },
+          "note": "Odalys asks how many of each kind were seen tonight."
+        },
+        {
+          "active": ["count"],
+          "note": "The first sighting of a kind starts its count, and every later one adds to it."
+        },
+        {
+          "active": ["count"],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "planet",
+                "value": "number, or nothing"
+              },
+              {
+                "key": "nebula",
+                "value": "number, or nothing"
+              }
+            ]
+          },
+          "note": "Only kinds that were seen have a count. The type names all four and says each may be missing."
+        }
+      ]
+    },
+    "group-by": {
+      "trace": {
+        "file": "src/groups.ts",
+        "call": "screenLine",
+        "args": [
+          [
+            {
+              "id": "S-101",
+              "object": "Saturn",
+              "kind": "planet"
+            },
+            {
+              "id": "S-102",
+              "object": "Andromeda",
+              "kind": "galaxy"
+            }
+          ],
+          "nebula"
+        ]
+      },
+      "steps": [
+        {
+          "active": ["list", "list->screen"],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "list",
+                "value": "sightings"
+              },
+              {
+                "key": "kind",
+                "value": "nebula"
+              }
+            ]
+          },
+          "note": "The wall screen asks for the line of the nebulae, on a night when nobody saw one."
+        },
+        {
+          "active": ["screen", "screen->group", "group"],
+          "value": {
+            "kind": "map",
+            "label": "groups",
+            "entries": [
+              {
+                "key": "planet",
+                "value": "list of sightings"
+              },
+              {
+                "key": "galaxy",
+                "value": "list of sightings"
+              }
+            ]
+          },
+          "note": "The sightings are sorted into a group for each kind that came up."
+        },
+        {
+          "active": ["screen"],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "line",
+                "value": "text"
+              }
+            ]
+          },
+          "note": "The group it wants may be missing. The compiler insists on an answer for that, so the screen gets its line."
+        }
+      ]
+    }
+  }
+}

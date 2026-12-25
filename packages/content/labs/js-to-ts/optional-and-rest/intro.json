@@ -1,0 +1,52 @@
+{
+  "stations": [
+    {
+      "title": "Nerys",
+      "say": "A visitor asked if NaN is a planet.",
+      "note": "She prints the signs at the door."
+    },
+    {
+      "title": "Wystan's helpers",
+      "text": "They expect every value, every time."
+    },
+    {
+      "title": "Your rewrite",
+      "file": "signs.ts",
+      "mine": true,
+      "gap": "No plan for missing values",
+      "tasks": [
+        "Fit the sign",
+        "Greet without a title",
+        "Average the readings",
+        "Print the ticket"
+      ]
+    },
+    {
+      "title": "Sign at the door",
+      "rows": [
+        [
+          "Last night",
+          "no readings"
+        ],
+        [
+          "Tonight",
+          "steady sky"
+        ]
+      ],
+      "mark": 0
+    }
+  ],
+  "ticket": {
+    "label": "Last night",
+    "wrong": "NaN",
+    "why": "All cloud",
+    "right": "no readings"
+  },
+  "captions": [
+    "Last night was all cloud at Merrowdale, and the sign said the seeing was NaN.",
+    "The old helpers expect every value, and print nonsense when one is missing.",
+    "You write four helpers that say what a call may leave out.",
+    "A night without readings now says so, and the sign can tell the truth.",
+    "Missing values are part of the plan now. NaN is still not a planet."
+  ]
+}

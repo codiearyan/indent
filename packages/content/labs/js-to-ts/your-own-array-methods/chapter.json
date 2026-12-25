@@ -1,0 +1,169 @@
+{
+  "id": "your-own-array-methods",
+  "title": "Your own array methods",
+  "files": ["src/arrays.ts", "src/arrays.js"],
+  "terminal": {
+    "description": "A shell in your workspace. `npm run types` checks your file, `node src/arrays.ts` runs it, and `node src/arrays.js` runs Wystan's.",
+    "suggestedCommand": "npm run types"
+  },
+  "tasks": [
+    {
+      "id": "filter-list",
+      "title": "Keep the items that pass",
+      "file": "src/arrays.ts",
+      "description": "Bring `filterList(list, keep)` over. It gives back a new list with the items `keep` says true for, in the same order. When none pass, the new list is empty.\n\n```ts\nfilterList(bookings, (booking) => booking.seats > 4)  // [{ id: 'B-13', ... }]\nfilterList([25, 40, 15], (minutes) => minutes > 20)   // [25, 40]\n```\n\nCheck filters lists of three kinds, and one where nothing passes.",
+      "nextSteps": [
+        "Give the function a type parameter for what the list holds.",
+        "Type the list, what `keep` takes and gives back, and the result with it.",
+        "Copy the body from `arrays.js` and run `npm run types`.",
+        "Read what it says about the last line, and compare that with the task."
+      ],
+      "hints": [
+        "The same function has to take sightings, bookings and plain numbers. Which types in its signature change from call to call, and which stay the same?",
+        "Name the type of an item once, in angle brackets after the function's name, and use that name for the list, for what `keep` takes and for the result. An empty list is a list too, so there is no need for `null`.",
+        "It starts `export function filterList<T>(list: T[], keep: (item: T) => boolean): T[] {`."
+      ],
+      "docs": [
+        {
+          "title": "Generic functions",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html#generic-functions"
+        },
+        {
+          "title": "Hello world of generics",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/generics.html#hello-world-of-generics"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Generics and constraints",
+          "url": "https://www.youtube.com/watch?v=IOzkOXSz9gE"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "map-list",
+      "title": "Turn every item into something else",
+      "file": "src/arrays.ts",
+      "description": "Bring `mapList(list, change)` over. It calls `change` with each item and its position, a number that starts at 0, and gives back a new list of what `change` gave.\n\n```ts\nmapList(['Vega', 'Mars'], (name, at) => `${at + 1}. ${name}`) // ['1. Vega', '2. Mars']\nmapList(bookings, (booking) => booking.seats)                 // [2, 5]\n```\n\nCheck turns one kind of item into another, and does sums with the position.",
+      "nextSteps": [
+        "Run `node src/arrays.js` and look at the numbers in the line that starts with Tonight.",
+        "Decide which types the call fills in: one for what goes in, one for what comes out.",
+        "Type `change` with everything it is given.",
+        "Copy the body, run `npm run types`, and fix what it says about the position."
+      ],
+      "hints": [
+        "What comes out can be of another type than what went in, so one type parameter is not enough.",
+        "The first type parameter comes from the list, the second from what `change` gives back. In Wystan's body, ask what kind of value `for...in` puts in `at`.",
+        "It starts `export function mapList<T, U>(list: T[], change: (item: T, at: number) => U): U[] {`. A plain `for` loop counts with a real number."
+      ],
+      "docs": [
+        {
+          "title": "Inference with several type parameters",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html#inference"
+        },
+        {
+          "title": "for...in",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...in"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "find-item",
+      "title": "Find the first one",
+      "file": "src/arrays.ts",
+      "description": "Bring `findItem(list, test)` over. It gives back the first item that passes `test`, or `undefined` when none does.\n\n```ts\nfindItem(bookings, (booking) => booking.seats > 9) // undefined\nfindItem([40, 0, 15], (percent) => percent < 20)   // 0\n```\n\nCheck looks for objects, numbers and text, and for something that is not there.",
+      "nextSteps": [
+        "Write the signature. What are the two things that can come back?",
+        "Copy the body and read what `npm run types` says about its last line.",
+        "Once it compiles, run the file and look at the line that starts with First clear hour.",
+        "Find the line that decides whether something was found already."
+      ],
+      "hints": [
+        "The compiler finds one of the two mistakes in Wystan's body. The other one shows when you run the example with the 0.",
+        "The item can be anything, and some values count as false in an `if`. So whether you have found something is a different question from whether the item counts as true.",
+        "The result type is `T | undefined`. You do not need to remember what you found: inside the loop, `if (test(item)) return item`."
+      ],
+      "docs": [
+        {
+          "title": "Union types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#union-types"
+        },
+        {
+          "title": "Falsy values",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Falsy"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "reduce-list",
+      "title": "Work a list down to one value",
+      "file": "src/arrays.ts",
+      "description": "Bring `reduceList(list, combine, start)` over. `combine` gets the result so far and the next item, and gives back the new result. The first result so far is `start`, exactly as it was given.\n\n```ts\nreduceList(bookings, (sum, booking) => sum + booking.seats, 0) // 7\nreduceList(['V', 'M'], (text, letter) => text + letter, '')    // 'VM'\n```\n\nCheck works lists down to numbers, text and an object, and tries an empty list.",
+      "nextSteps": [
+        "Name two types: one for the items, one for the result.",
+        "Find every place where the result appears: there are four in the signature.",
+        "Copy the body and run `npm run types`.",
+        "Three messages, one cause: look at the line that makes `result`."
+      ],
+      "hints": [
+        "The items and the result can be of different types: bookings go in, a number comes out.",
+        "`start`, the result so far, what `combine` gives back and the final result are all the same type. With `|| 0`, Wystan assumed that it is always a number.",
+        "It starts `export function reduceList<T, R>(list: T[], combine: (soFar: R, item: T) => R, start: R): R {`."
+      ],
+      "docs": [
+        {
+          "title": "Array.prototype.reduce()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce"
+        },
+        {
+          "title": "Working with constrained values",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html#working-with-constrained-values"
+        }
+      ],
+      "videos": [
+        {
+          "title": "filter, map and reduce on real data",
+          "url": "https://www.youtube.com/watch?v=EzB6Pk66XW8"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "compact",
+      "title": "Drop what is missing",
+      "file": "src/arrays.ts",
+      "description": "The cloud sensor sends `null` or `undefined` when it has no reading. Write `isPresent(value)`, which says no to those two and yes to anything else, and `compact(list)`, which gives back a new list without them. After both, the type must know that nothing is missing.\n\n```ts\nisPresent(0)              // true\ncompact([40, null, 0, 15]) // [40, 0, 15], a number[]\n```\n\nCheck tries values that count as false, and uses what is left without looking again. Any array method is fine here.",
+      "nextSteps": [
+        "Write `isPresent` first. Ask for the two missing values by name.",
+        "Give it a result type that tells the compiler what a yes means.",
+        "Type the list `compact` takes: its items may be missing.",
+        "Use `isPresent` in `compact`, and check that `npm run types` accepts the `number[]` line."
+      ],
+      "hints": [
+        "`Boolean(value)` asks whether a value counts as true, and 0 does not. That is a different question from whether it is there.",
+        "With `boolean` as its result type, a yes tells the compiler nothing. The lesson's part on a yes the compiler acts on has the type you need. The built-in `filter` listens to it, your `filterList` does not.",
+        "It starts `export function isPresent<T>(value: T | null | undefined): value is T {`. The list `compact` takes is `(T | null | undefined)[]`."
+      ],
+      "docs": [
+        {
+          "title": "Using type predicates",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates"
+        },
+        {
+          "title": "Nullish value",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Nullish"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Write your own type guards",
+          "url": "https://www.youtube.com/watch?v=FvSaID3TjhI"
+        }
+      ],
+      "points": 10
+    }
+  ]
+}

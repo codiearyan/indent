@@ -1,0 +1,160 @@
+{
+  "id": "optional-and-rest",
+  "title": "Values that may be missing",
+  "files": [
+    "src/signs.ts",
+    "src/signs.js"
+  ],
+  "terminal": {
+    "description": "A shell in your workspace. `npm run types` lists what the compiler finds, `node src/signs.ts` runs your version and `node src/signs.js` runs Wystan's.",
+    "suggestedCommand": "npm run types"
+  },
+  "tasks": [
+    {
+      "id": "shorten",
+      "title": "Fit a title on the sign",
+      "file": "src/signs.ts",
+      "description": "Write `shorten(text, most)`. A text longer than `most` characters is cut, and ends in three dots that count too, with no space before them. A call may leave `most` out: the sign is 24 wide.\n\n```ts\nshorten('The moons of Jupiter, all four')     // 'The moons of Jupiter,...'\nshorten('The moons of Jupiter, all four', 12) // 'The moons...'\n```\n\nCheck tries titles that just fit, and calls with and without a width.",
+      "nextSteps": [
+        "Bring the body over and type the two parameters and the result.",
+        "Run `npm run types`. Which call does it refuse, and why?",
+        "Give `most` a value to use when a call leaves it out.",
+        "See whether the first line of the old body still has a job."
+      ],
+      "hints": [
+        "The body is fine. The compiler is unhappy about a call that gives one value where you asked for two.",
+        "A default after the type of a parameter does two things: it lets a call leave the value out, and it says what to use.",
+        "The second parameter has the shape `most: number = ...`, with the usual width in place of the dots."
+      ],
+      "docs": [
+        {
+          "title": "Default parameters",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Default_parameters"
+        },
+        {
+          "title": "Optional parameters",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html#optional-parameters"
+        },
+        {
+          "title": "String.prototype.slice()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/slice"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Optional and default parameters",
+          "url": "https://www.youtube.com/watch?v=AwOVG661dtY"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "greeting",
+      "title": "Greet with or without a title",
+      "file": "src/signs.ts",
+      "description": "Write `greeting(name, title)` for the board at the door. The spaces around a title go. A visitor whose title is left out or blank is greeted by name alone.\n\n```ts\ngreeting('Ada Fenn', ' Dr ') // 'Welcome, Dr Ada Fenn'\ngreeting('Ada Fenn')         // 'Welcome, Ada Fenn'\n```\n\nCheck tries a title with spaces, no title, and a blank one.",
+      "nextSteps": [
+        "Bring the body over. Which of the two values may be missing?",
+        "Say so in the types, then read what the compiler says about `title`.",
+        "Decide what the greeting is when there is no title, before you use it.",
+        "Think of a title of only spaces: what is left once they are trimmed?"
+      ],
+      "hints": [
+        "There is no usual title, so \"not there\" means something of its own here. The lesson has a mark for that.",
+        "Two things need the short greeting: a title that is `undefined`, and one that is empty after `trim`. Both count as no in an `if`.",
+        "With `title?: string`, start with an `if` that returns `Welcome, ` and the name. The rest of the body may then use the title."
+      ],
+      "docs": [
+        {
+          "title": "Optional parameters",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html#optional-parameters"
+        },
+        {
+          "title": "Truthiness narrowing",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#truthiness-narrowing"
+        },
+        {
+          "title": "String.prototype.trim()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/trim"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Type guards for narrowing",
+          "url": "https://www.youtube.com/watch?v=ZdMfiVK7fcM"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "average",
+      "title": "Average any number of readings",
+      "file": "src/signs.ts",
+      "description": "Write `average()` so that a call can give it as many readings as it likes. It gives back their average, and `undefined` on a night without any.\n\n```ts\naverage(3, 4, 5) // 4\naverage()        // undefined\n```\n\nCheck tries several readings, one and none, and makes sure the type says the average can be missing.",
+      "nextSteps": [
+        "See how the old body gets at its readings: nothing between the brackets says there are any.",
+        "Write a parameter that collects them all, with its type.",
+        "Add them up and divide, now that you have a real list.",
+        "Deal with no readings, and let the result type say so."
+      ],
+      "hints": [
+        "The caller has to know two things from the first line: any number of readings may go in, and there may be no answer.",
+        "Three dots before a parameter collect everything a call gives into an array. The type after it is the type of that array.",
+        "It starts `export function average(...readings: number[]): number | undefined {`. Look at `readings.length` before you divide."
+      ],
+      "docs": [
+        {
+          "title": "Rest parameters and arguments",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html#rest-parameters-and-arguments"
+        },
+        {
+          "title": "Rest parameters",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/rest_parameters"
+        },
+        {
+          "title": "The arguments object",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/arguments"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "ticket-line",
+      "title": "Print a ticket with options",
+      "file": "src/signs.ts",
+      "description": "Write `ticketLine(name, options)`. The options are one object with `seats`, a number, and `tea`, yes or no. A ticket is for 1 seat with tea unless the options say otherwise. Either may be left out, and so may the object.\n\n```ts\nticketLine('Ada Fenn')                           // 'Ada Fenn, 1 seat'\nticketLine('Ada Fenn', { seats: 2 })             // 'Ada Fenn, 2 seats'\nticketLine('Ada Fenn', { seats: 2, tea: false }) // 'Ada Fenn, 2 seats, no tea'\n```\n\nCheck tries every mix of options.",
+      "nextSteps": [
+        "Run `node src/signs.js`: the last ticket asked for no tea. Did it get none?",
+        "Write a type with the two options, both with a question mark.",
+        "Bring the body over and read what the compiler says about `tea`.",
+        "Replace the operator that treats `false` as if it were missing."
+      ],
+      "hints": [
+        "The compiler has worked out that `tea` can never be `false`. Which line made it so?",
+        "`||` takes the other value for anything that counts as no, `false` included. `??` does so only when nothing is there.",
+        "The first line can be `export function ticketLine(name: string, options: TicketOptions = {}): string {`. Inside, `options.seats ?? 1` gives the seats."
+      ],
+      "docs": [
+        {
+          "title": "Optional properties",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/objects.html#optional-properties"
+        },
+        {
+          "title": "Nullish coalescing operator (??)",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing"
+        },
+        {
+          "title": "Object types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#object-types"
+        }
+      ],
+      "videos": [
+        {
+          "title": "The ?? operator in two minutes",
+          "url": "https://www.youtube.com/watch?v=TOBlbEe224Q"
+        }
+      ],
+      "points": 10
+    }
+  ]
+}

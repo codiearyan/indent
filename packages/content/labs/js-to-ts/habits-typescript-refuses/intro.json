@@ -1,0 +1,52 @@
+{
+  "stations": [
+    {
+      "title": "Odalys",
+      "say": "Eleven students, and no money?",
+      "note": "Their tickets said \"studnet\"."
+    },
+    {
+      "title": "Wystan's helper",
+      "text": "Shrugs at a ticket it has never heard of."
+    },
+    {
+      "title": "Your code",
+      "file": "habits.ts",
+      "mine": true,
+      "gap": "Any word is a ticket",
+      "tasks": [
+        "A card in one go",
+        "A row, or nothing",
+        "Tickets that exist",
+        "Any date, as text"
+      ]
+    },
+    {
+      "title": "The till",
+      "rows": [
+        [
+          "adult",
+          "paid"
+        ],
+        [
+          "student",
+          "paid"
+        ]
+      ],
+      "mark": 1
+    }
+  ],
+  "ticket": {
+    "label": "Students",
+    "wrong": "in for free",
+    "why": "A typo",
+    "right": "paid in full"
+  },
+  "captions": [
+    "Eleven students came in on Friday, and Odalys finds nothing in the till.",
+    "Their ticket was misspelt. The old helper charged nothing and said nothing.",
+    "You take four habits from JavaScript and write each one the typed way.",
+    "A misspelt ticket is refused before it is sold, and the students pay.",
+    "The till is right again, and the code says no before a visitor can."
+  ]
+}

@@ -1,0 +1,317 @@
+{
+  "scene": {
+    "nodes": [
+      {
+        "id": "nerys",
+        "label": "Nerys at the desk",
+        "kind": "story"
+      },
+      {
+        "id": "minutes",
+        "label": "formatMinutes()",
+        "kind": "function",
+        "mine": true,
+        "fn": "formatMinutes"
+      },
+      {
+        "id": "slug",
+        "label": "slugify()",
+        "kind": "function",
+        "mine": true,
+        "fn": "slugify"
+      },
+      {
+        "id": "clamp",
+        "label": "clamp()",
+        "kind": "function",
+        "mine": true,
+        "fn": "clamp"
+      },
+      {
+        "id": "clear",
+        "label": "isClearEnough()",
+        "kind": "function",
+        "mine": true,
+        "fn": "isClearEnough"
+      },
+      {
+        "id": "sign",
+        "label": "Signs and pages",
+        "kind": "story"
+      },
+      {
+        "id": "dome",
+        "label": "The dome",
+        "kind": "story"
+      }
+    ],
+    "edges": [
+      {
+        "from": "nerys",
+        "to": "minutes",
+        "label": "minutes"
+      },
+      {
+        "from": "nerys",
+        "to": "slug",
+        "label": "title"
+      },
+      {
+        "from": "nerys",
+        "to": "clamp",
+        "label": "tilt"
+      },
+      {
+        "from": "nerys",
+        "to": "clear",
+        "label": "cloud, wind"
+      },
+      {
+        "from": "minutes",
+        "to": "sign",
+        "label": "time as text"
+      },
+      {
+        "from": "slug",
+        "to": "sign",
+        "label": "address"
+      },
+      {
+        "from": "clamp",
+        "to": "dome",
+        "label": "safe tilt"
+      },
+      {
+        "from": "clear",
+        "to": "dome",
+        "label": "yes or no"
+      }
+    ],
+    "note": "Each helper now says what it takes and what it gives back, so a sign or a dome never gets something it did not ask for."
+  },
+  "tasks": {
+    "minutes-text": {
+      "trace": {
+        "file": "src/text.ts",
+        "call": "formatMinutes",
+        "args": [
+          120
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "nerys",
+            "nerys->minutes"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "minutes",
+                "value": "number"
+              }
+            ]
+          },
+          "note": "Nerys enters how many minutes the eclipse night takes."
+        },
+        {
+          "active": [
+            "minutes"
+          ],
+          "note": "The helper splits the minutes into hours and what is left. Its type promises a text for every night, so every way through has to end in one."
+        },
+        {
+          "active": [
+            "minutes",
+            "minutes->sign",
+            "sign"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "time",
+                "value": "text"
+              }
+            ]
+          },
+          "note": "The sign at the gate shows the time in words."
+        }
+      ]
+    },
+    "slug": {
+      "trace": {
+        "file": "src/text.ts",
+        "call": "slugify",
+        "args": [
+          "Comets & cocoa"
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "nerys",
+            "nerys->slug"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "title",
+                "value": "text"
+              }
+            ]
+          },
+          "note": "A new night has a title made for people, with capitals and signs in it."
+        },
+        {
+          "active": [
+            "slug"
+          ],
+          "note": "The title is cleaned and taken apart into words, and each of those two values has a kind of its own."
+        },
+        {
+          "active": [
+            "slug",
+            "slug->sign",
+            "sign"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "address",
+                "value": "text"
+              }
+            ]
+          },
+          "note": "The words come back as one text that a web address can hold."
+        }
+      ]
+    },
+    "clamp": {
+      "trace": {
+        "file": "src/text.ts",
+        "call": "clamp",
+        "args": [
+          42.5,
+          10,
+          80
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "nerys",
+            "nerys->clamp"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "value",
+                "value": "number"
+              },
+              {
+                "key": "low",
+                "value": "number"
+              },
+              {
+                "key": "high",
+                "value": "number"
+              }
+            ]
+          },
+          "note": "Nerys asks for a tilt. The telescope has a lowest and a highest one."
+        },
+        {
+          "active": [
+            "clamp"
+          ],
+          "note": "The types only let numbers in, so there is no text left to turn into a number."
+        },
+        {
+          "active": [
+            "clamp",
+            "clamp->dome",
+            "dome"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "tilt",
+                "value": "number"
+              }
+            ]
+          },
+          "note": "The telescope in the dome gets a tilt it can reach."
+        }
+      ]
+    },
+    "clear-sky": {
+      "trace": {
+        "file": "src/text.ts",
+        "call": "isClearEnough",
+        "args": [
+          90,
+          10
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "nerys",
+            "nerys->clear"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "cloudPercent",
+                "value": "number"
+              },
+              {
+                "key": "windKmh",
+                "value": "number"
+              }
+            ]
+          },
+          "note": "Nerys reads the cloud and the wind from the weather mast."
+        },
+        {
+          "active": [
+            "clear"
+          ],
+          "note": "The wind decides how much cloud is still fine."
+        },
+        {
+          "active": [
+            "clear",
+            "clear->dome",
+            "dome"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "open",
+                "value": "true or false"
+              }
+            ]
+          },
+          "note": "The dome only understands a yes or a no, and the type allows nothing else."
+        }
+      ]
+    }
+  }
+}

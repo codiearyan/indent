@@ -1,0 +1,368 @@
+{
+  "scene": {
+    "nodes": [
+      {
+        "id": "log",
+        "label": "Sighting log",
+        "kind": "data"
+      },
+      {
+        "id": "total",
+        "label": "totalMinutes()",
+        "kind": "function",
+        "mine": true,
+        "fn": "totalMinutes"
+      },
+      {
+        "id": "bright",
+        "label": "brightest()",
+        "kind": "function",
+        "mine": true,
+        "fn": "brightest"
+      },
+      {
+        "id": "names",
+        "label": "namesWhere()",
+        "kind": "function",
+        "mine": true,
+        "fn": "namesWhere"
+      },
+      {
+        "id": "by",
+        "label": "minutesByObserver()",
+        "kind": "function",
+        "mine": true,
+        "fn": "minutesByObserver"
+      },
+      {
+        "id": "odalys",
+        "label": "Odalys' report",
+        "kind": "story"
+      },
+      {
+        "id": "gate",
+        "label": "Sign at the gate",
+        "kind": "story"
+      }
+    ],
+    "edges": [
+      {
+        "from": "log",
+        "to": "total",
+        "label": "list"
+      },
+      {
+        "from": "log",
+        "to": "by",
+        "label": "list"
+      },
+      {
+        "from": "log",
+        "to": "bright",
+        "label": "list"
+      },
+      {
+        "from": "log",
+        "to": "names",
+        "label": "list"
+      },
+      {
+        "from": "total",
+        "to": "odalys",
+        "label": "minutes"
+      },
+      {
+        "from": "by",
+        "to": "odalys",
+        "label": "by observer"
+      },
+      {
+        "from": "bright",
+        "to": "gate",
+        "label": "one, or none"
+      },
+      {
+        "from": "gate",
+        "to": "names",
+        "label": "a test"
+      }
+    ],
+    "note": "Four functions read the same log. None of them changes it, and each has an answer for a night when nobody saw a thing."
+  },
+  "tasks": {
+    "total-minutes": {
+      "trace": {
+        "file": "src/sightings.ts",
+        "call": "totalMinutes",
+        "args": [
+          [
+            {
+              "id": "S-101",
+              "object": "Saturn",
+              "kind": "planet",
+              "observer": "Nerys",
+              "minutes": 25,
+              "magnitude": 0.6
+            },
+            {
+              "id": "S-102",
+              "object": "Orion Nebula",
+              "kind": "nebula",
+              "observer": "Wystan",
+              "minutes": 40,
+              "magnitude": 4
+            },
+            {
+              "id": "S-103",
+              "object": "Jupiter",
+              "kind": "planet",
+              "observer": "Nerys",
+              "minutes": 15,
+              "magnitude": -2.4
+            }
+          ]
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "log",
+            "log->total"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "one sighting",
+            "entries": [
+              {
+                "key": "object",
+                "value": "text"
+              },
+              {
+                "key": "minutes",
+                "value": "number"
+              }
+            ]
+          },
+          "note": "The log of the night goes in as a list. On a night of clouds it is empty."
+        },
+        {
+          "active": [
+            "total"
+          ],
+          "note": "The minutes are added up one sighting at a time, from a value that is there even when no sighting is."
+        },
+        {
+          "active": [
+            "total",
+            "total->odalys",
+            "odalys"
+          ],
+          "note": "Odalys gets a number for every night, cloudy ones too."
+        }
+      ]
+    },
+    "brightest": {
+      "trace": {
+        "file": "src/sightings.ts",
+        "call": "brightest",
+        "args": [
+          [
+            {
+              "id": "S-101",
+              "object": "Saturn",
+              "kind": "planet",
+              "observer": "Nerys",
+              "minutes": 25,
+              "magnitude": 0.6
+            },
+            {
+              "id": "S-102",
+              "object": "Orion Nebula",
+              "kind": "nebula",
+              "observer": "Wystan",
+              "minutes": 40,
+              "magnitude": 4
+            },
+            {
+              "id": "S-103",
+              "object": "Jupiter",
+              "kind": "planet",
+              "observer": "Nerys",
+              "minutes": 15,
+              "magnitude": -2.4
+            }
+          ]
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "log",
+            "log->bright"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "one sighting",
+            "entries": [
+              {
+                "key": "object",
+                "value": "text"
+              },
+              {
+                "key": "magnitude",
+                "value": "number, lower is brighter"
+              }
+            ]
+          },
+          "note": "The same log goes in. The sign at the gate counts on its order."
+        },
+        {
+          "active": [
+            "bright"
+          ],
+          "note": "The magnitudes are compared, and the log itself is only read."
+        },
+        {
+          "active": [
+            "bright",
+            "bright->gate",
+            "gate"
+          ],
+          "note": "One sighting comes back, or nothing after a night of clouds. The type tells the sign to expect both."
+        }
+      ]
+    },
+    "names-where": {
+      "steps": [
+        {
+          "active": [
+            "gate",
+            "gate->names"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "the test",
+            "entries": [
+              {
+                "key": "takes",
+                "value": "a Sighting"
+              },
+              {
+                "key": "gives back",
+                "value": "true or false"
+              }
+            ]
+          },
+          "note": "The sign wants the planets today, so it brings a test: a function that says yes or no to one sighting."
+        },
+        {
+          "active": [
+            "log",
+            "log->names",
+            "names"
+          ],
+          "note": "Each sighting of the log is put to the test."
+        },
+        {
+          "active": [
+            "names",
+            "gate->names",
+            "gate"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "names",
+                "value": "a list of text"
+              }
+            ]
+          },
+          "note": "Only names go to the sign, with no gaps where a sighting failed the test."
+        }
+      ]
+    },
+    "minutes-by-observer": {
+      "trace": {
+        "file": "src/sightings.ts",
+        "call": "minutesByObserver",
+        "args": [
+          [
+            {
+              "id": "S-101",
+              "object": "Saturn",
+              "kind": "planet",
+              "observer": "Nerys",
+              "minutes": 25,
+              "magnitude": 0.6
+            },
+            {
+              "id": "S-102",
+              "object": "Orion Nebula",
+              "kind": "nebula",
+              "observer": "Wystan",
+              "minutes": 40,
+              "magnitude": 4
+            },
+            {
+              "id": "S-103",
+              "object": "Jupiter",
+              "kind": "planet",
+              "observer": "Nerys",
+              "minutes": 15,
+              "magnitude": -2.4
+            }
+          ]
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "log",
+            "log->by"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "one sighting",
+            "entries": [
+              {
+                "key": "observer",
+                "value": "text"
+              },
+              {
+                "key": "minutes",
+                "value": "number"
+              }
+            ]
+          },
+          "note": "The log goes in. Nobody knows yet who is in it."
+        },
+        {
+          "active": [
+            "by"
+          ],
+          "note": "An empty object fills up with a key for each new observer. Its type says beforehand what kind of keys and values it will hold."
+        },
+        {
+          "active": [
+            "by",
+            "by->odalys",
+            "odalys"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "any observer",
+                "value": "number"
+              }
+            ]
+          },
+          "note": "Odalys can look up the minutes of anybody by name."
+        }
+      ]
+    }
+  }
+}

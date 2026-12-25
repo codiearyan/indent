@@ -1,0 +1,149 @@
+{
+  "id": "results-and-states",
+  "title": "Results and states",
+  "files": [
+    "src/results.ts"
+  ],
+  "terminal": {
+    "description": "A shell in your workspace. `npm run types` lists what is still missing, and `node src/results.ts` runs your file.",
+    "suggestedCommand": "npm run types"
+  },
+  "tasks": [
+    {
+      "id": "result-type",
+      "title": "Good news or bad news",
+      "file": "src/results.ts",
+      "description": "Write the type `Result<T>`. It is either `ok` `true` with a `value`, or `ok` `false` with a `reason`, which is text. Then write `ok(value)` and `fail(reason)`, which make one of each. A bad result fits wherever a `Result` is asked for, whatever its value would have been.\n\n```ts\nok(3)            // { ok: true, value: 3 }\nfail('sold out') // { ok: false, reason: 'sold out' }\n```\n\nCheck makes results of numbers, text and objects.",
+      "nextSteps": [
+        "Write `Result<T>` as one of two object shapes, with `export` in front.",
+        "Write `ok` for a value of any type.",
+        "Write `fail`. Which `Result` does it give back, when there is no value?",
+        "Run `npm run types`: the line with `answers` should be accepted."
+      ],
+      "hints": [
+        "The type has the form of `Settled<T>` from the last issue, with other names.",
+        "`ok` learns the type of the value from the call, so it needs a type parameter. `fail` gets no value at all, and the lesson has a type for a value that never comes.",
+        "The type is `{ ok: true; value: T } | { ok: false; reason: string }`, and `fail` starts `export function fail(reason: string): Result<never> {`."
+      ],
+      "docs": [
+        {
+          "title": "Generic object types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/objects.html#generic-object-types"
+        },
+        {
+          "title": "Discriminated unions",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions"
+        },
+        {
+          "title": "The never type",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#the-never-type"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Unions told apart by one property",
+          "url": "https://www.youtube.com/watch?v=xsfdypZCLQ8"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "value-or",
+      "title": "A value either way",
+      "file": "src/results.ts",
+      "description": "Write `valueOr(result, fallback)`. It gives back the value of a good result, and the fallback for a bad one. The fallback has the same type as the value, so the caller always knows what comes back.\n\n```ts\nvalueOr({ ok: true, value: 0 }, 40)              // 0\nvalueOr({ ok: false, reason: 'no answer' }, 40)  // 40\n```\n\nCheck tries values that look like nothing, and makes sure a fallback of another type is refused.",
+      "nextSteps": [
+        "Give the function a type parameter for the value.",
+        "Write the types of both parameters and of the result with it.",
+        "Ask which of the two shapes the result has before you read from it.",
+        "Run the file: a night with 0 seats left should say 0."
+      ],
+      "hints": [
+        "Which property tells you whether there is a value at all?",
+        "Do not ask whether the value looks true. 0, an empty text and false are values too. Ask the result, not the value.",
+        "It starts `export function valueOr<T>(result: Result<T>, fallback: T): T {`, and the question is `result.ok`."
+      ],
+      "docs": [
+        {
+          "title": "Discriminated unions",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions"
+        },
+        {
+          "title": "Falsy values",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Falsy"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "read-booking",
+      "title": "Read a booking you cannot trust",
+      "file": "src/results.ts",
+      "description": "Write the type `Booking`: a `name`, which is text, and `seats`, a number. Then write `readBooking(text)`, which turns JSON text into a `Result` with a booking. It never throws. The first line that applies gives the reason:\n\n| What is wrong | Reason |\n| --- | --- |\n| the text is not JSON | `not JSON` |\n| there is no name, or it is not text | `no name` |\n| the seats are not a whole number of 1 or more | `bad seats` |\n\n```ts\nreadBooking('{ \"name\": \"Ada Fenn\", \"seats\": 2 }')\n// { ok: true, value: { name: 'Ada Fenn', seats: 2 } }\n```\n\nCheck sends texts that are wrong in every one of these ways.",
+      "nextSteps": [
+        "Write `Booking`, then the first line of `readBooking` with its result type.",
+        "Turn the text into a value, and give that value the type of something you know nothing about.",
+        "Go down the table line by line, and give back a bad result as soon as a line applies.",
+        "Build the booking from the two properties you checked."
+      ],
+      "hints": [
+        "`JSON.parse` has two surprises: it throws on bad text, and what it gives back is `any`, so nothing you do with it is checked.",
+        "Put only the parsing inside `try`. After it, ask in steps: is it an object, is it not `null`, is `name` in it, is that text. The compiler learns something at each step.",
+        "`let data: unknown` goes above the `try`. The check for the name has the shape `if (!('name' in data) || typeof data.name !== 'string') return fail('no name')`."
+      ],
+      "docs": [
+        {
+          "title": "The in operator narrowing",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#the-in-operator-narrowing"
+        },
+        {
+          "title": "JSON.parse()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse"
+        },
+        {
+          "title": "Number.isInteger()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isInteger"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "telescope-state",
+      "title": "Follow a telescope",
+      "file": "src/results.ts",
+      "description": "Write `TelescopeState`: `kind` is `'parked'`, `'turning'` or `'watching'`, and the last two have an `object`. Write `TelescopeEvent`: `kind` is `'aim'`, with an `object`, `'arrive'` or `'park'`. Then write `next(state, event)`, which gives back the new state.\n\n| Event | New state |\n| --- | --- |\n| `aim` | turning to that object, unless it is already watching it |\n| `arrive` | watching, if it was turning |\n| `park` | parked |\n\n```ts\nnext({ kind: 'parked' }, { kind: 'aim', object: 'Saturn' })\n// { kind: 'turning', object: 'Saturn' }\n```\n\nOtherwise nothing changes. Check also adds an event `next` does not know: the compiler must notice.",
+      "nextSteps": [
+        "Write both types, one shape for each kind.",
+        "Write the first line of `next`, with the type of its result.",
+        "Give each kind of event its own case, and ask for the state only where it matters.",
+        "Leave a case out for a moment and run `npm run types`. It should complain. Put it back."
+      ],
+      "hints": [
+        "Start from the event: there are three, and each has its own row in the table.",
+        "A `switch` on `event.kind` narrows the event in each case. Without a `default`, a forgotten case is a hole the compiler can see.",
+        "The case for arrive has the shape `return state.kind === 'turning' ? { kind: 'watching', object: state.object } : state`."
+      ],
+      "docs": [
+        {
+          "title": "Exhaustiveness checking",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#exhaustiveness-checking"
+        },
+        {
+          "title": "switch",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/switch"
+        },
+        {
+          "title": "Discriminated unions",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions"
+        }
+      ],
+      "videos": [
+        {
+          "title": "A switch that covers every case",
+          "url": "https://www.youtube.com/watch?v=CG3_Y9T03J4"
+        }
+      ],
+      "points": 10
+    }
+  ]
+}

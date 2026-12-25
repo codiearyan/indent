@@ -1,0 +1,160 @@
+{
+  "id": "promises-with-types",
+  "title": "Promises that say what they bring",
+  "files": [
+    "src/later.ts",
+    "src/later.js"
+  ],
+  "terminal": {
+    "description": "A shell in your workspace. `node src/later.js` runs Wystan's helpers, `npm run types` lists what is still missing in yours, and `node src/later.ts` runs them.",
+    "suggestedCommand": "npm run types"
+  },
+  "tasks": [
+    {
+      "id": "sleep",
+      "title": "Wait for a while",
+      "file": "src/later.ts",
+      "description": "Bring over `sleep(ms)`. It gives back a promise that is fulfilled after `ms` milliseconds. Its only news is that the time is over.\n\n```ts\nawait sleep(60) // goes on about 60 ms later\n```\n\nRun `node src/later.js` first and see how long Wystan's version sleeps. Check starts several waits at once and looks at which one is over first.",
+      "nextSteps": [
+        "Run `node src/later.js` and read its first line.",
+        "Write the parameter with its type, and the type of what comes back: a promise, and what it brings.",
+        "Bring the body over and run `npm run types`.",
+        "Read the last lines of the message, fix the line it points at, and run `node src/later.ts`."
+      ],
+      "hints": [
+        "What does the caller get once the wait is over? If the answer is nothing, the type has a word for that.",
+        "`setTimeout` wants something it can run later. Look at what Wystan hands it, and at when that runs.",
+        "It starts `export function sleep(ms: number): Promise<void> {`, and the timer gets `resolve` itself, without calling it."
+      ],
+      "docs": [
+        {
+          "title": "Functions which return promises",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#functions-which-return-promises"
+        },
+        {
+          "title": "void",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html#void"
+        },
+        {
+          "title": "The Promise() constructor",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/Promise"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "with-timeout",
+      "title": "Give up on slow work",
+      "file": "src/later.ts",
+      "description": "Bring over `withTimeout(work, ms)`. `work` is a promise of anything, and the result brings the same value. If `ms` milliseconds go by first, the result fails with an `Error` instead.\n\n```ts\nawait withTimeout(Promise.resolve('Saturn, sharp'), 40) // 'Saturn, sharp'\nawait withTimeout(new Promise(() => {}), 40) // fails with Error('Too late: 40 ms')\n```\n\nCheck tries work that is quick, work that is never done, and work that fails, both before and after the limit.",
+      "nextSteps": [
+        "Give the function a type parameter for the value the promise brings.",
+        "Write both parameters and the result type with it.",
+        "Bring the body over and read why the compiler refuses it.",
+        "Make the time limit fail instead of bringing a text."
+      ],
+      "hints": [
+        "Wystan's version brings the text 'too late'. How would a caller who waits for a text tell that from an answer?",
+        "A callback that only throws brings no value at all, so it fits next to work of any type. A throw inside `then` makes that promise fail.",
+        "The first line is `export function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {`, and the callback after `sleep(ms)` has the shape `() => { throw new Error(...) }`."
+      ],
+      "docs": [
+        {
+          "title": "Promise.race()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/race"
+        },
+        {
+          "title": "Generic functions",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html#generic-functions"
+        },
+        {
+          "title": "never",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html#never"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Promise.all, race, allSettled and any",
+          "url": "https://www.youtube.com/watch?v=vQtgi8uElmk"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "retry",
+      "title": "Try again",
+      "file": "src/later.ts",
+      "description": "Bring over `retry(work, tries)`. `work` is a function that starts something and gives back a promise. `retry` calls it until it succeeds, one try after the other, at most `tries` times, and brings its value. When every try fails, `retry` fails with exactly what the last try threw.\n\n```ts\nawait retry(takePhoto, 3) // the photo, or the error of the third try\n```\n\nCheck counts the tries, and throws things that are not an `Error` too.",
+      "nextSteps": [
+        "Write the type of `work`: a function without parameters that gives back a promise.",
+        "Write the result type and bring the body over.",
+        "Run `npm run types`: it says which way through the function was forgotten.",
+        "Keep what was thrown, and use it when the tries are used up."
+      ],
+      "hints": [
+        "What does Wystan's version give back when every try has failed? Follow the loop to its end.",
+        "Keep the caught error in a variable made before the loop. Nobody knows what it will hold, and there is a type that says so.",
+        "`let last: unknown` goes above the loop, `last = error` in the `catch`, and the line after the loop throws it."
+      ],
+      "docs": [
+        {
+          "title": "Function type expressions",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html#function-type-expressions"
+        },
+        {
+          "title": "unknown",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html#unknown"
+        },
+        {
+          "title": "await",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Why a caught error is unknown",
+          "url": "https://www.youtube.com/watch?v=JyBvFey7pVc"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "settle-all",
+      "title": "Wait for all of them",
+      "file": "src/later.ts",
+      "description": "Write the type `Settled<T>`: `state` `'done'` with a `value`, or `state` `'failed'` with a `reason`, which is text. Then bring over `settleAll(works)`, which brings one of them for each promise, in the order of the list.\n\n```ts\nawait settleAll([Promise.resolve('Mars'), Promise.reject('No power')])\n// [{ state: 'done', value: 'Mars' }, { state: 'failed', reason: 'No power' }]\n```\n\nThe reason is the error's message, or the thrown text itself. Check mixes both kinds, and lets promises finish in any order.",
+      "nextSteps": [
+        "Write `Settled<T>` as one of two object shapes, with `export` in front.",
+        "Write the parameter and the result type of `settleAll`.",
+        "Bring the body over. The compiler reads the `state` in the callbacks as any text: tell it what each callback gives back.",
+        "Say in the failed callback that the error is `unknown`, and find out what it is before reading from it."
+      ],
+      "hints": [
+        "Two things need care: the type of what each callback gives back, and what `error` really is.",
+        "Write the result type of a callback after its round brackets, like for any function. For the reason, ask whether the error is an `Error`, and turn anything else into text.",
+        "A callback has the shape `(value): Settled<T> => ({ state: 'done', value })`. The other one starts `(error: unknown): Settled<T> =>` and uses `error instanceof Error`."
+      ],
+      "docs": [
+        {
+          "title": "Discriminated unions",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions"
+        },
+        {
+          "title": "instanceof narrowing",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#instanceof-narrowing"
+        },
+        {
+          "title": "Promise.all()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Promise.all, race, allSettled and any",
+          "url": "https://www.youtube.com/watch?v=vQtgi8uElmk"
+        }
+      ],
+      "points": 10
+    }
+  ]
+}

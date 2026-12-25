@@ -1,0 +1,18 @@
+{
+  "scene": {
+    "nodes": [
+      { "id": "nerys", "label": "Nerys at the desk", "kind": "story" },
+      { "id": "old", "label": "Wystan's helpers.js", "kind": "file" },
+      { "id": "code", "label": "Typed helpers", "kind": "file", "mine": true },
+      { "id": "compiler", "label": "Compiler", "kind": "story" },
+      { "id": "night", "label": "Star night", "kind": "story" }
+    ],
+    "edges": [
+      { "from": "old", "to": "code", "label": "rewrite" },
+      { "from": "nerys", "to": "code", "label": "bookings" },
+      { "from": "code", "to": "compiler", "label": "types" },
+      { "from": "code", "to": "night", "label": "signs, tickets" }
+    ],
+    "note": "You bring the observatory's helpers from JavaScript to TypeScript, so a wrong call is refused at the desk and not found out on the hill."
+  }
+}
