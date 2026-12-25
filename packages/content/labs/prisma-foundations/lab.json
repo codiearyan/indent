@@ -12,17 +12,17 @@
   "format": 5,
   "prerequisites": [
     {
-      "title": "Making a table",
+      "title": "CREATE TABLE",
       "lab": "sql-foundations",
       "chapter": "making-tables"
     },
     {
-      "title": "Two tables at once",
+      "title": "Joins",
       "lab": "sql-foundations",
       "chapter": "first-join"
     },
     {
-      "title": "The shape of an object",
+      "title": "Object types",
       "lab": "typescript-foundations",
       "chapter": "object-types"
     },
