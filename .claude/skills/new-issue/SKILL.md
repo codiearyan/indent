@@ -25,6 +25,7 @@ yet, read `packages/content/labs/js-foundations/order-reports/`.
 | `flow.json`         | The issue's scene and a short flow per task; see the `issue-flow` skill        |
 | `intro.json`        | The five-frame story at the top of the lesson; see the `issue-intro` skill     |
 | `audio/*.ogg`       | Recorded narration, one file per lesson part; made by `scripts/narrate.mjs`    |
+| `typescript/**`     | Only in a repo with a choice of language; see "In TypeScript too" below        |
 
 ## Steps
 
@@ -118,6 +119,27 @@ args)`, `node`, `vitest`, `typecheck`, `page()` for an issue with a page, and `j
     only the lesson and the hints, and press Check after each.
 14. **Narration.** `node scripts/narrate.mjs <labId>` records the lesson parts. It sends the lesson
     text to a voice service, so ask the person before you run it.
+
+## In TypeScript too
+
+A repo whose `lab.json` lists `"languages": ["javascript", "typescript"]` has every issue in both.
+Read "A choice of language" in `AGENTS.md` and one issue of
+`packages/content/labs/react-screens/` first. The JavaScript comes first; then add `typescript/`:
+
+1. **`starter/` and `solution/`**: the same files with `.tsx` and `.ts` names, imports included, and
+   the `package.json` and `tsconfig.json` of the issues beside it. Files that are not scripts are
+   the same, byte for byte, apart from script names.
+   - The starter compiles: `npx tsc` in it says nothing. Components the starter ships whole have
+     typed props; what a task asks the learner to add, they type themselves.
+   - The type of a piece of data lives with the data (`export type VinylRecord` in `stock.ts`). One
+     prop is typed in place, several get a `type <Component>Props`.
+2. **`lesson.md`**: the whole lesson with its code in TypeScript. Where a task needs a type the
+   learner has not met (`useState<string[]>([])`, a function prop, an event), the lesson shows it on
+   a different example, says why, and what the editor says without it.
+3. **`chapter.json`**, only when a step or a hint should mention a type:
+   `{ "tasks": { "<id>": { "nextSteps": [...], "hints": [...] } } }`. A list replaces the whole list.
+4. **Check it.** The commands of steps 9 and 12 cover both languages. Then try a solution of the
+   first task alone, another honest way to type it, and the type mistakes the lesson warns about.
 
 ## Rules
 

@@ -30,10 +30,13 @@ const jobs = []
 for (const labId of readdirSync(labsDir).sort()) {
   if (only.length && !only.includes(labId)) continue
   const lab = JSON.parse(readFileSync(join(labsDir, labId, 'lab.json'), 'utf8'))
+  // A part that reads the same in two languages has one recording.
+  const folders = ['', ...(lab.languages ?? []).filter((language) => language !== 'javascript')]
   for (const chapterId of lab.parts.flatMap((part) => part.chapters)) {
     const dir = join(labsDir, labId, chapterId)
     const audio = join(dir, 'audio')
-    const parts = lessonParts(readFileSync(join(dir, 'lesson.md'), 'utf8'))
+    const lessons = folders.map((folder) => readFileSync(join(dir, folder, 'lesson.md'), 'utf8'))
+    const parts = [...new Set(lessons.flatMap(lessonParts))]
     const keys = new Set(parts.map(narrationKey))
     mkdirSync(audio, { recursive: true })
     for (const file of readdirSync(audio)) {

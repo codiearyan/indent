@@ -45,6 +45,16 @@ for (const defaults of [typescript.typescriptDefaults, typescript.javascriptDefa
   defaults.setEagerModelSync(true)
 }
 
+/**
+ * Starts the type checker anew, for after files were added. It reads every file only when it
+ * starts, and keeps an import it could not find until the file with the import changes.
+ */
+export function restartTypeChecker(): void {
+  for (const defaults of [typescript.typescriptDefaults, typescript.javascriptDefaults]) {
+    defaults.setCompilerOptions(compilerOptions)
+  }
+}
+
 function hex(color: string): string {
   return color.replace('#', '')
 }

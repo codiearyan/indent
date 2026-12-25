@@ -11,13 +11,14 @@ import {
 } from '@shared/types'
 import { emit, handle } from '../ipc'
 import {
-  chapterContentDir,
   contentDir,
   earlierRoots,
   isSafeId,
   safeId,
   setWorkspacesRoot,
+  starterDir,
   workspaceDir,
+  workspaceFolder,
   workspacesRoot
 } from '../paths'
 import { ensureRuntime } from './checks'
@@ -53,13 +54,10 @@ function inWorkspace(labId: string, chapterId: string, job: Job): Promise<Worksp
   // The repo tools install while the learner reads, not inside their first Check.
   void ensureRuntime()
   const dir = workspaceDir(labId, chapterId)
+  const starter = starterDir(labId, chapterId)
   return oneAtATime(dir, async () => {
     const chapter = await loadChapter(labId, chapterId)
-    const snapshot = await job(
-      join(chapterContentDir(labId, chapterId), 'starter'),
-      dir,
-      chapter.files
-    )
+    const snapshot = await job(starter, dir, chapter.files)
     return chapter.movesFiles ? { ...snapshot, missing: [] } : snapshot
   })
 }
@@ -178,7 +176,7 @@ async function moveRoot(labIds: string[]): Promise<FolderMoveResult> {
 async function findElsewhere(labId: string, chapterId: string): Promise<string | null> {
   if (await exists(workspaceDir(labId, chapterId))) return null
   for (const dir of earlierRoots()) {
-    if (await exists(join(dir, safeId(labId), safeId(chapterId)))) return dir
+    if (await exists(join(dir, safeId(labId), workspaceFolder(labId, chapterId)))) return dir
   }
   return null
 }

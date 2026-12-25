@@ -26,7 +26,8 @@ export function childEnv(extra) {
 export const clip = (text) =>
   text.length > MAX_OUTPUT ? `${text.slice(0, MAX_OUTPUT)}\n... (output cut)` : text
 
-export function collect(child, timeoutMs) {
+/** Runs a child to its end. `keep` cuts its output, which is shown to a person unless it is parsed. */
+export function collect(child, timeoutMs, keep = clip) {
   let stdout = ''
   let stderr = ''
   let timedOut = false
@@ -40,7 +41,7 @@ export function collect(child, timeoutMs) {
     child.on('error', reject)
     child.on('close', (code) => {
       clearTimeout(timer)
-      resolve({ code, stdout: clip(stdout), stderr: clip(stderr), timedOut })
+      resolve({ code, stdout: keep(stdout), stderr: keep(stderr), timedOut })
     })
   })
 }

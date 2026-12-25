@@ -32,7 +32,8 @@ import {
 } from '../library'
 import { chapterContentDir, contentDir, safeId, usesLibrary } from '../paths'
 import { reloadLabModel } from './labModel'
-import { getChapter, listPaths } from './packs'
+import { getChapter, listPaths, renamer } from './packs'
+import { variantOf } from '../languages'
 
 const packsUrl = (): string => process.env.INDENT_PACKS_URL ?? PACKS_URL
 const indexFile = (): string => join(contentDir(), 'index.json')
@@ -148,20 +149,25 @@ function leave(): void {
 async function readFlow(
   dir: string,
   name: string,
-  taskIds: string[] | null
+  taskIds: string[] | null,
+  rename = (text: string): string => text
 ): Promise<Flow | undefined> {
   const text = await readFile(join(dir, 'flow.json'), 'utf8').catch(() => undefined)
   if (text === undefined) return undefined
-  const { flow, problems } = checkFlow(text, `${name}/flow.json`, taskIds)
+  const { flow, problems } = checkFlow(rename(text), `${name}/flow.json`, taskIds)
   if (problems.length) console.warn(`Leaving out a flow:\n  ${problems.join('\n  ')}`)
   return flow ?? undefined
 }
 
 /** An intro.json that fails its checks is left out, like a flow. */
-async function readIntro(dir: string, name: string): Promise<Intro | undefined> {
+async function readIntro(
+  dir: string,
+  name: string,
+  rename: (text: string) => string
+): Promise<Intro | undefined> {
   const text = await readFile(join(dir, 'intro.json'), 'utf8').catch(() => undefined)
   if (text === undefined) return undefined
-  const { intro, problems } = checkIntro(text, `${name}/intro.json`)
+  const { intro, problems } = checkIntro(rename(text), `${name}/intro.json`)
   if (problems.length) console.warn(`Leaving out an intro:\n  ${problems.join('\n  ')}`)
   return intro ?? undefined
 }
@@ -199,7 +205,7 @@ export async function loadChapter(labId: string, chapterId: string): Promise<Cha
     await installRepo(labId)
     emit(EVENTS.contentChanged)
   }
-  return getChapter(contentDir(), labId, safeId(chapterId))
+  return getChapter(contentDir(), labId, safeId(chapterId), variantOf(labId))
 }
 
 /** The chapter with its flow and its intro, each only when it passes its checks. */
@@ -208,7 +214,11 @@ export async function openChapter(labId: string, chapterId: string): Promise<Cha
   const taskIds = chapter.tasks.map((task) => task.id)
   const dir = chapterContentDir(labId, chapterId)
   const name = `${labId}/${chapterId}`
-  const [flow, intro] = await Promise.all([readFlow(dir, name, taskIds), readIntro(dir, name)])
+  const rename = await renamer(dir, variantOf(labId))
+  const [flow, intro] = await Promise.all([
+    readFlow(dir, name, taskIds, rename),
+    readIntro(dir, name, rename)
+  ])
   return { ...chapter, ...(flow && { flow }), ...(intro && { intro }) }
 }
 

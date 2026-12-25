@@ -7,6 +7,7 @@ import {
   emptyProgress,
   readProgressFile,
   recordCheck,
+  setLanguage,
   setTip,
   summarize,
   touch
@@ -131,6 +132,24 @@ describe('progress rules', () => {
     recordCheck(state, 'lab', 'c1', tasks, [result('ghost', true)], now)
     expect(state.chapters['lab/c1'].tasks).toEqual({})
     expect(state.totalPoints).toBe(0)
+  })
+})
+
+describe('setLanguage', () => {
+  it('keeps one language for each repo and the last one picked, through a backup', () => {
+    const state = emptyProgress()
+    setLanguage(state, 'one', 'typescript')
+    setLanguage(state, 'two', 'javascript')
+    expect(state.languages).toEqual({ one: 'typescript', two: 'javascript' })
+    expect(state.lastLanguage).toBe('javascript')
+    expect(readProgressFile(JSON.stringify(state)).languages).toEqual(state.languages)
+  })
+
+  it('refuses anything else, from the window or from a file', () => {
+    const state = emptyProgress()
+    expect(() => setLanguage(state, 'one', '../up' as 'typescript')).toThrow()
+    const file = JSON.stringify({ ...state, languages: { one: '../up' } })
+    expect(() => readProgressFile(file)).toThrow()
   })
 })
 

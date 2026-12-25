@@ -56,10 +56,13 @@ export function WorkspacePage(): React.JSX.Element {
   const status = useWorkspace((s) => s.status)
   const chapter = useWorkspace((s) => s.chapter)
   const downloading = useCatalog((s) => !!labId && s.downloads[labId]?.state === 'running')
-  // The sheet shows the repo's download, work left in an earlier folder, or why the issue could
-  // not open.
+  // The sheet shows the repo's download, a choice of language, work left in an earlier folder, or
+  // why the issue could not open.
   const notice =
-    status === 'error' || status === 'elsewhere' || (status === 'loading' && downloading)
+    status === 'error' ||
+    status === 'elsewhere' ||
+    status === 'language' ||
+    (status === 'loading' && downloading)
   const side = useSideLayout(!notice && !companion, browser)
   const lessonShown = side.plan.lesson > 0
   useWorkspaceShortcuts()

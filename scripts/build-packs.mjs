@@ -13,11 +13,17 @@ import {
 } from 'node:fs'
 import { extname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { getChapter, listLabs, listPaths } from '../apps/desktop/src/main/services/packs.ts'
+import {
+  getChapter,
+  listLabs,
+  listPaths,
+  renamer
+} from '../apps/desktop/src/main/services/packs.ts'
 import { checkFlow, tasksWithoutFlow } from '../apps/desktop/src/shared/flow.ts'
 import { checkIntro } from '../apps/desktop/src/shared/intro.ts'
+import { MAX_HINTS } from '../apps/desktop/src/shared/rules.ts'
 import { videoProblems } from '../apps/desktop/src/shared/video.ts'
-import { TOOL_IDS } from '../apps/desktop/src/shared/types.ts'
+import { CODE_LANGUAGES, TOOL_IDS } from '../apps/desktop/src/shared/types.ts'
 import { packArchive, packVersion } from '../apps/desktop/src/main/packArchive.ts'
 import { functionNames, TRACED_EXTENSIONS } from '../packages/content/kit/declarations.mjs'
 
@@ -97,6 +103,57 @@ function checkIntroFile(dir, name) {
   problems.push(...checkIntro(readFileSync(file, 'utf8'), `${name}/intro.json`).problems)
 }
 
+const filesOf = (dir) =>
+  readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(dir, join(entry.parentPath, entry.name)).replaceAll('\\', '/'))
+
+/**
+ * An issue in another language is the same issue: the same files under that language's names, the
+ * same pages and data, and texts that name the files the learner sees.
+ */
+async function checkLanguage(dir, name, language, taskIds) {
+  const where = `${name}/${language}`
+  const missing = ['starter', 'solution', 'lesson.md'].filter(
+    (part) => !existsSync(join(dir, language, part))
+  )
+  if (missing.length) {
+    problems.push(`${where}: ${missing.join(', ')} missing; every issue has every language`)
+    return
+  }
+  const own = ['package.json', 'tsconfig.json']
+  for (const side of ['starter', 'solution']) {
+    const first = filesOf(join(dir, side))
+    const here = filesOf(join(dir, language, side))
+    const wanted = first.map((file) => file.replace(/\.js(x?)$/, '.ts$1'))
+    for (const file of wanted.filter((file) => !here.includes(file))) {
+      problems.push(`${where}/${side}: ${file} is missing`)
+    }
+    for (const file of here.filter((file) => !wanted.includes(file) && !own.includes(file))) {
+      problems.push(`${where}/${side}: ${file} is not in ${side}/`)
+    }
+    for (const file of here.filter((f) => first.includes(f) && !own.includes(f))) {
+      const read = (root) =>
+        readFileSync(join(root, file), 'utf8').replaceAll('main.tsx', 'main.jsx')
+      if (read(join(dir, side)) !== read(join(dir, language, side))) {
+        problems.push(`${where}/${side}: ${file} is not the one in ${side}/`)
+      }
+    }
+  }
+  const lesson = readFileSync(join(dir, language, 'lesson.md'), 'utf8')
+  if ((await renamer(dir, language))(lesson) !== lesson) {
+    problems.push(`${where}/lesson.md: names a file by its JavaScript name`)
+  }
+  const extra = join(dir, language, 'chapter.json')
+  const tasks = existsSync(extra) ? (JSON.parse(readFileSync(extra, 'utf8')).tasks ?? {}) : {}
+  for (const [id, task] of Object.entries(tasks)) {
+    if (!taskIds.includes(id)) problems.push(`${where}/chapter.json: there is no task "${id}"`)
+    if (task.hints && task.hints.length !== MAX_HINTS) {
+      problems.push(`${where}/chapter.json: task "${id}" needs exactly ${MAX_HINTS} hints`)
+    }
+  }
+}
+
 const folders = readdirSync(join(content, 'labs'), { withFileTypes: true })
   .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
   .map((entry) => entry.name)
@@ -110,6 +167,16 @@ for (const lab of labs) {
   const tools = lab.tools ?? []
   if (!Array.isArray(tools) || tools.some((tool) => !TOOL_IDS.includes(tool))) {
     problems.push(`${lab.id}: tools must be a list of ${TOOL_IDS.join(', ')}`)
+  }
+  const languages = lab.languages ?? ['javascript']
+  if (
+    !Array.isArray(languages) ||
+    languages[0] !== 'javascript' ||
+    languages.some((language) => !CODE_LANGUAGES.includes(language))
+  ) {
+    problems.push(
+      `${lab.id}: languages must start with javascript and name ${CODE_LANGUAGES.join(', ')}`
+    )
   }
   for (const { title, lab: labId, chapter } of lab.prerequisites ?? []) {
     const target = labs.find((other) => other.id === labId)
@@ -133,6 +200,20 @@ for (const lab of labs) {
       )
       for (const task of loaded.tasks) {
         problems.push(...videoProblems(task.videos, `${lab.id}/${chapter.id}/${task.id}`))
+      }
+      if (
+        languages.length > 1 &&
+        readFileSync(join(dir, 'flow.json'), 'utf8').includes('"trace"')
+      ) {
+        problems.push(`${lab.id}/${chapter.id}/flow.json: tracing reads JavaScript names only yet`)
+      }
+      for (const language of languages.slice(1)) {
+        await checkLanguage(
+          dir,
+          `${lab.id}/${chapter.id}`,
+          language,
+          loaded.tasks.map((task) => task.id)
+        )
       }
     }
     checkIntroFile(dir, `${lab.id}/${chapter.id}`)

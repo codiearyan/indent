@@ -47,7 +47,9 @@ async function startModel() {
   return { child, env }
 }
 
-async function grade(chapterDir, source, taskIds, env, solve) {
+async function grade(chapterDir, language, side, taskIds, env) {
+  const source = join(language ?? '', side)
+  const solve = side === 'solution'
   const workspace = await mkdtemp(join(root, 'ws-'))
   try {
     await cp(join(chapterDir, source), workspace, { recursive: true })
@@ -58,6 +60,7 @@ async function grade(chapterDir, source, taskIds, env, solve) {
     }
     const args = [join(kit, 'run-check.mjs'), '--chapter', chapterDir, '--workspace', workspace]
     args.push('--sandbox-root', sandboxRoot, ...taskIds.flatMap((id) => ['--task', id]))
+    if (language) args.push('--language', language)
     const started = Date.now()
     const r = await run('node', args, root, env)
     const last = r.stdout.trim().split('\n').pop()
@@ -68,13 +71,13 @@ async function grade(chapterDir, source, taskIds, env, solve) {
   }
 }
 
-async function verify(labId, chapterId, env) {
-  const name = `${labId}/${chapterId}`
+async function verify(labId, chapterId, language, env) {
+  const name = [labId, chapterId, language].filter(Boolean).join('/')
   const chapterDir = join(content, 'labs', labId, chapterId)
   const def = JSON.parse(await readFile(join(chapterDir, 'chapter.json'), 'utf8'))
   const taskIds = def.tasks.map((task) => task.id)
-  const starter = await grade(chapterDir, 'starter', taskIds, env, false)
-  const solution = await grade(chapterDir, 'solution', taskIds, env, true)
+  const starter = await grade(chapterDir, language, 'starter', taskIds, env)
+  const solution = await grade(chapterDir, language, 'solution', taskIds, env)
   const error = starter.error ?? solution.error
   if (error) return { ok: false, line: `ERROR ${name}\n  ${error.trim().slice(-1500)}` }
   const summary = (results) => results.map((r) => ({ taskId: r.taskId, passed: r.passed }))
@@ -100,7 +103,13 @@ for (const labId of readdirSync(join(content, 'labs')).sort()) {
   const labFile = join(content, 'labs', labId, 'lab.json')
   if (!existsSync(labFile)) continue
   const lab = JSON.parse(await readFile(labFile, 'utf8'))
-  for (const part of lab.parts) for (const chapterId of part.chapters) jobs.push([labId, chapterId])
+  // JavaScript is what the issue holds at its top; the other languages have a folder of their own.
+  const languages = (lab.languages ?? []).filter((language) => language !== 'javascript')
+  for (const part of lab.parts) {
+    for (const chapterId of part.chapters) {
+      for (const language of [undefined, ...languages]) jobs.push([labId, chapterId, language])
+    }
+  }
 }
 
 const { child: model, env } = await startModel()
@@ -112,7 +121,7 @@ try {
     for (let job = queue.shift(); job; job = queue.shift()) {
       const result = await verify(...job, env).catch((err) => ({
         ok: false,
-        line: `ERROR ${job.join('/')}\n  ${err.stack}`
+        line: `ERROR ${job.filter(Boolean).join('/')}\n  ${err.stack}`
       }))
       if (!result.ok) problems++
       tasks += result.tasks ?? 0
@@ -124,5 +133,7 @@ try {
   model.kill()
   await rm(sandboxRoot, { recursive: true, force: true })
 }
-console.log(`${jobs.length} issues, ${tasks} tasks verified, ${problems} problems`)
+console.log(
+  `${jobs.length} issues (each language counts), ${tasks} tasks verified, ${problems} problems`
+)
 process.exit(problems ? 1 : 0)

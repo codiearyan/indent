@@ -1,0 +1,26 @@
+{
+  "tasks": {
+    "search-box": {
+      "nextSteps": [
+        "Add a state for the search text in `App`.",
+        "Give `Toolbar` a props type with the text, a way to change it and a way to clear it, and pass the three from `App`.",
+        "Wire the input's `value` and `onChange`.",
+        "Work out the visible records in `App` and give those to `StockList`.",
+        "Wire `Clear`."
+      ],
+      "hints": [
+        "The toolbar and the list both need the search text, so it has to live in the component that holds both of them.",
+        "In `onChange`, `event.target.value` is what the box would show next. Hand it to the setter. As a prop, that setter is a `(query: string) => void`.",
+        "If Clear brings the list back but the box still shows text, the input is not reading `value` from state. Turn both sides to lower case and `trim` the text before you compare."
+      ]
+    },
+    "genre-filter": {
+      "nextSteps": [
+        "Work out the list of genres from the stock in `App`.",
+        "Add the genres, the picked one and a way to change it to the props type of `Toolbar`, and render one option per genre.",
+        "Add a state for the picked genre and wire the select.",
+        "Add the genre test to the visible records, and reset it in `Clear`."
+      ]
+    }
+  }
+}

@@ -3,10 +3,15 @@ import { tmpdir } from 'os'
 import { basename, dirname, join } from 'path'
 import { app, BrowserWindow, dialog } from 'electron'
 import { localDate } from '@shared/rules'
-import type { BackupRestored, ProgressImport, ProgressState } from '@shared/types'
+import {
+  CODE_LANGUAGES,
+  type BackupRestored,
+  type ProgressImport,
+  type ProgressState
+} from '@shared/types'
 import { handle } from '../ipc'
 import { replaceFolder, unpack } from '../library'
-import { safeId, workspaceDir, workspacesRoot } from '../paths'
+import { safeId, workspacesRoot } from '../paths'
 import { run } from '../run'
 import { restoreAiChoice, savedAiChoice } from './ai'
 import { BACKUP_FORMAT, MANIFEST, NOT_A_BACKUP, readManifest } from './backupLogic'
@@ -61,16 +66,18 @@ async function showOpen(options: Electron.OpenDialogOptions): Promise<string | n
   return result.canceled ? null : (result.filePaths[0] ?? null)
 }
 
-/** The workspaces of the issues in the progress that exist on disk, as `<labId>/<chapterId>`. */
+/** The folders of work that exist on disk for the issues in the progress, in every language. */
 async function workspacesOf(progress: ProgressState): Promise<string[]> {
   const keys = await Promise.all(
     Object.keys(progress.chapters).map(async (key) => {
       const [labId = '', chapterId = ''] = key.split('/')
-      if (!isId(labId) || !isId(chapterId)) return null
-      return (await exists(workspaceDir(labId, chapterId))) ? key : null
+      if (!isId(labId) || !isId(chapterId)) return []
+      const folders = [key, ...CODE_LANGUAGES.map((language) => `${key}-${language}`)]
+      const there = await Promise.all(folders.map((dir) => exists(join(workspacesRoot(), dir))))
+      return folders.filter((_, i) => there[i])
     })
   )
-  return keys.filter((key): key is string => !!key)
+  return keys.flat()
 }
 
 async function exportFile(appSettings: unknown): Promise<string | null> {
@@ -180,11 +187,11 @@ async function applyImport(): Promise<BackupRestored> {
     killAll()
     const aside = join(workspacesRoot(), `.replaced-${Date.now()}`)
     for (const key of next.issues) {
-      const [labId, chapterId] = key.split('/')
-      const target = workspaceDir(labId, chapterId)
+      const [labId, folder] = key.split('/')
+      const target = join(workspacesRoot(), labId, folder)
       await mkdir(dirname(target), { recursive: true })
       if (await exists(target)) await mkdir(join(aside, labId), { recursive: true })
-      await replaceFolder(join(next.staging, labId, chapterId), target, join(aside, key))
+      await replaceFolder(join(next.staging, labId, folder), target, join(aside, key))
     }
   }
   if (next.staging) await rm(next.staging, { recursive: true, force: true })

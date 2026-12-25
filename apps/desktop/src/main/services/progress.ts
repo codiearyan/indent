@@ -7,6 +7,7 @@ import { contentDir, dataFile, safeId } from '../paths'
 import { milestoneCatalog } from './content'
 import { readChapterDef } from './packs'
 import * as rules from './progressLogic'
+import { rememberLanguages } from '../languages'
 
 let state: Promise<ProgressState> | undefined
 
@@ -27,7 +28,11 @@ async function load(): Promise<ProgressState> {
   }
 }
 
-const getState = (): Promise<ProgressState> => (state ??= load())
+const getState = (): Promise<ProgressState> =>
+  (state ??= load().then((loaded) => {
+    rememberLanguages(loaded.languages)
+    return loaded
+  }))
 
 /** Progress saved before milestones existed gets them with the dates they were reached. */
 async function backfillMilestones(s: ProgressState): Promise<void> {
@@ -55,6 +60,7 @@ async function update(change: (s: ProgressState) => void): Promise<ProgressState
   const s = await getState()
   rules.settleFreezes(s, new Date())
   change(s)
+  rememberLanguages(s.languages)
   await writeWhole(dataFile('progress.json'), JSON.stringify(s))
   return s
 }
@@ -109,6 +115,7 @@ export function register(): void {
       return update((s) => rules.touch(s, labId, chapterId, new Date()))
     },
     setDailyGoal: (goal) => update((s) => rules.setDailyGoal(s, goal, new Date())),
+    setLanguage: (labId, language) => update((s) => rules.setLanguage(s, safeId(labId), language)),
     showHint: (labId, chapterId, taskId, hint) =>
       update((s) =>
         rules.showHint(s, safeId(labId), safeId(chapterId), safeId(taskId), hint, new Date())
