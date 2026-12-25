@@ -1,7 +1,7 @@
 {
   "stations": [
     {
-      "title": "Tomasz",
+      "title": "Silas",
       "say": "What do I need at Stream today?",
       "note": "He gets the pitches ready."
     },
@@ -18,7 +18,7 @@
       "tasks": ["The first migration", "A season for all", "A ground for each"]
     },
     {
-      "title": "Tomasz's field",
+      "title": "Silas's field",
       "rows": [
         ["Oak", "tent"],
         ["Stream", "van"],
@@ -34,10 +34,10 @@
     "right": "right pegs"
   },
   "captions": [
-    "At Skylark Campsite, Tomasz asks what he has to bring to a pitch called Stream.",
+    "At Skylark Campsite, Silas asks what he has to bring to a pitch called Stream.",
     "The database does not say, and making it new would lose every guest in it.",
     "You change the model, and write each change down as a migration.",
-    "Stream says what it stands on, and Tomasz brings the right pegs.",
+    "Stream says what it stands on, and Silas brings the right pegs.",
     "The model changed twice, and every row that was there is still there."
   ]
 }

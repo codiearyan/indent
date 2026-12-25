@@ -8,11 +8,11 @@ The pitches are in the database, and somebody has to sleep on them. In this issu
 - add one row and use what comes back
 - add a whole list at once, and let the database skip what it already has
 
-## The request from Rosalind
+## The request from Beatrix
 
-> **Rosalind:** The guests are on the inside cover of the diary. Name, email, and a phone number when they gave me one. Mina Okoro is on there twice, because she came two summers running and I forgot I had her. When someone rings I want to add them, and I want the whole cover copied without anybody going in twice.
+> **Beatrix:** The guests are on the inside cover of the diary. Name, email, and a phone number when they gave me one. Mina Okoro is on there twice, because she came two summers running and I forgot I had her. When someone rings I want to add them, and I want the whole cover copied without anybody going in twice.
 
-An email is the only thing on the cover that belongs to one person. Names do not: Rosalind has had two Peters in one week.
+An email is the only thing on the cover that belongs to one person. Names do not: Beatrix has had two Peters in one week.
 
 ## Missing, unique, filled in
 

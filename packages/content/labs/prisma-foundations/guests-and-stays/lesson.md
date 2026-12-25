@@ -8,9 +8,9 @@ The database knows the guests and it knows the pitches, and nothing says who sle
 - read a row together with everything that belongs to it, in one question
 - write two rows that belong together so that both go in, or neither
 
-## The request from Rosalind
+## The request from Beatrix
 
-> **Rosalind:** Mina Okoro is on the phone. She wants the same pitch as last summer. I have her number, I have a list of pitches, and which one she had is in the middle of the diary, on three different pages. When somebody rings I want one card: the guest, and every stay they had with us, the latest one on top.
+> **Beatrix:** Mina Okoro is on the phone. She wants the same pitch as last summer. I have her number, I have a list of pitches, and which one she had is in the middle of the diary, on three different pages. When somebody rings I want one card: the guest, and every stay they had with us, the latest one on top.
 
 And when somebody new rings, she writes a name on the inside cover and a booking in the middle. Last week she was called away in between. There is a guest in the diary now who never booked anything, and a family who is sure that they did.
 

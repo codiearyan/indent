@@ -1,14 +1,14 @@
 {
   "scene": {
     "nodes": [
-      { "id": "tomasz", "label": "Tomasz's field", "kind": "story" },
+      { "id": "silas", "label": "Silas's field", "kind": "story" },
       { "id": "contract", "label": "contract.prisma", "kind": "file", "mine": true },
       { "id": "migration", "label": "Your migration", "kind": "file", "mine": true },
       { "id": "db", "label": "Pitches and guests", "kind": "data" },
       { "id": "demo", "label": "List of pitches", "kind": "story" }
     ],
     "edges": [
-      { "from": "tomasz", "to": "contract", "label": "one more fact" },
+      { "from": "silas", "to": "contract", "label": "one more fact" },
       { "from": "contract", "to": "migration", "label": "plan" },
       { "from": "migration", "to": "db", "label": "apply" },
       { "from": "db", "to": "demo", "label": "same rows" }
@@ -35,8 +35,8 @@
     "season-for-all": {
       "steps": [
         {
-          "active": ["tomasz", "tomasz->contract", "contract"],
-          "note": "Tomasz wants to know when a pitch is open, so the model gets one more field."
+          "active": ["silas", "silas->contract", "contract"],
+          "note": "Silas wants to know when a pitch is open, so the model gets one more field."
         },
         {
           "active": ["contract", "contract->migration", "migration"],
@@ -52,7 +52,7 @@
     "ground-for-each": {
       "steps": [
         {
-          "active": ["tomasz", "tomasz->contract", "contract"],
+          "active": ["silas", "silas->contract", "contract"],
           "note": "The ground is different from pitch to pitch, so no single value is right for all of them."
         },
         {

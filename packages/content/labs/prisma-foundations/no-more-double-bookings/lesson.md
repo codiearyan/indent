@@ -9,15 +9,15 @@ One thing from the paper days is still with Skylark: two families, one pitch. In
 - put several changes in one transaction, so that all of them happen or none
 - turn the refusal of the database into an answer for a person
 
-## The request from Rosalind
+## The request from Beatrix
 
-> **Rosalind:** Saturday, two families at Orchard, both with my confirmation. I took one on the phone while Tomasz took the other at the gate. We both looked, and it was free. How can it be free twice?
+> **Beatrix:** Saturday, two families at Orchard, both with my confirmation. I took one on the phone while Silas took the other at the gate. We both looked, and it was free. How can it be free twice?
 
 ## Why looking first is not enough
 
 This is what happened, minute by minute:
 
-| Rosalind          | Tomasz            |
+| Beatrix          | Silas            |
 | ----------------- | ----------------- |
 | looks: it is free |                   |
 |                   | looks: it is free |

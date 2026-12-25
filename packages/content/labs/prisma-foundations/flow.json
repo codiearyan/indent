@@ -1,8 +1,8 @@
 {
   "scene": {
     "nodes": [
-      { "id": "desk", "label": "Rosalind's desk", "kind": "story" },
-      { "id": "field", "label": "Tomasz's field", "kind": "story" },
+      { "id": "desk", "label": "Beatrix's desk", "kind": "story" },
+      { "id": "field", "label": "Silas's field", "kind": "story" },
       { "id": "api", "label": "Bookings API", "kind": "file", "mine": true },
       { "id": "queries", "label": "Your queries", "kind": "file", "mine": true },
       { "id": "contract", "label": "contract.prisma", "kind": "file", "mine": true },
@@ -15,6 +15,6 @@
       { "from": "queries", "to": "db", "label": "SQL, rows" },
       { "from": "contract", "to": "db", "label": "migrations" }
     ],
-    "note": "Rosalind takes the bookings and Tomasz gets the pitches ready, and everything you write sits between them and one PostgreSQL database."
+    "note": "Beatrix takes the bookings and Silas gets the pitches ready, and everything you write sits between them and one PostgreSQL database."
   }
 }

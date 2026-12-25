@@ -8,13 +8,13 @@ So far you read whole tables. A campsite with seven pitches survives that, but t
 - search in text without the special signs biting you
 - build a query out of filters that may or may not be there
 
-## The request from Rosalind
+## The request from Beatrix
 
 The phone rings while she talks to you.
 
-> **Rosalind:** A family with a van. "A pitch with power, under thirty pounds." So I run my finger down the page. The next one says "the one with the meadow in its name", and the one after that only wants to hear about the cabins. Every caller asks for something else, and I want one place to type it in.
+> **Beatrix:** A family with a van. "A pitch with power, under thirty pounds." So I run my finger down the page. The next one says "the one with the meadow in its name", and the one after that only wants to hear about the cabins. Every caller asks for something else, and I want one place to type it in.
 
-Tomasz has gone along the hedge and noted which pitches have a socket. That is the new field `power` in the contract. It is there already, so run `npm run setup` once and you can start.
+Silas has gone along the hedge and noted which pitches have a socket. That is the new field `power` in the contract. It is there already, so run `npm run setup` once and you can start.
 
 ## One row or none
 

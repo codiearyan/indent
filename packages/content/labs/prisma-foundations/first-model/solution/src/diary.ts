@@ -1,4 +1,4 @@
-// The first page of Rosalind's diary: what there is to book. Prices are pence for one night.
+// The first page of Beatrix's diary: what there is to book. Prices are pence for one night.
 export const pitches = [
   { name: 'Oak', kind: 'tent', nightPence: 1800 },
   { name: 'Hazel', kind: 'tent', nightPence: 1500 },

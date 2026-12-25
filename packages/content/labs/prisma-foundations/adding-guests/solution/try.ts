@@ -3,7 +3,7 @@ import { cover } from './src/diary.ts'
 import { addGuest, importGuests } from './src/guests.ts'
 import { db } from './src/prisma/db.ts'
 
-console.log('Asha rings to book, and Rosalind writes her down:')
+console.log('Asha rings to book, and Beatrix writes her down:')
 console.log(await addGuest({ name: 'Asha Rao', email: 'asha.rao@example.com' }))
 
 console.log(

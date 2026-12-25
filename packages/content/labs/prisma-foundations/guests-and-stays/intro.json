@@ -1,7 +1,7 @@
 {
   "stations": [
     {
-      "title": "Rosalind",
+      "title": "Beatrix",
       "say": "Mina rings. Which pitch was hers?",
       "note": "From the desk at Skylark."
     },
@@ -38,6 +38,6 @@
     "The database has guests and pitches, and nothing that says who slept where.",
     "You describe a stay, read a guest with all of theirs, and write the first one down.",
     "Mina's card has every stay on it, and the pitch of each.",
-    "One question to the database, and Rosalind answers while Mina is still on the line."
+    "One question to the database, and Beatrix answers while Mina is still on the line."
   ]
 }

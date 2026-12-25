@@ -8,11 +8,11 @@ Somebody asks for one more thing, and the database already holds rows that nobod
 - add a field that the rows already there get a value for
 - add a required field whose value is different from row to row
 
-## The request from Tomasz
+## The request from Silas
 
-Tomasz gets the pitches ready, and he has carried the wrong pegs across the field once too often.
+Silas gets the pitches ready, and he has carried the wrong pegs across the field once too often.
 
-> **Tomasz:** I want to see what is under each pitch: grass, gravel or wood. Tents stand on grass, vans on gravel, cabins on wood, you can take that from me. And note when a pitch is open. For now that is all year, but we may close a few in the winter.
+> **Silas:** I want to see what is under each pitch: grass, gravel or wood. Tents stand on grass, vans on gravel, cabins on wood, you can take that from me. And note when a pitch is open. For now that is all year, but we may close a few in the winter.
 
 Until now `npm run setup` threw the database away and made a new one. Now the diary moves in for good, so from today the database has to change with its rows inside.
 

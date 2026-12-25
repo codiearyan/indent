@@ -1,7 +1,7 @@
 {
   "stations": [
     {
-      "title": "Rosalind",
+      "title": "Beatrix",
       "say": "Who gets a Christmas card this year?",
       "note": "The last evening of September."
     },
@@ -18,7 +18,7 @@
       "tasks": ["Count the season", "Nights of each pitch", "The regular guests"]
     },
     {
-      "title": "Rosalind's desk",
+      "title": "Beatrix's desk",
       "rows": [
         ["Mina Okoro", "a card"],
         ["Asha Rao", "a card"]
@@ -33,10 +33,10 @@
     "right": "gets a card"
   },
   "captions": [
-    "The season is over, and Rosalind wants to know who gets a card at Christmas.",
+    "The season is over, and Beatrix wants to know who gets a card at Christmas.",
     "The diary has every stay, and adding them up by hand gave two different answers.",
     "You have the database count, add up and group, and only the numbers travel.",
     "Mina came back often enough, and nobody had to count twice.",
-    "Three questions about a whole season, and Rosalind can put the calculator away."
+    "Three questions about a whole season, and Beatrix can put the calculator away."
   ]
 }

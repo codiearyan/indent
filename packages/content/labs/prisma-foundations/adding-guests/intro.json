@@ -1,7 +1,7 @@
 {
   "stations": [
     {
-      "title": "Rosalind",
+      "title": "Beatrix",
       "say": "Copy the guests, nobody twice.",
       "note": "From the desk at Skylark."
     },
@@ -34,7 +34,7 @@
     "right": "in once"
   },
   "captions": [
-    "Rosalind wants the guests from the inside cover of the diary in the database.",
+    "Beatrix wants the guests from the inside cover of the diary in the database.",
     "The cover has Mina twice, because nobody looked whether she was there already.",
     "You describe a guest, write down one, then copy the whole cover at once.",
     "Mina is in the table once, and the database would turn a second Mina away.",

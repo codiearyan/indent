@@ -4,7 +4,7 @@ import { db } from './src/prisma/db.ts'
 import { statementsSent } from './src/statements.ts'
 
 statementsSent()
-console.log("Tomasz's list for 14 August:")
+console.log("Silas's list for 14 August:")
 console.table(await arrivalsOn('2026-08-14'))
 console.log(`Statements sent: ${statementsSent()}\n`)
 

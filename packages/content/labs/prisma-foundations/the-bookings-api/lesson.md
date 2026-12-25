@@ -9,9 +9,9 @@ The diary is quick and safe from double bookings, but only a script on this comp
 - answer each outcome with the status that fits it
 - keep the details of an error where only you can read them
 
-## The request from Rosalind
+## The request from Beatrix
 
-> **Rosalind:** The people who make our website need a way to ask for free vans and to send me bookings. And Tomasz wants to cancel from his phone when he is out in the field. Can they all use your diary? Not directly, please. I have seen what people type.
+> **Beatrix:** The people who make our website need a way to ask for free vans and to send me bookings. And Silas wants to cancel from his phone when he is out in the field. Can they all use your diary? Not directly, please. I have seen what people type.
 
 ## A route is a question and its answer
 

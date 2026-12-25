@@ -1,9 +1,9 @@
 {
   "stations": [
     {
-      "title": "Rosalind",
+      "title": "Beatrix",
       "say": "Can the website send bookings?",
-      "note": "And Tomasz, from the field."
+      "note": "And Silas, from the field."
     },
     {
       "title": "The diary",
@@ -33,7 +33,7 @@
     "right": "in the diary"
   },
   "captions": [
-    "Skylark's website wants to send bookings, and Tomasz wants to cancel from the field.",
+    "Skylark's website wants to send bookings, and Silas wants to cancel from the field.",
     "The diary is ready for them, but only a script on this computer can reach it.",
     "You write the door: it takes requests, checks them, and answers every one.",
     "A booking from the website lands in the diary, and a taken pitch gets a clear no.",

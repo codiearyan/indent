@@ -102,7 +102,7 @@ export const checks = {
           ok: (value) => same(value, { stays: 0, nights: 0 }),
           hint: ({ value }) =>
             value?.nights === null
-              ? 'With no stays at all, nights is null. Rosalind wants to read a number there.'
+              ? 'With no stays at all, nights is null. Beatrix wants to read a number there.'
               : 'With no stays at all, both should be 0.'
         },
         {

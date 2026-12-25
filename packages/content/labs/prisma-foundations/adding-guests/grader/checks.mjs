@@ -98,7 +98,7 @@ export const checks = {
               : name !== 'phone' && it.empty
                 ? `The database would accept a guest without a value for ${name}. Only the phone may be missing.`
                 : name === 'phone' && !it.empty
-                  ? 'The database insists on a phone for every guest. Not everybody gives Rosalind a number, and then there should be no value at all.'
+                  ? 'The database insists on a phone for every guest. Not everybody gives Beatrix a number, and then there should be no value at all.'
                   : ''
         )
       })

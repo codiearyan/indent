@@ -223,7 +223,7 @@ export const checks = {
         message:
           wrong.length === 0
             ? undefined
-            : `${wrong.length} of the six pitches got no ground, or one that does not go with their kind. Compare them with what Tomasz says. ${
+            : `${wrong.length} of the six pitches got no ground, or one that does not go with their kind. Compare them with what Silas says. ${
                 without.ok
                   ? undo(past, found)
                   : 'Correct the updates in migration.ts and run that file with node. Then npm run setup starts your database over with it.'
@@ -234,7 +234,7 @@ export const checks = {
         name: 'A new pitch has to say its ground',
         passed: !without.ok,
         message: without.ok
-          ? 'A pitch went in without a ground after your migration. Tomasz wants to be asked every time, so the field is required and nothing is filled in for it.'
+          ? 'A pitch went in without a ground after your migration. Silas wants to be asked every time, so the field is required and nothing is filled in for it.'
           : undefined
       },
       {

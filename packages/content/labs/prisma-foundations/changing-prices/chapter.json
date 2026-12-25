@@ -79,7 +79,7 @@
       "id": "close-and-forget",
       "title": "Take a pitch and a guest out",
       "file": "src/pitches.ts",
-      "description": "Two short functions that remove one row each:\n\n- `closePitch(id)` in `src/pitches.ts` removes the pitch with that `id`. It returns `true` when there was one and `false` when there was not.\n- `forgetGuest(email)` in `src/guests.ts` removes the guest with that email. It returns the name of the guest, so Rosalind can say goodbye by name, or `null` when nobody has that email.\n\nEverybody else stays. The check calls both with a row that is there and one that is not, and looks at what is left in the tables.",
+      "description": "Two short functions that remove one row each:\n\n- `closePitch(id)` in `src/pitches.ts` removes the pitch with that `id`. It returns `true` when there was one and `false` when there was not.\n- `forgetGuest(email)` in `src/guests.ts` removes the guest with that email. It returns the name of the guest, so Beatrix can say goodbye by name, or `null` when nobody has that email.\n\nEverybody else stays. The check calls both with a row that is there and one that is not, and looks at what is left in the tables.",
       "nextSteps": [
         "The endings for a delete have the same names as the ones for a change.",
         "For each function, choose the ending whose answer is closest to what you have to return.",

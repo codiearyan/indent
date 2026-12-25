@@ -1,7 +1,7 @@
 {
   "scene": {
     "nodes": [
-      { "id": "desk", "label": "Rosalind's desk", "kind": "story" },
+      { "id": "desk", "label": "Beatrix's desk", "kind": "story" },
       { "id": "totals", "label": "totals()", "kind": "function", "mine": true, "fn": "totals" },
       { "id": "pitches", "label": "nightsPerPitch()", "kind": "function", "mine": true, "fn": "nightsPerPitch" },
       { "id": "regulars", "label": "regulars()", "kind": "function", "mine": true, "fn": "regulars" },
@@ -25,7 +25,7 @@
       "steps": [
         {
           "active": ["desk", "desk->totals", "totals"],
-          "note": "Rosalind wants two numbers for the whole season."
+          "note": "Beatrix wants two numbers for the whole season."
         },
         {
           "active": ["totals", "totals->stays", "stays"],
@@ -51,7 +51,7 @@
         {
           "active": ["desk->pitches", "desk", "pitches"],
           "value": { "kind": "array", "label": "one line", "values": ["name", "nights"] },
-          "note": "Rosalind reads from the busiest pitch down to the ones that stood empty."
+          "note": "Beatrix reads from the busiest pitch down to the ones that stood empty."
         }
       ]
     },

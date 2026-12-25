@@ -1,7 +1,7 @@
 {
   "stations": [
     {
-      "title": "Tomasz",
+      "title": "Silas",
       "say": "Who arrives today? A car is here.",
       "note": "In the field, one bar of signal."
     },
@@ -34,7 +34,7 @@
     "right": "there"
   },
   "captions": [
-    "At Skylark, Tomasz needs the arrivals list while a car waits at the gate.",
+    "At Skylark, Silas needs the arrivals list while a car waits at the gate.",
     "The list asks the database again for every guest, and each question crosses the field.",
     "You ask once for the whole day, read long lists in pages, and add an index.",
     "The whole list arrives in one trip, with every guest next to their pitch.",

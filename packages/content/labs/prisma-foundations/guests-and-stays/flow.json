@@ -42,7 +42,7 @@
       "steps": [
         {
           "active": ["phone", "phone->card", "card"],
-          "note": "Mina rings, and Rosalind types her email."
+          "note": "Mina rings, and Beatrix types her email."
         },
         {
           "active": ["card", "card->guests", "guests", "guests->stays", "stays", "stays->pitches", "pitches"],

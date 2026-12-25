@@ -1,7 +1,7 @@
 {
   "scene": {
     "nodes": [
-      { "id": "desk", "label": "Rosalind's list", "kind": "story" },
+      { "id": "desk", "label": "Beatrix's list", "kind": "story" },
       { "id": "set", "label": "setPrice()", "kind": "function", "mine": true, "fn": "setPrice" },
       {
         "id": "raise",
@@ -37,7 +37,7 @@
       { "from": "close", "to": "pitches", "label": "one row out" },
       { "from": "forget", "to": "guests", "label": "one row out" }
     ],
-    "note": "Each line on Rosalind's list becomes one statement that says which rows it means before it touches any."
+    "note": "Each line on Beatrix's list becomes one statement that says which rows it means before it touches any."
   },
   "tasks": {
     "set-price": {
@@ -77,7 +77,7 @@
         },
         {
           "active": ["raise", "desk"],
-          "note": "Rosalind hears how many pitches changed, and can see whether that sounds right."
+          "note": "Beatrix hears how many pitches changed, and can see whether that sounds right."
         }
       ]
     },
@@ -97,7 +97,7 @@
         },
         {
           "active": ["forget", "desk"],
-          "note": "The name of the guest comes back one last time, so Rosalind can say goodbye."
+          "note": "The name of the guest comes back one last time, so Beatrix can say goodbye."
         }
       ]
     }

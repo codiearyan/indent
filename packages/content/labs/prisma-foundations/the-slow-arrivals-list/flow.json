@@ -1,7 +1,7 @@
 {
   "scene": {
     "nodes": [
-      { "id": "tomasz", "label": "Tomasz's field", "kind": "story" },
+      { "id": "silas", "label": "Silas's field", "kind": "story" },
       { "id": "day", "label": "arrivalsOn()", "kind": "function", "mine": true, "fn": "arrivalsOn" },
       { "id": "pages", "label": "arrivalsAfter()", "kind": "function", "mine": true, "fn": "arrivalsAfter" },
       { "id": "contract", "label": "contract.prisma", "kind": "file", "mine": true },
@@ -9,8 +9,8 @@
       { "id": "stays", "label": "Stays", "kind": "data" }
     ],
     "edges": [
-      { "from": "tomasz", "to": "day", "label": "a date" },
-      { "from": "tomasz", "to": "pages", "label": "next page" },
+      { "from": "silas", "to": "day", "label": "a date" },
+      { "from": "silas", "to": "pages", "label": "next page" },
       { "from": "day", "to": "index", "label": "one question" },
       { "from": "contract", "to": "index", "label": "migration" },
       { "from": "index", "to": "stays", "label": "where to look" },
@@ -22,8 +22,8 @@
     "one-question": {
       "steps": [
         {
-          "active": ["tomasz", "tomasz->day", "day"],
-          "note": "Tomasz asks who arrives on one day."
+          "active": ["silas", "silas->day", "day"],
+          "note": "Silas asks who arrives on one day."
         },
         {
           "active": ["day", "day->index", "index", "index->stays", "stays"],
@@ -39,16 +39,16 @@
     "page-by-page": {
       "steps": [
         {
-          "active": ["tomasz", "tomasz->pages", "pages"],
+          "active": ["silas", "silas->pages", "pages"],
           "value": { "kind": "array", "label": "where the last page ended", "values": ["arrives", "id"] },
-          "note": "Tomasz wants the next page, and says which line was the last one on the tablet."
+          "note": "Silas wants the next page, and says which line was the last one on the tablet."
         },
         {
           "active": ["pages", "pages->stays", "stays"],
           "note": "The database puts the stays in order, goes to the place after that line, and stops when the page is full."
         },
         {
-          "active": ["pages", "tomasz"],
+          "active": ["pages", "silas"],
           "note": "Only the lines of this page travel to the field, and the last of them is where the next page begins."
         }
       ]

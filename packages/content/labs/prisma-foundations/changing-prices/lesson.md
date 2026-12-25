@@ -8,9 +8,9 @@ Until now the tables only grew. This time rows change and disappear, and a mista
 - let the database work out a new value from the old one
 - remove a row, and say why Prisma wants a filter first
 
-## The request from Rosalind
+## The request from Beatrix
 
-> **Rosalind:** August starts on Saturday. Every van pays three pounds more, and Oak has a new picnic table, so Oak goes up on its own. Tomasz says Stream is under water. Take it off the list, and he tells me when it is dry. And Colm Brady wrote: he is moving abroad and asks us to forget him. Last year I did all that with an eraser, and I rubbed out Hazel by accident.
+> **Beatrix:** August starts on Saturday. Every van pays three pounds more, and Oak has a new picnic table, so Oak goes up on its own. Silas says Stream is under water. Take it off the list, and he tells me when it is dry. And Colm Brady wrote: he is moving abroad and asks us to forget him. Last year I did all that with an eraser, and I rubbed out Hazel by accident.
 
 ## One change, three endings
 

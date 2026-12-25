@@ -8,11 +8,11 @@ The old summers are in the database now, and it gives the right answers. In this
 - read a long list page by page, without losing or repeating a line
 - add an index, and see the database use it
 
-## The request from Tomasz
+## The request from Silas
 
-Tomasz stands in the field with a tablet, one bar of signal, and a car at the gate.
+Silas stands in the field with a tablet, one bar of signal, and a car at the gate.
 
-> **Tomasz:** The arrivals list is right, but on a full day in August I count to four before it shows. It was quick in May. I also want to flick through all the arrivals, a page at a time, without waiting for every summer we ever had.
+> **Silas:** The arrivals list is right, but on a full day in August I count to four before it shows. It was quick in May. I also want to flick through all the arrivals, a page at a time, without waiting for every summer we ever had.
 
 The database is in the office, so every statement crosses the field and back over that one bar. The list sends nine of them for four arrivals.
 

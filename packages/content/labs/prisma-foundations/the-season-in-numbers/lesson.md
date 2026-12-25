@@ -8,11 +8,11 @@ Every stay of the season is in the database, and now the questions are about all
 - get a number for each row of another table, also for the rows that have none
 - group rows, and keep only the groups that matter
 
-## The request from Rosalind
+## The request from Beatrix
 
-It is the last evening of September. Rosalind has the diary, a calculator and a pot of tea.
+It is the last evening of September. Beatrix has the diary, a calculator and a pot of tea.
 
-> **Rosalind:** How many stays did we have, and how many nights is that together? Which pitch earned its keep, and which one did nobody want? And who came three times or more? They get a card at Christmas. I have added it up twice and I have two answers.
+> **Beatrix:** How many stays did we have, and how many nights is that together? Which pitch earned its keep, and which one did nobody want? And who came three times or more? They get a card at Christmas. I have added it up twice and I have two answers.
 
 You could read every stay and add up in a loop. It works, and it has the whole diary travel from the database to your code for the sake of two numbers. After ten summers that is a lot of diary.
 

@@ -8,11 +8,11 @@ You know some SQL and some TypeScript. In this repo you use both at once: Skylar
 - have Prisma make the table and the typed code for it
 - read rows from TypeScript, in the order and with the fields you need
 
-## The request from Rosalind
+## The request from Beatrix
 
-Rosalind takes the bookings at Skylark. The diary on her desk is three summers old.
+Beatrix takes the bookings at Skylark. The diary on her desk is three summers old.
 
-> **Rosalind:** The first page is the pitches. Oak, Hazel, Stream and so on, what kind each one is, and what a night costs. Start with that page. I need it on the board at the gate too, cheapest first, because that is the first thing people ask.
+> **Beatrix:** The first page is the pitches. Oak, Hazel, Stream and so on, what kind each one is, and what a night costs. Start with that page. I need it on the board at the gate too, cheapest first, because that is the first thing people ask.
 
 She adds one thing on the way out: two years ago there were two pitches called Orchard for a week, and it was a bad week.
 

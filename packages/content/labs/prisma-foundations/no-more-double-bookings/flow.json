@@ -42,7 +42,7 @@
       "steps": [
         {
           "active": ["desk", "desk->book", "book"],
-          "note": "Rosalind and Tomasz each send a booking for the same pitch, in the same moment."
+          "note": "Beatrix and Silas each send a booking for the same pitch, in the same moment."
         },
         {
           "active": ["book", "book->stays", "stays", "book->nights", "nights"],

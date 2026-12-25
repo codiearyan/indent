@@ -1,7 +1,7 @@
 {
   "stations": [
     {
-      "title": "Rosalind",
+      "title": "Beatrix",
       "say": "The pitches on the board, please.",
       "note": "From the desk at Skylark."
     },
@@ -34,7 +34,7 @@
     "right": "just once"
   },
   "captions": [
-    "At Skylark Campsite, Rosalind wants the pitches on the board at the gate.",
+    "At Skylark Campsite, Beatrix wants the pitches on the board at the gate.",
     "They are copied by hand from a paper diary that once had two pitches called Orchard.",
     "You describe a pitch as a model, then read the pitches back from the database.",
     "Orchard is on the board, and the database would refuse a second one.",
