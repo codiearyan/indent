@@ -1,22 +1,52 @@
 {
   "stations": [
-    { "title": "Bryn", "say": "Why does this parcel weigh nonsense?", "note": "A code came out in halves." },
-    { "title": "Picking desk", "text": "Keeps every list as a plain array." },
     {
-      "title": "Your types",
+      "title": "Bryn",
+      "say": "Why did 250 g plus 50 g make 25050?",
+      "note": "The grams were still text."
+    },
+    {
+      "title": "Picking desk",
+      "text": "Keeps every list and pair without a type."
+    },
+    {
+      "title": "Your functions",
       "file": "picking.ts",
       "mine": true,
       "gap": "Lists that hold anything",
-      "tasks": ["Weigh a parcel", "Type the empty list", "Split a code in two", "Write order lines"]
+      "tasks": [
+        "Weigh and pick tins",
+        "Split a product code",
+        "Write the order lines",
+        "Lightest and heaviest"
+      ]
     },
-    { "title": "Parcel", "rows": [["HA-250", "Hearth Assam"], ["MK-50", "Morning Keemun"]], "mark": 0 }
+    {
+      "title": "Parcel",
+      "rows": [
+        [
+          "HA-250",
+          "Hearth Assam"
+        ],
+        [
+          "MK-50",
+          "Morning Keemun"
+        ]
+      ],
+      "mark": 0
+    }
   ],
-  "ticket": { "label": "HA-250", "wrong": "weight as text", "why": "Mixed list", "right": "weighed" },
+  "ticket": {
+    "label": "HA-250",
+    "wrong": "glued text",
+    "why": "No types",
+    "right": "a real weight"
+  },
   "captions": [
-    "Bryn packs parcels at Oakhollow, and one parcel's weight adds up to nonsense.",
-    "The desk keeps every list as a plain array, so a product code's halves get mixed up.",
-    "You give each list its type, and the product code a type for each place.",
-    "Now code HA-250 splits into a blend and a weight, and the parcel adds up.",
-    "Every list at the picking desk now says what it holds."
+    "Bryn at Oakhollow adds up two tins, and the parcel weighs twenty-five kilos.",
+    "Rafe split each product code into a list, and nobody said which half was a number.",
+    "You write each function with the type of the list or the pair it handles.",
+    "Now code HA-250 comes apart into a blend and a number, and the parcel adds up.",
+    "Every list and every pair at the picking desk now says what it holds."
   ]
 }

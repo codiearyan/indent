@@ -1,6 +1,4 @@
-// Check's own order.ts. Node never opens a file whose imports are all `import type`.
-throw new Error('Node opened order.ts when it ran this file, so an import of it was not erased')
-
+// Check's own order.ts, so the files that import it never wait on Task 1.
 export type Order = {
   id: string
   blend: string

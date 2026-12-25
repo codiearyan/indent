@@ -7,18 +7,16 @@
         "kind": "story"
       },
       {
+        "id": "form",
+        "label": "Order form",
+        "kind": "story"
+      },
+      {
         "id": "refs",
         "label": "refLine()",
         "kind": "function",
         "mine": true,
         "fn": "refLine"
-      },
-      {
-        "id": "zone",
-        "label": "zoneFee()",
-        "kind": "function",
-        "mine": true,
-        "fn": "zoneFee"
       },
       {
         "id": "status",
@@ -28,10 +26,18 @@
         "fn": "nextStatus"
       },
       {
-        "id": "deliveries",
-        "label": "Today's deliveries",
-        "kind": "data",
-        "mine": true
+        "id": "zone",
+        "label": "zoneFee()",
+        "kind": "function",
+        "mine": true,
+        "fn": "zoneFee"
+      },
+      {
+        "id": "delivery",
+        "label": "deliveryFor()",
+        "kind": "function",
+        "mine": true,
+        "fn": "deliveryFor"
       },
       {
         "id": "courier",
@@ -43,12 +49,7 @@
       {
         "from": "bryn",
         "to": "refs",
-        "label": "a ref"
-      },
-      {
-        "from": "bryn",
-        "to": "zone",
-        "label": "a zone"
+        "label": "today's refs"
       },
       {
         "from": "bryn",
@@ -56,9 +57,14 @@
         "label": "a status"
       },
       {
-        "from": "bryn",
-        "to": "deliveries",
-        "label": "parcels"
+        "from": "form",
+        "to": "zone",
+        "label": "zone, grams"
+      },
+      {
+        "from": "form",
+        "to": "delivery",
+        "label": "two boxes"
       },
       {
         "from": "zone",
@@ -66,148 +72,226 @@
         "label": "fee"
       },
       {
-        "from": "deliveries",
+        "from": "delivery",
         "to": "courier",
-        "label": "how each goes"
+        "label": "a delivery"
       }
     ],
-    "note": "Each value of the delivery code allows a few kinds, and exactly those, so a word nobody uses is refused before a parcel goes out."
+    "note": "Each function of the delivery code only takes and gives values the shop really uses, so a word nobody knows is refused before a parcel goes out."
   },
   "tasks": {
-    "refs": {
+    "ref-line": {
       "trace": {
         "file": "src/delivery.ts",
         "call": "refLine",
-        "args": [977]
+        "args": [
+          [
+            977,
+            "OK-1042",
+            "OK-1043"
+          ]
+        ]
       },
       "steps": [
         {
-          "active": ["bryn", "bryn->refs"],
+          "active": [
+            "bryn",
+            "bryn->refs"
+          ],
+          "value": {
+            "kind": "array",
+            "label": "what goes in",
+            "values": [
+              "977",
+              "OK-1042",
+              "OK-1043"
+            ]
+          },
+          "note": "Bryn has a pile to pack: one order from before the website, and two new ones."
+        },
+        {
+          "active": [
+            "refs"
+          ],
+          "note": "The type of the list says that each entry is a number or text, so a mixed list is fine and anything else is refused."
+        },
+        {
+          "active": [
+            "refs",
+            "bryn->refs",
+            "bryn"
+          ],
+          "note": "One line of text comes back, and it also has something to say about a day with no orders."
+        }
+      ]
+    },
+    "zone-fee": {
+      "trace": {
+        "file": "src/delivery.ts",
+        "call": "zoneFee",
+        "args": [
+          "national",
+          2600
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "form",
+            "form->zone"
+          ],
           "value": {
             "kind": "map",
-            "label": "a ref",
+            "label": "what goes in",
             "entries": [
               {
-                "key": "ref",
-                "value": "number, or text"
+                "key": "zone",
+                "value": "one of three words"
+              },
+              {
+                "key": "grams",
+                "value": "number"
               }
             ]
           },
-          "note": "An old order has a number for a ref, like 977, and a new one has text."
+          "note": "A heavy parcel goes to the other end of the country."
         },
         {
-          "active": ["refs"],
-          "note": "The parameter takes either kind, so both old and new orders get through, and nothing else does."
+          "active": [
+            "zone"
+          ],
+          "note": "The zone is one of the words the type allows, so the compiler lets the call through. Local with a capital would stop here."
         },
         {
-          "active": ["refs"],
+          "active": [
+            "zone",
+            "zone->courier",
+            "courier"
+          ],
           "value": {
             "kind": "map",
             "label": "what comes back",
             "entries": [
               {
-                "key": "line",
-                "value": "text"
+                "key": "fee",
+                "value": "number of pence"
               }
             ]
           },
-          "note": "Either kind of ref comes back as one line of text."
+          "note": "The fee goes to the courier, with something on top when the parcel is heavy and not on Bryn's bike."
         }
       ]
     },
-    "zone": {
-      "trace": {
-        "file": "src/delivery.ts",
-        "call": "zoneFee",
-        "args": ["national"]
-      },
-      "steps": [
-        {
-          "active": ["bryn", "bryn->zone"],
-          "value": {
-            "kind": "map",
-            "label": "a zone",
-            "entries": [
-              {
-                "key": "zone",
-                "value": "one of three words"
-              }
-            ]
-          },
-          "note": "The courier knows three zones, written exactly one way."
-        },
-        {
-          "active": ["zone"],
-          "note": "A parcel to the national zone gets its fee. A word with a capital, or one the courier does not know, is refused before the call runs."
-        },
-        {
-          "active": ["zone", "zone->courier", "courier"],
-          "note": "The courier is paid the fee for the zone the parcel really goes to."
-        }
-      ]
-    },
-    "status": {
+    "next-status": {
       "trace": {
         "file": "src/delivery.ts",
         "call": "nextStatus",
-        "args": ["paid"]
+        "args": [
+          "paid"
+        ]
       },
       "steps": [
         {
-          "active": ["bryn", "bryn->status"],
+          "active": [
+            "bryn",
+            "bryn->status"
+          ],
           "value": {
             "kind": "map",
-            "label": "a status",
+            "label": "what goes in",
             "entries": [
               {
                 "key": "status",
-                "value": "one of three words, in order"
+                "value": "one of four words"
               }
             ]
           },
-          "note": "An order moves through three statuses, one after the other."
+          "note": "Bryn moves a paid order along."
         },
         {
-          "active": ["status"],
-          "note": "A paid order is packed next. What comes back must be one of the three words too."
+          "active": [
+            "status"
+          ],
+          "note": "The function picks the word that comes after it."
         },
         {
-          "active": ["status"],
-          "note": "A word the shop does not use is refused where the function gives it back, before an email goes out."
+          "active": [
+            "status",
+            "bryn->status",
+            "bryn"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "status",
+                "value": "one of four words"
+              }
+            ]
+          },
+          "note": "What comes back is one of the same four words, so a status nobody uses can never reach an email."
         }
       ]
     },
-    "delivery": {
+    "delivery-type": {
+      "trace": {
+        "file": "src/delivery.ts",
+        "call": "deliveryFor",
+        "args": [
+          "",
+          "L-17"
+        ]
+      },
       "steps": [
         {
-          "active": ["bryn", "bryn->deliveries", "deliveries"],
+          "active": [
+            "form",
+            "form->delivery"
+          ],
           "value": {
             "kind": "map",
-            "label": "three ways a parcel goes",
+            "label": "what goes in",
             "entries": [
               {
-                "key": "post",
-                "value": "an address"
+                "key": "address",
+                "value": "empty text"
               },
               {
                 "key": "locker",
-                "value": "a locker number"
-              },
-              {
-                "key": "collect",
-                "value": "nothing more"
+                "value": "L-17"
               }
             ]
           },
-          "note": "Each of today's parcels goes one of three ways, and each way needs something different."
+          "note": "The customer filled in one of the two boxes on the form."
         },
         {
-          "active": ["deliveries"],
-          "note": "Each way has its own kind, so the compiler knows what a parcel needs from its kind alone."
+          "active": [
+            "delivery"
+          ],
+          "note": "The function looks at which boxes hold something, and picks one of the three shapes."
         },
         {
-          "active": ["deliveries", "deliveries->courier", "courier"],
-          "note": "A locker parcel whose number sits in the wrong field is refused, so the courier never gets a label without it."
+          "active": [
+            "delivery",
+            "delivery->courier",
+            "courier"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "kind",
+                "value": "one of three words"
+              },
+              {
+                "key": "and",
+                "value": "what that kind needs"
+              }
+            ]
+          },
+          "note": "The courier gets a delivery with a kind and exactly what that kind needs."
         }
       ]
     }

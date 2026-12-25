@@ -1,9 +1,37 @@
 {
   "scene": {
     "nodes": [
-      { "id": "lists", "label": "Shop lists", "kind": "data" },
-      { "id": "first", "label": "firstOf()", "kind": "function", "mine": true, "fn": "firstOf" },
-      { "id": "byid", "label": "byId()", "kind": "function", "mine": true },
+      {
+        "id": "lists",
+        "label": "Shop lists",
+        "kind": "data"
+      },
+      {
+        "id": "form",
+        "label": "Order form",
+        "kind": "story"
+      },
+      {
+        "id": "first",
+        "label": "firstOf()",
+        "kind": "function",
+        "mine": true,
+        "fn": "firstOf"
+      },
+      {
+        "id": "byid",
+        "label": "byId()",
+        "kind": "function",
+        "mine": true,
+        "fn": "byId"
+      },
+      {
+        "id": "highest",
+        "label": "highest()",
+        "kind": "function",
+        "mine": true,
+        "fn": "highest"
+      },
       {
         "id": "parse",
         "label": "parseTins()",
@@ -11,122 +39,250 @@
         "mine": true,
         "fn": "parseTins"
       },
-      { "id": "plain", "label": "addGrams()", "kind": "function", "mine": true, "fn": "addGrams" },
-      { "id": "bryn", "label": "Bryn at the packing table", "kind": "story" }
+      {
+        "id": "bryn",
+        "label": "Bryn",
+        "kind": "story"
+      }
     ],
     "edges": [
-      { "from": "lists", "to": "first", "label": "any list" },
-      { "from": "lists", "to": "byid", "label": "orders, customers" },
-      { "from": "first", "to": "bryn", "label": "same type" },
-      { "from": "byid", "to": "bryn", "label": "the whole thing" },
-      { "from": "parse", "to": "bryn", "label": "a result" },
-      { "from": "plain", "to": "bryn", "label": "grams" }
+      {
+        "from": "lists",
+        "to": "first",
+        "label": "any list"
+      },
+      {
+        "from": "lists",
+        "to": "byid",
+        "label": "list, id"
+      },
+      {
+        "from": "lists",
+        "to": "highest",
+        "label": "list, score"
+      },
+      {
+        "from": "form",
+        "to": "parse",
+        "label": "typed text"
+      },
+      {
+        "from": "first",
+        "to": "bryn",
+        "label": "same type"
+      },
+      {
+        "from": "byid",
+        "to": "bryn",
+        "label": "the whole thing"
+      },
+      {
+        "from": "highest",
+        "to": "bryn",
+        "label": "one item"
+      },
+      {
+        "from": "parse",
+        "to": "bryn",
+        "label": "a result"
+      }
     ],
-    "note": "The list helpers hand back the same type of thing they were given, so Bryn can use it without guessing."
+    "note": "Whatever kind of thing Bryn puts into a list function, the same kind of thing comes out, and the compiler knows it."
   },
   "tasks": {
-    "first": {
+    "first-of": {
       "trace": {
         "file": "src/lists.ts",
         "call": "firstOf",
-        "args": [["Hearth Assam", "Frost Sencha", "Ember Oolong"]]
+        "args": [
+          [
+            "Hearth Assam",
+            "Frost Sencha"
+          ]
+        ]
       },
       "steps": [
         {
-          "active": ["lists", "lists->first"],
+          "active": [
+            "lists",
+            "lists->first"
+          ],
           "value": {
             "kind": "map",
             "label": "what goes in",
-            "entries": [{ "key": "items", "value": "a list of one type" }]
+            "entries": [
+              {
+                "key": "items",
+                "value": "a list of one type"
+              }
+            ]
           },
-          "note": "Today's blends, a list of text, go to the helper."
+          "note": "Bryn hands over a list. This time it is blends, and the next time it may be orders."
         },
         {
-          "active": ["first"],
-          "note": "The type parameter takes the type of the items, whatever it is."
+          "active": [
+            "first"
+          ],
+          "note": "The type parameter stands for whatever is in the list."
         },
         {
-          "active": ["first", "first->bryn", "bryn"],
+          "active": [
+            "first",
+            "first->bryn",
+            "bryn"
+          ],
           "value": {
             "kind": "map",
             "label": "what comes back",
-            "entries": [{ "key": "first", "value": "the same type, or undefined" }]
+            "entries": [
+              {
+                "key": "first",
+                "value": "the same type, or undefined"
+              }
+            ]
           },
-          "note": "Bryn gets the first blend back as text, or nothing for an empty list."
+          "note": "Bryn gets back the same kind of thing that went in, and nothing at all from an empty list."
         }
       ]
     },
-    "byid": {
+    "by-id": {
+      "trace": {
+        "file": "src/lists.ts",
+        "call": "byId",
+        "args": [
+          [
+            {
+              "id": "OK-1042",
+              "tins": 3
+            },
+            {
+              "id": "OK-1043",
+              "tins": 4
+            }
+          ],
+          "OK-1043"
+        ]
+      },
       "steps": [
         {
-          "active": ["lists", "lists->byid"],
+          "active": [
+            "lists",
+            "lists->byid"
+          ],
           "value": {
             "kind": "map",
             "label": "an order",
             "entries": [
-              { "key": "id", "value": "text" },
-              { "key": "tins", "value": "number" }
+              {
+                "key": "id",
+                "value": "text"
+              },
+              {
+                "key": "tins",
+                "value": "number"
+              }
             ]
           },
-          "note": "Bryn looks for order OK-1043 in today's orders."
+          "note": "Bryn needs order OK-1043 from the day's list."
         },
         {
-          "active": ["byid"],
-          "note": "The function needs only an id on each thing, and promises nothing more about it."
+          "active": [
+            "byid"
+          ],
+          "note": "The function asks for one thing only: whatever is in the list has an id."
         },
         {
-          "active": ["byid", "byid->bryn", "bryn"],
-          "note": "What it finds is still a whole order, so Bryn can read its tins. The same function finds customers."
+          "active": [
+            "byid",
+            "byid->bryn",
+            "bryn"
+          ],
+          "note": "The whole order comes back, so Bryn can read the tins. A customer would come back with a name."
         }
       ]
     },
-    "result": {
-      "trace": { "file": "src/lists.ts", "call": "parseTins", "args": ["3"] },
+    "result-of": {
+      "trace": {
+        "file": "src/lists.ts",
+        "call": "parseTins",
+        "args": [
+          "3"
+        ]
+      },
       "steps": [
         {
-          "active": ["parse"],
+          "active": [
+            "form",
+            "form->parse"
+          ],
+          "note": "A customer typed how many tins they want. It is still text."
+        },
+        {
+          "active": [
+            "parse"
+          ],
           "value": {
             "kind": "map",
             "label": "a result",
             "entries": [
-              { "key": "worked", "value": "ok, value" },
-              { "key": "did not", "value": "ok, reason" }
+              {
+                "key": "ok is true",
+                "value": "a value"
+              },
+              {
+                "key": "ok is false",
+                "value": "a reason"
+              }
             ]
           },
-          "note": "A customer typed how many tins they want."
+          "note": "The text is a number of tins, or it is not. A result says which."
         },
         {
-          "active": ["parse"],
-          "note": "The function gives back a result that worked, with its value, or one that did not, with a reason."
-        },
-        {
-          "active": ["parse", "parse->bryn", "bryn"],
-          "note": "Bryn checks ok before reading the value. The same result type holds a number here and text for a blend."
+          "active": [
+            "parse",
+            "parse->bryn",
+            "bryn"
+          ],
+          "note": "Bryn looks at ok first, and then there is either a number or a reason to read."
         }
       ]
     },
-    "plain": {
-      "trace": { "file": "src/lists.ts", "call": "addGrams", "args": [125, 250] },
+    "highest": {
       "steps": [
         {
-          "active": ["plain"],
+          "active": [
+            "lists",
+            "lists->highest"
+          ],
           "value": {
             "kind": "map",
             "label": "what goes in",
             "entries": [
-              { "key": "a", "value": "grams" },
-              { "key": "b", "value": "grams" }
+              {
+                "key": "items",
+                "value": "a list of one type"
+              },
+              {
+                "key": "score",
+                "value": "one item in, a number out"
+              }
             ]
           },
-          "note": "Two tins go into one parcel, one of 125 g and one of 250 g."
+          "note": "Bryn asks for the heaviest tin on the shelf, and says that grams are what counts."
         },
         {
-          "active": ["plain"],
-          "note": "Whatever weights go in, a plain number comes out, so there is nothing for a type parameter to tie together."
+          "active": [
+            "highest"
+          ],
+          "note": "Every item gets its score, and the best item so far is kept."
         },
         {
-          "active": ["plain", "plain->bryn", "bryn"],
-          "note": "Bryn gets the weight of the parcel in grams."
+          "active": [
+            "highest",
+            "highest->bryn",
+            "bryn"
+          ],
+          "note": "Bryn gets the tin itself, not its score. With another score, the same function finds the longest name."
         }
       ]
     }

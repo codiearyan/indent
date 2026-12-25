@@ -8,20 +8,20 @@
   },
   "tasks": [
     {
-      "id": "tin",
-      "title": "Write the types of a tin",
+      "id": "tin-facts",
+      "title": "Write down a new tin",
       "file": "src/order-form.ts",
-      "description": "Under `// Task 1` in `src/order-form.ts`, write the type of `blendName`, `gramsInTin` and `caffeineFree` after each name: the blend is text, the grams are a number, and caffeine free is true or false.\n\nCheck reads your lines for the three types. It compiles them with code of its own that uses each value as what it is, which must compile, and as something it is not, which must be refused.",
+      "description": "A new tea is on the counter: Evening Rooibos. A tin holds 80 g, costs 640 pence and has no caffeine. Write four constants, each with its type: `blend`, `grams`, `pence` and `caffeineFree`.\n\n```\nTin: Evening Rooibos 80 640 true\n```\n\nCheck reads all four, and makes sure each has the right type.",
       "nextSteps": [
-        "Point at each name in the editor and read the type the compiler worked out for it.",
-        "Write a colon and that type between the name and the `=`.",
-        "Run `npm run types`: it should print nothing.",
-        "Try a wrong type on one of them, read the error, and put the right one back."
+        "Write `blend` first: `export const`, the name, a colon, the type, `=` and the value.",
+        "Do the same for the other three. Which are numbers, and which is true or false?",
+        "Remove the `//` in front of `console.log`.",
+        "Run `npm run types`, then `node src/order-form.ts`."
       ],
       "hints": [
-        "A type annotation goes right after the name: the name, a colon, the type, then `=` and the value.",
-        "TypeScript has three types for the simplest values: one for text, one for numbers and one for true or false. Their names are written in lowercase.",
-        "The three lines start `export let blendName: string`, `export let gramsInTin: number` and `export let caffeineFree: boolean`."
+        "The lines at the top of the file have the same shape as the ones you need.",
+        "One value is text, two are numbers, and one is true or false. Each kind has a type, and its name is lowercase.",
+        "The first line is `export const blend: string = 'Evening Rooibos'`. The type for true or false is `boolean`."
       ],
       "docs": [
         {
@@ -42,24 +42,24 @@
       "points": 10
     },
     {
-      "id": "grams",
-      "title": "Turn the form's text into grams",
+      "id": "form-grams",
+      "title": "Weigh an order from the form",
       "file": "src/order-form.ts",
-      "description": "Under `// Task 2`, the compiler refuses to multiply `tins` by `gramsPerTin`, because both are still the form's text. Make `tins` and `gramsPerTin` numbers made from `formTins` and `formGramsPerTin`, and make `orderGrams` the grams in the order. Write the type of all three.\n\nCheck reads your lines for the three types, and compiles them with code of its own that uses them as numbers. It runs your Task 2 lines with form values of its own and looks at `tins`, `gramsPerTin` and the line that prints the grams.",
+      "description": "Write `orderGrams`, a number with its type: how many grams of tea the order holds. Make it from `formTins` and `formGramsPerTin`, which are both still text.\n\n```ts\n// formTins is '12', formGramsPerTin is '50'\norderGrams // 600\n```\n\nCheck fills in the form with other orders.",
       "nextSteps": [
-        "Run `npm run types` and read the two errors for the line of `orderGrams`.",
-        "Point at `tins` in the editor: what type does it have, and why?",
-        "Make each of the two names a number made from its form field, and write the types.",
-        "Run both commands. The grams should print and the compiler should say nothing."
+        "Write the line with a plain `*` between the two values first.",
+        "Run `npm run types` and read what it says about each side of the `*`.",
+        "Turn each text into a number before it is multiplied.",
+        "Run the file and look at the grams."
       ],
       "hints": [
-        "`The left-hand side of an arithmetic operation must be of type ... 'number'` means the value before the `*` is not a number. The `~` marks show which one.",
-        "A value typed into a form is text. JavaScript has a function that turns text such as `'125'` into the number `125`.",
-        "`export const tins: number = Number(formTins)`, the same for `gramsPerTin`, and `orderGrams: number` for the product."
+        "The compiler refuses to do sums with text, even when the text looks like a number.",
+        "JavaScript has a function that makes a number from a text. The lesson uses it on `'8'`.",
+        "The line has the shape `export const orderGrams: number = Number(formTins) * ...`."
       ],
       "docs": [
         {
-          "title": "Number() constructor",
+          "title": "Number()",
           "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/Number"
         },
         {
@@ -70,48 +70,76 @@
       "points": 10
     },
     {
-      "id": "gift",
-      "title": "Decide if it is a gift",
+      "id": "price-text",
+      "title": "Print a price in pounds",
       "file": "src/order-form.ts",
-      "description": "Under `// Task 3`, `isGift` is promised to be a boolean, and the compiler refuses the form's text as its value. Make it `true` when `formGift` is exactly `'yes'`, and `false` for any other text. Keep its type written.\n\nCheck compiles your Task 3 lines, and runs them with `formGift` set to `'yes'`, `'no'`, an empty text and a word of its own.",
+      "description": "The shop counts in pence, and customers read pounds. Write `priceText`, a text with its type, made from `teaPence`. It always has two digits after the point.\n\n```ts\n// teaPence is 1250\npriceText // '£12.50'\n```\n\nCheck tries prices in whole pounds, and one with only a few pence.",
       "nextSteps": [
-        "Run `npm run types` and read the error for the line of `isGift`.",
-        "Think of a question about `formGift` whose answer is true or false.",
-        "Write that question as the value of `isGift`.",
-        "Change `formGift` to `'no'` for a moment, run the file, and put it back."
+        "Work out the pounds from the pence.",
+        "Give that number two digits after the point.",
+        "Put the £ sign in front, in a template literal.",
+        "Try a `teaPence` of 1200 for a moment, then put it back."
       ],
       "hints": [
-        "`Type 'string' is not assignable to type 'boolean'` means text was given where true or false was promised.",
-        "A comparison such as `a === b` gives back a boolean. That is a value you can store.",
-        "`export const isGift: boolean = formGift === 'yes'`."
+        "Pounds are pence divided by 100. That gives a number like 12.5, which has one digit too few.",
+        "A number does not remember zeros at its end, but a text does. The lesson shows how to turn a number into a text with a fixed number of digits.",
+        "The part inside the template literal is `(teaPence / 100).toFixed(2)`."
       ],
       "docs": [
         {
-          "title": "Strict equality (===)",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality"
+          "title": "Number.prototype.toFixed()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/toFixed"
         },
         {
-          "title": "The primitives: string, number and boolean",
-          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#the-primitives-string-number-and-boolean"
+          "title": "Template literals",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Template_literals"
         }
       ],
       "points": 10
     },
     {
-      "id": "delivery",
-      "title": "Count the shelf after a delivery",
+      "id": "free-shipping",
+      "title": "Decide on free shipping",
       "file": "src/order-form.ts",
-      "description": "Under `// Task 4`, the shelf after a delivery prints `4012`, and the compiler says nothing. Write the type `tinsAfterDelivery` should have, read what the compiler says then, and fix the value so it is the tins on the shelf plus the tins delivered.\n\nCheck reads your line for the type, and compiles it with code of its own that uses the result as a number and as text, which must be refused. It runs your Task 4 lines with two deliveries of its own.",
+      "description": "An order of five tins or more to the `'local'` zone ships free. Write `freeShipping`, which is true or false, with its type. Make it from `formTins` and `formZone`.\n\n```ts\n// formTins is '12', formZone is 'local'\nfreeShipping // true\n```\n\nCheck tries small orders, big orders and other zones.",
       "nextSteps": [
-        "Point at `tinsAfterDelivery`: which type did the compiler work out, and why?",
-        "Write the type the tins after a delivery should have, and run `npm run types`.",
-        "Read the error: which value is not what it should be?",
-        "Fix that value before it is added, and run both commands again."
+        "Write the question about the zone first. Its answer is already true or false.",
+        "Write the question about the tins.",
+        "Join the two, so both have to hold.",
+        "Run `npm run types` before you run the file."
       ],
       "hints": [
-        "`40 + '12'` is allowed in JavaScript: it glues the two together as text. So the compiler works out a string, and nothing is wrong yet as far as it knows.",
-        "Once you write `number` as the type, the compiler compares the glued text with your promise. The fix is to add two numbers, so the delivery must become a number before the `+`.",
-        "`export const tinsAfterDelivery: number = shelfTins + Number(deliveredTins)`."
+        "A comparison gives back true or false, and you can store that like any other value. You need no `if`.",
+        "`formTins` is text. Turn it into a number before you compare it, or it is compared the way words are.",
+        "The value has the shape `formZone === 'local' && ...`, with the question about the tins in place of the dots."
+      ],
+      "docs": [
+        {
+          "title": "Logical AND (&&)",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Logical_AND"
+        },
+        {
+          "title": "Greater than or equal (>=)",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Greater_than_or_equal"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "shelf-count",
+      "title": "Count the tins on the shelf",
+      "file": "src/order-form.ts",
+      "description": "Write `shelfTins`, a number with its type: `stockTins` plus `deliveredTins`, less `soldTins`. All three are text, and on a day without a delivery `deliveredTins` is `''`.\n\n```ts\n// '40' in stock, '12' delivered, '9' sold\nshelfTins // 43\n```\n\nCheck tries a quiet day, and one that sells every tin.",
+      "nextSteps": [
+        "Write the name and its type before the value.",
+        "Turn each of the three texts into a number, one by one.",
+        "Add and subtract, then run the file: does the count make sense?",
+        "Set `deliveredTins` to `''` for a moment, run the file, and put it back."
+      ],
+      "hints": [
+        "If the shelf holds about four thousand tins, two texts were glued together somewhere.",
+        "Look at what stands on each side of the `+` at the moment it runs. Both have to be numbers by then. Turning the glued text into a number is too late.",
+        "The value starts `Number(stockTins) + ...`. `Number('')` is 0, so a day without a delivery needs nothing special."
       ],
       "docs": [
         {
@@ -119,8 +147,8 @@
           "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Addition"
         },
         {
-          "title": "Type inference",
-          "url": "https://www.typescriptlang.org/docs/handbook/type-inference.html"
+          "title": "Number coercion",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number#number_coercion"
         }
       ],
       "points": 10

@@ -1,79 +1,48 @@
-// The cafe orders. Run them with: node src/cafe.ts
+// The cafe's orders. Run them with: node src/cafe.ts
 // Check their types with: npm run types
 //
-// The Mill Street cafe sends its tea orders from its own till, as text that JSON.parse turns into
-// values. Nothing in this file decides what those values are, so Rafe typed them any, and any lets
-// every mistake through. Each task below gives a value a type that says what is really known about
-// it, and checks the rest before using it.
+// 1. A number of tins
+// 2. One order, checked
+// 3. The whole list from the till
+// 4. A status nobody knows
 //
-// 1. What any hides
-// 2. Tins sent as a number or as text
-// 3. An order from outside, checked
-// 4. A status nobody handled
+// The Mill Street cafe sends its orders from its own till, and nobody at Oakhollow decides what is
+// in them. So the functions here take whatever comes, and find out what it is.
 
-export type Tin = { blend: string; grams: number }
 export type CafeOrder = { blend: string; tins: number }
 export type CafeStatus = 'new' | 'paid' | 'sent'
 
-// Task 1: What any hides
-// tinLine takes a Tin, from the top of the file, and should give back a line like:
-// Frost Sencha, 50 g
-// Rafe typed its parameter and its result any, and it prints undefined where the grams should be.
-// Replace both with real types, then fix what the compiler finds. Like this:
-// Tin: Frost Sencha, 50 g
-export function tinLine(tin: any): any {
-  return `${tin.blend}, ${tin.gram} g`
-}
-console.log('Tin:', tinLine({ blend: 'Frost Sencha', grams: 50 }))
+// Task 1: A number of tins
+// The till sends 3, or '3', or something that is no number of tins at all. That last kind is 0.
+export function tinsFrom() {}
 
-// Task 2: Tins sent as a number or as text
-// The cafe's till sends the tins of an order as a number, like 3, or as text, like '3', and
-// sometimes as something else by mistake. tinsFrom should give back a number: the number itself,
-// the number the text holds, and 0 for anything else (null, true, a list, an object). Rafe's
-// version passes text through as it is, so 3 + 1 tins comes out as 31. Change the type of value
-// from any to unknown, read what the compiler says, and check what value is before using it.
-// Like this:
-// Tins: 3
-// Tins: 4
-// Tins: 0
-export function tinsFrom(value: any): number {
-  return value
-}
 console.log('Tins:', tinsFrom(3))
-console.log('Tins:', tinsFrom('3') + 1)
-console.log('Tins:', tinsFrom(null))
+console.log('Tins:', tinsFrom('3'))
+console.log('Tins:', tinsFrom('a few'))
 
-// Task 3: An order from outside, checked
-// readOrder takes whatever JSON.parse made of the cafe's text. When it is an object with a blend
-// that is text and tins that are a number, readOrder should give back a CafeOrder with that blend
-// and those tins. For anything else it should give back null. Rafe reads data.blend without
-// checking anything, and the compiler refuses it. Check data step by step until the compiler knows
-// it has both, and leave the first line of the function as it is. Like this:
-// Order: { blend: 'Ember Oolong', tins: 2 }
-// Order: null
-export function readOrder(data: unknown): CafeOrder | null {
-  return { blend: data.blend, tins: data.tins }
-}
-console.log('Order:', readOrder(JSON.parse('{ "blend": "Ember Oolong", "tins": 2 }')))
-console.log('Order:', readOrder(JSON.parse('{ "blend": "Ember Oolong", "tins": "two" }')))
+// Task 2: One order, checked
+// A real order is an object with a blend that is text, and at least one tin. Read the tins with
+// tinsFrom. Anything else is null.
+export function readOrder() {}
 
-// Task 4: A status nobody handled
-// Write a function called notHandled, with export in front, from the word function to its closing
-// brace. It takes a value of type never and never gives anything back: it throws an Error that
-// names the value. Then use it in the default of statusLine in place of Rafe's 'Unknown', so a
-// status statusLine does not handle is a compile error, and one that slips in from outside at run
-// time stops the code instead of printing a line nobody wrote for it. Like this:
-// Status: Ready to pack
-export function statusLine(status: CafeStatus): string {
-  switch (status) {
-    case 'new':
-      return 'Waiting for payment'
-    case 'paid':
-      return 'Ready to pack'
-    case 'sent':
-      return 'On its way'
-    default:
-      return 'Unknown'
-  }
-}
+console.log('Order:', readOrder({ blend: 'Ember Oolong', tins: '2' }))
+console.log('Order:', readOrder({ blend: 'Frost Sencha', tins: 'a few' }))
+console.log('Order:', readOrder('two tins please'))
+
+// Task 3: The whole list from the till
+// The till sends its orders as one text, a list in JSON. Read each one with readOrder and keep the
+// real ones. Text that holds no list, or is broken, has no orders in it.
+export function readOrders() {}
+
+console.log('Orders:', readOrders('[{ "blend": "Ember Oolong", "tins": 2 }, null, { "tins": 4 }]'))
+// This text was cut off on the way. Take the // away once your function can deal with that.
+// console.log('Orders:', readOrders('[{ "blend": "Ember Ool'))
+
+// Task 4: A status nobody knows
+// new: Waiting for payment, paid: Ready to pack, sent: On its way. A status without a line of its
+// own goes to notHandled, which gives nothing back: it throws an error that names the status.
+export function notHandled() {}
+
+export function statusLine() {}
+
 console.log('Status:', statusLine('paid'))

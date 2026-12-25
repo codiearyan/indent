@@ -2,129 +2,140 @@ import { call, judge } from '../../grading.mjs'
 
 const FILE = 'src/packing.ts'
 
+const types = (task) => ({
+  uses: `grader/types/${task}.uses.ts`,
+  misuse: `grader/types/${task}.misuse.ts`
+})
+
 export const checks = {
-  refs(t) {
-    const number =
-      "For a number, refLabel should give 'OK-' and the number with zeros in front of it to make four digits."
-    const text =
-      'For text, refLabel should give the text without spaces at either end, in capitals.'
+  'tidy-ref'(t) {
+    const old = 'An old ref is a number. It gets OK- in front, and zeros until it has four digits.'
+    const recent =
+      'A new ref is text. It loses the spaces around it and gets capitals, and nothing else about it changes.'
     return judge(t, {
       file: FILE,
       task: 1,
-      results: ['refLabel'],
+      results: ['tidyRef'],
       nonNull: true,
-      uses: 'grader/types/refs.uses.ts',
-      misuse: 'grader/types/refs.misuse.ts',
+      ...types('tidy-ref'),
       messages: {
-        uses: "Check's own code passes refLabel a ref of each kind, and the compiler refuses one of them. Leave the first line of the function as the starter wrote it."
+        uses: 'Check calls tidyRef with an old ref, which is a number, and with a new one, which is text, and the compiler refuses one of them. The output shows which. The parameter should allow both kinds.'
       },
       cases: [
-        call('refLabel', [51], 'OK-0051', number),
-        call('refLabel', [4410], 'OK-4410', number),
-        call('refLabel', ['  ok-2210 '], 'OK-2210', text),
-        call('refLabel', ['Ok-77'], 'OK-77', text)
+        call('tidyRef', [51], 'OK-0051', old),
+        call('tidyRef', [4410], 'OK-4410', old),
+        call('tidyRef', ['  ok-2210 '], 'OK-2210', recent),
+        call('tidyRef', ['Ok-77'], 'OK-77', recent)
       ]
     })
   },
 
-  count(t) {
-    const hint =
-      'lineCount should give the tins of a tin line, and the number of blends in a sampler.'
+  'count-line'(t) {
+    const tins = 'A line of tins says itself how many tins there are.'
     return judge(t, {
       file: FILE,
       task: 2,
-      results: ['lineCount'],
+      results: ['countLine'],
       nonNull: true,
-      uses: 'grader/types/count.uses.ts',
-      misuse: 'grader/types/count.misuse.ts',
+      ...types('count-line'),
       messages: {
-        uses: "Check's own code passes lineCount a tin line and a sampler, and the compiler refuses one of them. Leave the first line of the function as the starter wrote it.",
+        uses: 'Check calls countLine with a line of tins and with sampler boxes, and the compiler refuses one of them. The output shows which. The parameter should allow both shapes from the top of the file.',
         misuse:
-          "Check's own code passes lineCount something that is neither a tin line nor a sampler, and the compiler lets it through. Leave the first line of the function as the starter wrote it, and check the shape inside the body instead."
+          'Check calls countLine with something that is neither a whole TinLine nor a whole Sampler, or uses the count as text, and the compiler lets it through. The output shows which. Use the two shapes from the top of the file as they are.'
       },
       cases: [
-        call('lineCount', [{ blend: 'Frost Sencha', tins: 5 }], 5, hint),
-        call('lineCount', [{ samples: ['Ember Oolong', 'Hearth Assam'] }], 2, hint),
-        call('lineCount', [{ samples: [] }], 0, hint)
-      ]
-    })
-  },
-
-  shelf(t) {
-    return judge(t, {
-      file: FILE,
-      task: 3,
-      results: ['shelfLine'],
-      nonNull: true,
-      uses: 'grader/types/shelf.uses.ts',
-      misuse: 'grader/types/shelf.misuse.ts',
-      messages: {
-        uses: "Check's own code passes shelfLine a count and null, and the compiler refuses one of them. Leave the first line of the function as the starter wrote it.",
-        misuse:
-          "Check's own code passes shelfLine a count as text, or undefined, and the compiler lets it through. Leave the first line of the function as the starter wrote it."
-      },
-      cases: [
+        call('countLine', [{ blend: 'Frost Sencha', tins: 5 }], 5, tins),
+        call('countLine', [{ blend: 'Frost Sencha', tins: 0 }], 0, tins),
         call(
-          'shelfLine',
-          [null],
-          'Not counted',
-          "For null, shelfLine should give 'Not counted': nobody has counted that shelf yet."
+          'countLine',
+          [{ samples: ['Ember Oolong', 'Hearth Assam'], boxes: 4 }],
+          8,
+          'Every sampler box holds one tin of each sample, so both the samples and the boxes count.'
         ),
         call(
-          'shelfLine',
-          [0],
-          'Sold out',
-          "For 0, shelfLine should give 'Sold out'. 0 is a count, so a check that treats every falsy value like null gives the wrong line here."
-        ),
-        call(
-          'shelfLine',
-          [7],
-          '7 tins',
-          "For a count above 0, shelfLine should give the count and ' tins'."
-        ),
-        call(
-          'shelfLine',
-          [1],
-          '1 tins',
-          "For a count above 0, shelfLine should give the count and ' tins', as the starter wrote it."
+          'countLine',
+          [{ samples: [], boxes: 3 }],
+          0,
+          'These sampler boxes have no samples in them, so there is nothing to pack.'
         )
       ]
     })
   },
 
-  delivery(t) {
+  'shelf-text'(t) {
+    const low = 'Look at the row of the table for a shelf that is running low, and at both its ends.'
+    return judge(t, {
+      file: FILE,
+      task: 3,
+      results: ['shelfText'],
+      nonNull: true,
+      ...types('shelf-text'),
+      messages: {
+        uses: 'Check calls shelfText with a count and with null, and the compiler refuses one of them. The output shows which. The second parameter should allow a number and also null.'
+      },
+      cases: [
+        call(
+          'shelfText',
+          ['Smoky Lapsang', null],
+          'Smoky Lapsang: not counted',
+          'Nobody has counted this shelf yet, so its label should not say anything about how many tins there are.'
+        ),
+        call(
+          'shelfText',
+          ['Smoky Lapsang', 0],
+          'Smoky Lapsang: sold out',
+          'This shelf was counted, and the count is 0. If its label says anything else, look at which values the test for null lets through.'
+        ),
+        call('shelfText', ['Morning Keemun', 1], 'Morning Keemun: 1 left, reorder', low),
+        call('shelfText', ['Morning Keemun', 5], 'Morning Keemun: 5 left, reorder', low),
+        call(
+          'shelfText',
+          ['Morning Keemun', 6],
+          'Morning Keemun: 6 left',
+          'This shelf holds just enough. Compare it with the last row of the table.'
+        )
+      ]
+    })
+  },
+
+  'delivery-text'(t) {
+    const line = (what) =>
+      `Look at the row of the table for ${what}. The tidy ref, a colon and a space go in front of it.`
     return judge(t, {
       file: FILE,
       task: 4,
-      results: ['deliveryLine'],
+      after: [1],
+      results: ['deliveryText'],
       nonNull: true,
-      uses: 'grader/types/delivery.uses.ts',
-      misuse: 'grader/types/delivery.misuse.ts',
+      ...types('delivery-text'),
+      messages: {
+        uses: 'Check calls deliveryText with refs of both kinds and with every kind of delivery, and the compiler refuses one of them. The output shows which.'
+      },
       grow: {
         type: 'Delivery',
         member: "{ kind: 'courier'; slot: string }",
         name: 'A new kind of delivery is refused until it is handled',
         message:
-          'Check added a fourth kind to Delivery, and deliveryLine still compiles, so a parcel of the new kind would get a line nobody wrote for it. Handle each kind by its name, with nothing that catches every other kind, so the compiler can tell when one is missing.'
+          'Check added a fourth kind to Delivery, and the compiler still accepts deliveryText, so nobody would hear that the new kind has no text yet. Something in the function takes in every kind that is left over. Handle each kind by its name instead.'
       },
       cases: [
         call(
-          'deliveryLine',
-          [{ kind: 'post', address: '12 Weir Road, Lowmarsh' }],
-          'Post to 12 Weir Road, Lowmarsh',
-          "For post, deliveryLine should give 'Post to ' and the address."
+          'deliveryText',
+          [51, { kind: 'post', address: '12 Weir Road, Lowmarsh' }],
+          'OK-0051: post to 12 Weir Road, Lowmarsh',
+          line('a parcel that goes by post')
         ),
         call(
-          'deliveryLine',
-          [{ kind: 'locker', locker: 'L-04' }],
-          'Locker L-04',
-          "For a locker, deliveryLine should give 'Locker ' and the locker number."
+          'deliveryText',
+          ['OK-2210', { kind: 'locker', locker: 'L-04' }],
+          'OK-2210: locker L-04',
+          line('a parcel that goes to a locker')
         ),
         call(
-          'deliveryLine',
-          [{ kind: 'collect' }],
-          'Collect at the shop',
-          "For collect, deliveryLine should give 'Collect at the shop'."
+          'deliveryText',
+          [' ok-2211 ', { kind: 'collect' }],
+          'OK-2211: collect at the shop',
+          line('a parcel somebody collects')
         )
       ]
     })

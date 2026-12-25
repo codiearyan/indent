@@ -87,7 +87,6 @@
       "steps": [
         {
           "active": [
-            "total",
             "total->price"
           ],
           "value": {
@@ -115,8 +114,7 @@
         {
           "active": [
             "price",
-            "total->price",
-            "total"
+            "total->price"
           ],
           "value": {
             "kind": "map",
@@ -186,7 +184,6 @@
       "steps": [
         {
           "active": [
-            "total",
             "total->shipping"
           ],
           "value": {
@@ -214,8 +211,7 @@
         {
           "active": [
             "shipping",
-            "total->shipping",
-            "total"
+            "total->shipping"
           ],
           "value": {
             "kind": "map",

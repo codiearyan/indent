@@ -2,22 +2,22 @@
 
 ## What you will be able to do
 
-Values, functions and lists have types. What is left is the thing Oakhollow has most of: orders. An order is an object, with an id, some tins, maybe a gift note, and Rafe's functions took any object and read whatever properties they hoped were there. When a property was missing, they printed `undefined` on a slip and carried on. In this last issue of the part you write the shape of an object as a type. By the end of it you will be able to:
+A pair is fine until somebody asks what the second number was. An order at Oakhollow has an id, some tins, perhaps a gift note, and in code that is an object. In this issue you write functions that take objects and give them back. By the end of it you will be able to:
 
 - write an object type, with each property and its type
-- say which properties a value must have, and which extra ones it may have
-- mark a property a value may leave out, and deal with it being missing
-- mark a property that can never change after the object is made
+- let a property be missing, and deal with it when it is
+- protect a property that must never change
+- give back a new object, and have the compiler check it is complete
 
 ## The request from Imogen
 
-> **Imogen:** A customer opened their parcel and the slip said "note: undefined". The order had no gift note, which is most of them. And last week an order changed its id halfway through packing and we shipped it twice. Can the code know what an order looks like?
+> **Imogen:** A customer sent me a photo of their packing slip. It says "note: undefined". They think it is a band. Also, an order changed its number halfway through packing last week, and we shipped it twice. I can live with one of these. Not both.
 
 All four tasks are in `src/orders.ts`.
 
 ## An object type
 
-An object type is written like an object, with a type where each value would be:
+It looks like an object, with a type where each value would be:
 
 ```ts
 function trayLabel(tray: { flavour: string; count: number }): string {
@@ -25,39 +25,34 @@ function trayLabel(tray: { flavour: string; count: number }): string {
 }
 ```
 
-The properties are separated by semicolons; commas work too. Now the compiler knows `tray` has a `flavour` that is text and a `count` that is a number, and nothing else. Reading `tray.colour` is refused, and so is a call with a property missing:
+A call that leaves a property out is now refused:
 
 ```
-src/scones.ts:4:11 - error TS2741: Property 'count' is missing in type '{ flavour: string; }' but required in type '{ flavour: string; count: number; }'.
+src/buns.ts:4:11 - error TS2741: Property 'count' is missing in type '{ flavour: string; }' but required in type '{ flavour: string; count: number; }'.
 
 4 trayLabel({ flavour: 'cheese' })
             ~~~~~~~~~~~~~~~~~~~~~
 ```
 
-Read it in two halves: the first type is what you passed, the second is what was asked for. The note under the error, not shown here, points at the property in the type.
+The first type is what you passed, the second is what was asked for.
 
-## Extra properties
+A property too many is fine when the object was made earlier: a tray that also has a `glaze` still has a flavour and a count. When you write the object right there in the call, though, an unknown property is most likely a typing mistake:
 
-The compiler checks that a value has the properties the type names. It does not mind more:
+```
+src/buns.ts:5:32 - error TS2561: Object literal may only specify known properties, but 'cuont' does not exist in type '{ flavour: string; count: number; }'. Did you mean to write 'count'?
+```
+
+An object type goes anywhere a type goes. After the round brackets, it is the shape your function promises to give back, and a `return` with a property missing is refused. With `[]` behind the closing brace, it is a list of such objects:
 
 ```ts
-const tray = { flavour: 'fruit', count: 6, glaze: true }
-trayLabel(tray) // fine: tray has a flavour and a count
+function flavoursOf(trays: { flavour: string; count: number }[]): string[] {
+  return trays.map((tray) => tray.flavour)
+}
 ```
-
-TypeScript compares shapes, not names. Any object with the right properties fits, wherever it came from.
-
-There is one exception, and it catches typing mistakes. When you write the object right inside the call, with a property the type does not know, the compiler assumes you misspelt something:
-
-```
-src/scones.ts:5:43 - error TS2353: Object literal may only specify known properties, and 'glaze' does not exist in type '{ flavour: string; count: number; }'.
-```
-
-An object literal is an object written out in curly braces in the code. A misspelt key in one is refused at once, often with a "Did you mean".
 
 ## A property that may be missing
 
-A question mark after a property's name makes it optional: an object may leave it out.
+You know the question mark from parameters. After a property's name it means the same: this may not be there.
 
 ```ts
 function topping(tray: { flavour: string; topping?: string }): string {
@@ -65,20 +60,19 @@ function topping(tray: { flavour: string; topping?: string }): string {
 }
 ```
 
-Inside the function, a missing property reads as `undefined`, and the compiler knows it:
-
 ```
-src/scones.ts:12:10 - error TS18048: 'tray.topping' is possibly 'undefined'.
-
-12   return tray.topping.toUpperCase()
-            ~~~~~~~~~~~~
+src/buns.ts:11:10 - error TS18048: 'tray.topping' is possibly 'undefined'.
 ```
 
-So you check first. After `if (tray.topping === undefined) return 'Plain'`, the compiler knows the rest of the function only runs when there is a topping, and lets you use it as text. Putting a missing value inside a template literal is allowed, though: it prints the word `undefined`, which is what Imogen's customer read.
+So ask first. After `if (tray.topping === undefined) return 'PLAIN'`, the compiler knows that the rest of the function has a topping to work with.
 
-## A property that can never change
+It does not always warn you. A missing value inside a template literal is allowed, and prints the word `undefined`. Hence the band.
 
-`const` stops a name from pointing at another object. It does not stop the object's properties from changing. For that, put `readonly` in front of a property in the type:
+An empty text is another case the type cannot see. `''` is a string, so the compiler is content. Whether it counts as a topping is up to you.
+
+## A property that never changes
+
+`const` keeps a name on one object, but the inside of the object can still change. To protect that, put `readonly` in front of a property:
 
 ```ts
 const batch: { readonly bakedAt: string; trays: number } = { bakedAt: '06:30', trays: 4 }
@@ -86,16 +80,18 @@ batch.trays = 5
 batch.bakedAt = '07:00'
 ```
 
-The first change is fine. The second is refused:
+The second change is refused:
 
 ```
-src/scones.ts:10:7 - error TS2540: Cannot assign to 'bakedAt' because it is a read-only property.
+src/buns.ts:16:7 - error TS2540: Cannot assign to 'bakedAt' because it is a read-only property.
 ```
 
-Like every type, `readonly` is gone when Node runs the file. If you silence the error, the property still changes. It protects you only because the compiler refuses the line.
+The promise belongs to the type it is written in. In a result type, it holds for whoever uses the object you give back.
+
+It says nothing about the other properties. `batch.trays = 5` still changes the one batch that everybody shares. To leave it alone, make a new object: `{ ...batch, trays: 5 }` copies every property and replaces one.
 
 ## Your work in this issue
 
-Open `src/orders.ts`. Give an order line its shape, let a gift note be missing, keep an order's id fixed, and write a function that gives back a parcel as an object. Run `npm run types` and `node src/orders.ts` after each change. Check uses your functions and your order with values of its own.
+Open `src/orders.ts` and run `npm run types`. Task 1 takes an object, Task 2 one with a gap in it, Task 3 gives back a new one, and Task 4 turns a list of them into a parcel, with the function of Task 1. Run `node src/orders.ts` after each one.
 
-That is the end of the first part. Next, these object types get names, so you can write the shape of an order once and use it everywhere.
+That is the end of the first part. Tired of writing `{ tins: number; gramsPerTin: number }` twice? In the next issue, shapes get names.

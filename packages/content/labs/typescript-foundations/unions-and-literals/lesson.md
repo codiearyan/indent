@@ -2,16 +2,16 @@
 
 ## What you will be able to do
 
-Every type so far has been one thing. Real values are often one of a few. An order ref at Oakhollow is a number for the old orders and text for the new ones. A zone is one of three words the courier knows, and Rafe's code let any text through, so a typo cost the wrong price. In this issue you write types that allow a few kinds of value, and exactly those. By the end of it you will be able to:
+Every type so far was one thing: a number, some text, an object. Real values are often one of a few. An order ref is a number or text. A zone is one of three words, and if you just call it `string`, the compiler is happy with 'Lcoal'. By the end of this issue you will be able to:
 
 - write a union type, for a value that is one kind or another
-- write exact words as types, and join them into a union
-- read what the compiler says when a word is not one of them
-- write a union of object shapes, with a field that tells them apart
+- use exact words as a type
+- join object shapes that need different things into one type
+- write functions that can only give back what the shop really uses
 
 ## The request from Bryn
 
-> **Bryn:** Someone typed Local with a capital last week, and the parcel went out at the europe price, because the code only knows the lower case one. Then a locker parcel came back: its locker number was in the address field, and the label printer left it off. Can the code refuse words it does not know?
+> **Bryn:** Somebody typed Local with a capital, and the parcel for two streets away was charged as Europe. I could have thrown it there. Also, a locker parcel went out without a locker number, so now it is a parcel in a van. Can the code refuse this stuff?
 
 All four tasks are in `src/delivery.ts`.
 
@@ -27,16 +27,9 @@ trayTag(4)
 trayTag('B')
 ```
 
-Inside the function, the compiler only lets you do what every member of the union allows. A template literal works with both. Change the line to `return tray.toUpperCase()`, and it is refused, because a number has no such method:
+Inside the function you may only do what works for every member. A template literal is fine with both. `tray.toUpperCase()` is refused, because a number has no such method. How to find out which one you have is the next issue.
 
-```
-src/trays.ts:2:15 - error TS2339: Property 'toUpperCase' does not exist on type 'string | number'.
-  Property 'toUpperCase' does not exist on type 'number'.
-```
-
-The indented line names the member in the way. The next issue shows how to find out which kind you have.
-
-Watch the brackets when a union goes into a list. `string | number[]` reads as text, or a list of numbers. A list whose entries may be either needs round brackets: `(string | number)[]`. Without them, a list of both is refused:
+Mind the brackets when a union goes into a list. This says "text, or a list of numbers":
 
 ```ts
 const trays: string | number[] = [4, 'B']
@@ -46,57 +39,63 @@ const trays: string | number[] = [4, 'B']
 src/trays.ts:7:7 - error TS2322: Type '(string | number)[]' is not assignable to type 'string | number[]'.
 ```
 
-Written the other way round, `number | string[]`, the same mistake gets a shorter message that points at one entry of the list: `Type 'number' is not assignable to type 'string'`. The compiler took the list part of the union, `string[]`, and found a number in it.
+The message even holds the type you wanted: `(string | number)[]`.
 
 ## Exact words as types
 
-A word in quotes can be a type: the type that allows exactly that text and nothing else. A union of them is a list of allowed words:
+A word in quotes can be a type. It allows exactly that text and nothing else. Join a few with `|` and you have a list of the words you allow:
 
 ```ts
 type Flavour = 'cheese' | 'fruit' | 'plain'
 
-function bake(flavour: Flavour): void {}
-bake('Cheese')
-const special: Flavour = 'Cheese'
+function sconePrice(flavour: Flavour): number {
+  if (flavour === 'chese') return 250
+  return 200
+}
+sconePrice('Cheese')
 ```
 
-Both lines with a capital are refused:
+Now a typo is an error, inside the function and at the call:
 
 ```
-src/trays.ts:12:6 - error TS2345: Argument of type '"Cheese"' is not assignable to parameter of type 'Flavour'.
-src/trays.ts:13:7 - error TS2820: Type '"Cheese"' is not assignable to type 'Flavour'. Did you mean '"cheese"'?
+src/trays.ts:12:7 - error TS2367: This comparison appears to be unintentional because the types 'Flavour' and '"chese"' have no overlap.
+src/trays.ts:15:12 - error TS2345: Argument of type '"Cheese"' is not assignable to parameter of type 'Flavour'.
 ```
 
-The compiler writes the words in double quotes, whichever quotes you used. When it spells a union out, it may list the words in another order than yours. The order in a union does not matter.
+"No overlap" is the compiler's way of saying that this can never be true.
 
-A word type is narrower than `string`: every flavour is text, but not every piece of text is a flavour. So a value typed as any text is refused where a flavour is asked for. `let choice = 'fruit'` is such a value: the compiler gives a `let` the type `string`, because it could change later. A `const` keeps the exact word, so `const choice = 'fruit'` can be passed to `bake`.
+It works for results too. With `Flavour` as the result type, every `return` has to give one of the three words.
 
-Word types check what comes back too. With `Flavour` as the result type of a function, every `return` must give one of the three words, so a misspelt one is caught where it is written.
+A value typed as `string` does not fit a `Flavour`, even when it happens to hold `'fruit'`. The compiler goes by the type, and the type says any text.
 
 ## A union of shapes
 
-A union can join object shapes. Give each shape a field with its own word, and the compiler can tell them apart:
+A union can join object shapes. Give each shape a property with its own exact word:
 
 ```ts
 type BakeOrder =
-  { kind: 'scones'; count: number } | { kind: 'cake'; message: string } | { kind: 'loaf' }
+  | { kind: 'scones'; count: number }
+  | { kind: 'cake'; message: string }
+  | { kind: 'loaf' }
 
-const order: BakeOrder = { kind: 'cake' }
+function birthdayCake(name: string): BakeOrder {
+  return { kind: 'cake' }
+}
 ```
 
-A long union is often written one member to a line, with a `|` in front of each, the first one included. The compiler reads it the same way.
-
-A value fits when it fits one shape whole: its kind, and what that kind needs. The cake above has no message:
+A value has to fit one shape whole: the kind, and everything that kind needs. This cake has nothing written on it:
 
 ```
-src/trays.ts:20:7 - error TS2322: Type '{ kind: "cake"; }' is not assignable to type 'BakeOrder'.
+src/trays.ts:23:3 - error TS2322: Type '{ kind: "cake"; }' is not assignable to type 'BakeOrder'.
   Property 'message' is missing in type '{ kind: "cake"; }' but required in type '{ kind: "cake"; message: string; }'.
 ```
 
-The indented line shows which shape the compiler picked from the kind. A property that belongs to another shape is refused the same way, with `Object literal may only specify known properties`.
+You could write one shape with a `count?` and a `message?` instead. It would allow a loaf with a message, and a cake without one. With a union, those cannot be written at all.
 
-On a value of the whole union you can read `order.kind`, because every shape has it, and its type is the three words. The other properties exist only in some shapes, so `order.message` is refused for now. The next issue is about reaching them.
+One trap: return the object straight away, as above. In a `const` with no type, its kind counts as any text, which does not fit.
 
 ## Your work in this issue
 
-Open `src/delivery.ts`. Take refs of both kinds, allow exactly three zones, make a function give back only a real status, and write the delivery type whole. Run `npm run types` and `node src/delivery.ts` after each change. Check uses your types with values of its own.
+Open `src/delivery.ts` and run `npm run types`: every error is a function that is still empty. Write the type first, then the function that uses it. `node src/delivery.ts` prints what your functions give back.
+
+Keep the names the tasks give and the `export` in front of each type and function: that is how Check finds them. And spell a word wrong on purpose once. Watching the compiler catch it is the best part.

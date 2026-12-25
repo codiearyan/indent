@@ -1,108 +1,136 @@
 {
   "scene": {
     "nodes": [
-      { "id": "imogen", "label": "Imogen", "kind": "story" },
+      { "id": "order", "label": "Order OK-1042", "kind": "data" },
       { "id": "sheet", "label": "order-sheet.ts", "kind": "file", "mine": true },
       { "id": "compiler", "label": "Compiler", "kind": "story" },
-      { "id": "node", "label": "Node", "kind": "story" },
+      { "id": "receipt", "label": "receiptLine()", "kind": "function", "mine": true, "fn": "receiptLine" },
+      { "id": "label", "label": "tinLabel()", "kind": "function" },
+      { "id": "shipping", "label": "shippingFor()", "kind": "function" },
       { "id": "table", "label": "Packing table", "kind": "story" }
     ],
     "edges": [
-      { "from": "imogen", "to": "sheet", "label": "types" },
-      { "from": "sheet", "to": "compiler", "label": "values, promises" },
-      { "from": "sheet", "to": "node", "label": "code only" },
-      { "from": "node", "to": "table", "label": "order sheet" }
+      { "from": "order", "to": "sheet", "label": "blend, tins, zone" },
+      { "from": "sheet", "to": "compiler", "label": "types" },
+      { "from": "sheet", "to": "receipt", "label": "one order" },
+      { "from": "receipt", "to": "label", "label": "blend, grams" },
+      { "from": "receipt", "to": "shipping", "label": "grams, zone" },
+      { "from": "sheet", "to": "table", "label": "order sheet" }
     ],
-    "note": "Imogen's types are promises. The compiler compares them with the code and Node runs the code without them, so you read the compiler to fix what Node gets wrong."
+    "note": "The types on the order sheet are promises. The compiler reads them before Bryn packs anything, and says which line breaks one."
   },
   "tasks": {
     "shelf": {
       "steps": [
         {
-          "active": ["sheet", "sheet->node", "node", "node->table", "table"],
-          "note": "Node runs the Task 1 lines without looking at the types, and the count of tins after the delivery comes out wrong."
+          "active": ["sheet", "sheet->table", "table"],
+          "note": "Node runs the sheet without looking at the types, and the count of tins comes out far too high."
         },
         {
           "active": ["sheet", "sheet->compiler", "compiler"],
           "value": {
             "kind": "array",
             "label": "the parts of a type error",
-            "values": ["file, line, column", "error code", "message", "copy of the line", "marks"]
+            "values": ["file, line, character", "error code", "message", "copy of the line"]
           },
-          "note": "The compiler compares the value of the tins on the shelf with the type it was promised, and says where they disagree."
+          "note": "The compiler compares the value with the type it was promised, and says where the two disagree."
         },
         {
-          "active": ["compiler", "imogen"],
-          "note": "The type says what Imogen meant, so the line is what changes."
+          "active": ["sheet"],
+          "note": "The type says what was meant, so the value is what changes."
         }
       ]
     },
-    "grams": {
+    "grams-line": {
       "steps": [
         {
-          "active": ["sheet", "sheet->node", "node"],
-          "note": "Node asks the order for something it does not have, gets nothing back, and the grams come out as NaN."
-        },
-        {
-          "active": ["sheet", "sheet->compiler", "compiler"],
+          "active": ["order", "order->sheet", "sheet"],
           "value": {
             "kind": "map",
             "label": "what the order has",
             "entries": [
-              { "key": "id", "value": "string" },
-              { "key": "blend", "value": "string" },
+              { "key": "blend", "value": "text" },
               { "key": "tins", "value": "number" },
               { "key": "gramsPerTin", "value": "number" },
-              { "key": "zone", "value": "string" }
+              { "key": "zone", "value": "text" }
             ]
           },
-          "note": "The compiler knows every property the order has, and says the one asked for is not among them."
-        },
-        {
-          "active": ["node", "node->table", "table"],
-          "note": "With the right property, the order sheet shows how much tea the order holds."
-        }
-      ]
-    },
-    "label": {
-      "steps": [
-        {
-          "active": ["sheet", "sheet->node", "node", "node->table", "table"],
-          "note": "The label on the tin comes out with the weight where the blend should be."
+          "note": "The line for the packing table is made from the order."
         },
         {
           "active": ["sheet", "sheet->compiler", "compiler"],
+          "note": "The compiler finds two things wrong in one line, and each message points at its own part."
+        },
+        {
+          "active": ["label"],
           "value": {
             "kind": "array",
-            "label": "what the label function takes",
+            "label": "what the label takes",
             "values": ["blend: string", "grams: number"]
           },
-          "note": "The compiler lines up each value in the call with the parameter that receives it, and one does not fit."
+          "note": "The label function says what it takes, and in which order."
         },
         {
-          "active": ["node", "node->table", "table"],
-          "note": "Once the call matches the parameters, the tin gets a label Bryn can use."
+          "active": ["sheet", "sheet->table", "table"],
+          "note": "With both fixed, Bryn reads which tea to pack and how much of it."
         }
       ]
     },
-    "shipping": {
+    "shipping-line": {
       "steps": [
         {
-          "active": ["sheet", "sheet->node", "node", "node->table", "table"],
-          "note": "Every order pays the shipping for abroad, whatever its zone."
+          "active": ["shipping"],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              { "key": "grams", "value": "number" },
+              { "key": "zone", "value": "text" }
+            ]
+          },
+          "note": "The shipping function already knows the prices, and its parameters say what it needs."
+        },
+        {
+          "active": ["order", "order->sheet", "sheet"],
+          "note": "Everything it needs can be found in the order, or worked out from it."
         },
         {
           "active": ["sheet", "sheet->compiler", "compiler"],
-          "value": {
-            "kind": "array",
-            "label": "what the shipping function takes",
-            "values": ["grams: number", "zone: string"]
-          },
-          "note": "The compiler counts the values in the call and finds one missing, and a note under the error names it."
+          "note": "If something is missing or in the wrong place, the compiler says so before Node runs."
         },
         {
-          "active": ["node", "node->table", "table"],
-          "note": "With both values passed, the shipping follows the order's weight and zone."
+          "active": ["sheet", "sheet->table", "table"],
+          "note": "The order sheet shows what it costs to send the whole order."
+        }
+      ]
+    },
+    "receipt": {
+      "trace": {
+        "file": "src/order-sheet.ts",
+        "call": "receiptLine",
+        "args": ["Morning Keemun", 500, "abroad"]
+      },
+      "steps": [
+        {
+          "active": ["sheet", "sheet->receipt", "receipt"],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              { "key": "blend", "value": "text" },
+              { "key": "grams", "value": "number" },
+              { "key": "zone", "value": "text" }
+            ]
+          },
+          "note": "An order of Morning Keemun goes abroad, and it needs a line on its receipt."
+        },
+        {
+          "active": ["receipt->label", "label", "receipt->shipping", "shipping"],
+          "note": "One function knows how a label reads and the other knows the price of sending it."
+        },
+        {
+          "active": ["receipt"],
+          "note": "Their answers become one text, and an order that goes abroad gets a word about the customs form."
         }
       ]
     }

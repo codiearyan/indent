@@ -1,138 +1,135 @@
 {
   "scene": {
     "nodes": [
-      { "id": "cafe", "label": "Cafe till", "kind": "story" },
-      { "id": "tin", "label": "tinLine()", "kind": "function", "mine": true, "fn": "tinLine" },
+      { "id": "till", "label": "Cafe till", "kind": "story" },
+      { "id": "orders", "label": "readOrders()", "kind": "function", "mine": true, "fn": "readOrders" },
+      { "id": "order", "label": "readOrder()", "kind": "function", "mine": true, "fn": "readOrder" },
       { "id": "tins", "label": "tinsFrom()", "kind": "function", "mine": true, "fn": "tinsFrom" },
-      {
-        "id": "order",
-        "label": "readOrder()",
-        "kind": "function",
-        "mine": true,
-        "fn": "readOrder"
-      },
-      {
-        "id": "status",
-        "label": "statusLine()",
-        "kind": "function",
-        "mine": true,
-        "fn": "statusLine"
-      },
-      { "id": "left", "label": "notHandled()", "kind": "function", "mine": true },
+      { "id": "status", "label": "statusLine()", "kind": "function", "mine": true, "fn": "statusLine" },
+      { "id": "left", "label": "notHandled()", "kind": "function", "mine": true, "fn": "notHandled" },
       { "id": "table", "label": "Packing table", "kind": "story" }
     ],
     "edges": [
-      { "from": "cafe", "to": "tins", "label": "tins" },
-      { "from": "cafe", "to": "order", "label": "an order" },
-      { "from": "cafe", "to": "status", "label": "a status" },
+      { "from": "till", "to": "orders", "label": "text" },
+      { "from": "orders", "to": "order", "label": "one entry" },
+      { "from": "order", "to": "tins", "label": "the tins" },
+      { "from": "till", "to": "status", "label": "a status" },
       { "from": "status", "to": "left", "label": "what is left" },
-      { "from": "tin", "to": "table", "label": "tin line" },
-      { "from": "tins", "to": "table", "label": "how many" },
-      { "from": "order", "to": "table", "label": "order or null" },
+      { "from": "orders", "to": "table", "label": "real orders" },
       { "from": "status", "to": "table", "label": "status line" }
     ],
-    "note": "What the cafe's till sends is checked before the code uses it, and what nobody handled stops the code instead of slipping through."
+    "note": "What the cafe's till sends is checked before anybody believes it, so only real orders and known statuses reach the packing table."
   },
   "tasks": {
-    "tin": {
-      "trace": {
-        "file": "src/cafe.ts",
-        "call": "tinLine",
-        "args": [{ "blend": "Frost Sencha", "grams": 50 }]
-      },
+    "tins-from": {
+      "trace": { "file": "src/cafe.ts", "call": "tinsFrom", "args": ["a few"] },
       "steps": [
         {
-          "active": ["tin"],
+          "active": ["order->tins"],
           "value": {
             "kind": "map",
-            "label": "a tin",
-            "entries": [
-              { "key": "blend", "value": "text" },
-              { "key": "grams", "value": "number" }
-            ]
+            "label": "what goes in",
+            "entries": [{ "key": "value", "value": "anything at all" }]
           },
-          "note": "A tin of Frost Sencha comes in. With any, the compiler checks nothing about it."
-        },
-        {
-          "active": ["tin"],
-          "note": "With a real type, the compiler reads every property name in the body, and points at one a tin does not have."
-        },
-        {
-          "active": ["tin", "tin->table", "table"],
-          "note": "The packing table gets a line with the blend and the grams, and no undefined in it."
-        }
-      ]
-    },
-    "tins": {
-      "trace": { "file": "src/cafe.ts", "call": "tinsFrom", "args": ["3"] },
-      "steps": [
-        {
-          "active": ["cafe", "cafe->tins"],
-          "value": {
-            "kind": "map",
-            "label": "what the till sends",
-            "entries": [{ "key": "tins", "value": "a number, text, or anything" }]
-          },
-          "note": "The till sends the tins of an order as text this time."
+          "note": "The cafe asked for a few tins, in words. Another time it sends a number."
         },
         {
           "active": ["tins"],
-          "note": "The value is unknown, so the function asks which type it holds before using it."
+          "note": "Nothing is known about the value, so the function asks what it is before it uses it."
         },
         {
-          "active": ["tins", "tins->table", "table"],
-          "note": "Bryn always gets a number of tins, so adding one more tin adds one."
+          "active": ["tins", "order->tins"],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [{ "key": "tins", "value": "number" }]
+          },
+          "note": "Whatever came in, what goes back is a number the shop can count with."
         }
       ]
     },
-    "order": {
+    "read-order": {
       "trace": {
         "file": "src/cafe.ts",
         "call": "readOrder",
-        "args": [{ "blend": "Ember Oolong", "tins": "two" }]
+        "args": [{ "blend": "Ember Oolong", "tins": "2" }]
       },
       "steps": [
         {
-          "active": ["cafe", "cafe->order"],
+          "active": ["orders->order"],
           "value": {
             "kind": "map",
-            "label": "an order",
+            "label": "what may be in it",
             "entries": [
-              { "key": "blend", "value": "should be text" },
-              { "key": "tins", "value": "should be a number" }
+              { "key": "blend", "value": "text, or not" },
+              { "key": "tins", "value": "a number, text, or not" }
             ]
           },
-          "note": "The cafe sends an order of Ember Oolong, and the tins arrive as a word."
+          "note": "The cafe orders Ember Oolong. Whether it is a real order is still to be found out."
         },
         {
           "active": ["order"],
-          "note": "The function finds out what arrived before it trusts any of it."
+          "note": "One question at a time, the function finds out what it was given."
         },
         {
-          "active": ["order", "order->table", "table"],
-          "note": "Only an order that passed every check reaches the packing table. Anything else comes back as null."
+          "active": ["order", "order->tins", "tins"],
+          "note": "The tins may be written in more than one way, so they are read by the function that knows how."
+        },
+        {
+          "active": ["order", "orders->order"],
+          "note": "A real order goes back with a blend and a number of tins. Anything else goes back as null."
         }
       ]
     },
-    "status": {
+    "read-orders": {
+      "trace": {
+        "file": "src/cafe.ts",
+        "call": "readOrders",
+        "args": ["[{ \"blend\": \"Ember Oolong\", \"tins\": 2 }, null]"]
+      },
+      "steps": [
+        {
+          "active": ["till", "till->orders"],
+          "value": {
+            "kind": "array",
+            "label": "the list in the text",
+            "values": ["an order", "null"]
+          },
+          "note": "The till sends all its orders as one text. This one has an entry that is no order."
+        },
+        {
+          "active": ["orders"],
+          "note": "The text becomes a value, and nothing is known about it until the function asks."
+        },
+        {
+          "active": ["orders", "orders->order", "order"],
+          "note": "Each entry is read by itself, so a bad one says nothing about the next."
+        },
+        {
+          "active": ["orders", "orders->table", "table"],
+          "note": "Only real orders reach the packing table, and broken text brings none."
+        }
+      ]
+    },
+    "status-line": {
       "trace": { "file": "src/cafe.ts", "call": "statusLine", "args": ["paid"] },
       "steps": [
         {
-          "active": ["cafe", "cafe->status"],
+          "active": ["till", "till->status"],
           "value": {
             "kind": "map",
-            "label": "a status",
+            "label": "what goes in",
             "entries": [{ "key": "status", "value": "new, paid or sent" }]
           },
-          "note": "An order from the cafe has been paid for."
+          "note": "The cafe has paid for its order, and the till says so."
         },
         {
           "active": ["status", "status->table", "table"],
-          "note": "Each status the cafe has gets its own line for the packing table."
+          "note": "Every status the cafe has gets a line of its own at the packing table."
         },
         {
-          "active": ["status", "status->left", "left"],
-          "note": "Whatever no case handled is passed on. If a status is added and forgotten, the compiler refuses it here, and one that slips in at run time stops the code."
+          "active": ["status->left"],
+          "note": "A status without a line is handed on. The compiler refuses one that was forgotten, and one that slips in later stops the code."
         }
       ]
     }

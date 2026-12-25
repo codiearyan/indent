@@ -2,89 +2,98 @@
 
 ## What you will be able to do
 
-So far every type in this repo was written out property by property. That is fine for the first type of a thing. It goes wrong for the second: a type that is "the same as Tin, but..." and was copied by hand. The day the first type changes, the copy does not, and nothing says so. This issue is about making a type from another type, so it follows it. By the end of it you will be able to:
+One habit is left to break: writing the same shape twice. A second type that is "the same as Tin, but..." is a copy, and it stays as it was when the first one changes. In this issue you make types out of other types, so they change together. By the end of it you will be able to:
 
-- make a type of the names of an object's properties, with `keyof`
-- read the type of one property, with square brackets
-- make every property optional, with `Partial`
-- keep only some properties, or all but some, with `Pick` and `Omit`
+- turn the property names of a type into a type, and read the type of one property
+- make every property of a type optional
+- keep some properties of a type, or all but some
+- type an object that needs an entry for every member of a union
 
 ## The request from Imogen
 
-> **Imogen:** Next month we start selling 500 g tins. Last time we added a size, Rafe changed the type of a tin and forgot the three other types that copy it, so the stock form refused the new tins for a week. I want to change a tin in one place and have everything else keep up.
+> **Imogen:** We start selling 500 g tins in spring. The last time we added a size, Rafe changed the tin and forgot the three copies of it. For a week the stock form told me, very politely, that my own tins did not exist. I would like to change a tin once.
 
-All four tasks are in `src/catalogue.ts`.
+All five tasks are in `src/catalogue.ts`.
 
-## The names of the properties
+## Names and types of properties
 
-Here is a type for a cake at a bakery, and a function that reads one property by its name:
+A bakery wants to know whether two cakes have the same flavour, the same price, or the same anything:
 
 ```ts
 type Cake = { flavour: string; layers: number; tier: 1 | 2 | 3; price: number }
 
-function show(cake: Cake, field: string): string {
-  return String(cake[field])
+function isSame(a: Cake, b: Cake, field: string): boolean {
+  return a[field] === b[field]
 }
 ```
 
 ```
-error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'Cake'.
-  No index signature with a parameter of type 'string' was found on type 'Cake'.
+src/cakes.ts:4:10 - error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'Cake'.
 ```
 
-Square brackets with a name read a property, as in JavaScript. But `field` could be any text, `'colour'` too, and a cake has no colour. The compiler wants a type that allows only the names a cake has.
-
-You could write them out: `'flavour' | 'layers' | 'tier' | 'price'`. It compiles, and it is a copy. **`keyof`** makes that union from the type itself:
+Any text fits in `string`, and a cake has no `'colour'`. `field` should only take the names a cake has. **`keyof`** makes that type:
 
 ```ts
-type CakeField = keyof Cake
+type CakeField = keyof Cake // 'flavour' | 'layers' | 'tier' | 'price'
 ```
 
-`keyof Cake` is exactly `'flavour' | 'layers' | 'tier' | 'price'`, today. Add a property to `Cake` and its name is in `CakeField` too, with nothing else to change. A name a cake does not have is refused: `Type '"colour"' is not assignable to type 'keyof Cake'`.
+Typed by hand, that union is right until somebody adds a property to `Cake`.
 
-## The type of one property
-
-The same square brackets work on types. **`Cake['tier']`** is the type of the `tier` property of `Cake`: `1 | 2 | 3`. The name goes in quotes, because it is the name of the property as text.
+Square brackets read the type of one property, the way they read a value in JavaScript:
 
 ```ts
-type Tier = Cake['tier']
+type Tier = Cake['tier'] // 1 | 2 | 3
 
-function cakesOfTier(cakes: Cake[], tier: Tier): Cake[] {
-  return cakes.filter((cake) => cake.tier === tier)
+function candles(tier: Tier): number {
+  return tier * 4
 }
 ```
 
-Why not write `number`? It compiles, and it allows `cakesOfTier(cakes, 4)`, which finds nothing and says nothing. `Tier` refuses it: `Argument of type '4' is not assignable to parameter of type '1 | 2 | 3'`. And when the bakery adds a fourth tier to `Cake`, `Tier` allows it without being touched.
+`candles(4)` is refused: `Argument of type '4' is not assignable to parameter of type '1 | 2 | 3'`. When a cake gets a fourth tier, it is fine.
 
-## Every property optional
+## Most of a type
 
-Some code takes a few properties of a thing, any of them. A change to a cake might be a new price, or a new price and a new flavour. **`Partial<Cake>`** is `Cake` with a question mark on every property, each keeping its type:
+TypeScript comes with generic types that take a type and give you a changed one.
+
+**`Partial<Cake>`** is a cake with a question mark on every property. It fits when someone gives you a few properties and you cannot know which:
 
 ```ts
-function changeCake(cake: Cake, changes: Partial<Cake>): Cake {
-  return { ...cake, ...changes }
+function wishText(wish: Partial<Cake>): string {
+  return `${wish.flavour ?? 'any flavour'}, ${wish.layers ?? 'some'} layers`
 }
 
-changeCake(lemon, { price: 450 })
+wishText({ flavour: 'plum' }) // 'plum, some layers'
 ```
 
-`Partial` takes a type in angle brackets, like `Array<number>`, and gives a new type. A change to a property a cake does not have is still refused, `Object literal may only specify known properties`, and so is a price as text.
+A name a cake does not have is still refused.
 
-Inside, `...` copies the properties of one object into a new one, and a later property wins over an earlier one. The cake that was passed in is not changed.
+**`Pick`** keeps the properties you name. **`Omit`** keeps all the others:
 
-## Some properties, or all but some
+```ts
+type BoxLabel = Pick<Cake, 'flavour' | 'tier'>
+type CakeForm = Omit<Cake, 'price'>
+```
 
-**`Pick<Cake, 'flavour' | 'tier'>`** keeps only the properties you name. **`Omit<Cake, 'price'>`** keeps all of them but the ones you name. Both give a new type, and both follow `Cake`.
+Choose by what the type means. A box label shows two things, whatever else a cake gets later: `Pick`. The order form asks for everything about a cake except the price, new properties included: `Omit`. Mix them up and both compile today. They go wrong on the day `Cake` changes.
 
-Which one to use depends on what the type means, not on which is shorter today:
+One warning. `Pick` refuses a name that is not there. `Omit` does not: `Omit<Cake, 'prise'>` leaves nothing out and says nothing.
 
-- A box label shows the flavour and the tier, whatever else a cake gets later. That is `Pick`: name what it keeps.
-- A cake on the order form has everything a cake has except the price, which the bakery sets. That is `Omit`: name what it leaves out. When `Cake` gets a new property, the form should ask for it too.
+## An entry for every one
 
-Written the other way round, each compiles today and goes wrong the day `Cake` changes.
+**`Record<Tier, string>`** is an object with a key for each tier and text for each value:
 
-`Pick` checks its names: `Pick<Cake, 'colour'>` is refused with `does not satisfy the constraint 'keyof Cake'`. `Omit` does not. A misspelt name in `Omit` leaves nothing out, without a word, so read it twice.
+```ts
+const boxes: Record<Tier, string> = { 1: 'small', 2: 'tall' }
+```
+
+```
+error TS2741: Property '3' is missing in type '{ 1: string; 2: string; }' but required in type 'Record<1 | 2 | 3, string>'.
+```
+
+None may be missing, so `{}` is refused too. In return, `boxes[tier]` is always text, and the day a tier is added the compiler walks you to every table that forgot it.
 
 ## Your work in this issue
 
-Open `src/catalogue.ts`. `Tin` at the top is shared by every task; leave it as it is. Name the properties of a tin, read the type of its size, write `updateTin` whole, and make Rafe's two copies of `Tin` from `Tin`. Run `npm run types` and `node src/catalogue.ts` after each change. Check also changes `Tin` in its own copy and looks at whether your types followed, so a type written out by hand does not pass, even when it is right today.
+Open `src/catalogue.ts`. `Tin` at the top is the only place where a tin is written out by hand. Task 5 uses the `Size` you make in Task 2. Put `export` in front of every type and function: that is how Check finds them.
+
+`npm run types` shows what is left, and `node src/catalogue.ts` what your functions give back. Check adds a property and a size to a `Tin` of its own, as Imogen will in spring. A copy written by hand does not survive that.

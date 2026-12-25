@@ -2,76 +2,74 @@ import { call, judge } from '../../grading.mjs'
 
 const FILE = 'src/orders.ts'
 
+const types = (task) => ({
+  uses: `grader/types/${task}.uses.ts`,
+  misuse: `grader/types/${task}.misuse.ts`
+})
+
 export const checks = {
-  line(t) {
-    const label = (blend, tins, g) => `${tins} x ${blend}, ${g} g each`
+  'order-line'(t) {
     return judge(t, {
       file: FILE,
       task: 1,
-      results: ['lineGrams', 'lineLabel'],
-      named: [
-        ['lineGrams', 'Line'],
-        ['lineLabel', 'Line']
-      ],
-      uses: 'grader/types/line.uses.ts',
-      misuse: 'grader/types/line.misuse.ts',
+      results: ['lineLabel'],
+      named: [['lineLabel', 'Line']],
+      ...types('order-line'),
       messages: {
-        uses: "Check's own code makes a Line and passes it to both functions, and the compiler refuses it. Compare the properties and types of Line with the task, and check that both functions take a Line.",
-        misuse:
-          "Check's own code makes a Line with a property missing or of the wrong type, or passes one to a function, and the compiler lets it through. Line should name all three properties with their types, and both functions should take a Line."
+        uses: 'Check makes a Line and labels it, and the compiler refuses it. Compare the properties of your Line with the ones in the call under the function: their names have to match letter by letter.'
       },
       cases: [
         call(
-          'lineGrams',
-          [{ blend: 'Morning Keemun', tins: 2, gramsPerTin: 250 }],
-          500,
-          'lineGrams should give the tins times the grams per tin. Leave its body as the starter wrote it.'
+          'lineLabel',
+          [{ blend: 'Frost Sencha', tins: 4, gramsPerTin: 50 }],
+          '4 x Frost Sencha, 200 g',
+          'The label starts with the tins, then x and the blend, and it ends with the grams of all the tins together, not of one tin.'
         ),
         call(
           'lineLabel',
-          [{ blend: 'Frost Sencha', tins: 4, gramsPerTin: 50 }],
-          label('Frost Sencha', 4, 50),
-          'lineLabel should give the tins, the blend and the grams per tin, as the starter wrote it. Leave its body as it was.'
+          [{ blend: 'Smoky Lapsang', tins: 1, gramsPerTin: 250 }],
+          '1 x Smoky Lapsang, 250 g',
+          'A line with one tin is written the same way as any other line.'
         )
       ]
     })
   },
 
-  customer(t) {
-    const hint =
-      'contactLine should give the name and the email, and the phone number after them only when there is one. Leave its body as the starter wrote it.'
+  'customer-contact'(t) {
     return judge(t, {
       file: FILE,
       task: 2,
       declared: { Customer: 'interface' },
       results: ['contactLine'],
-      named: [
-        ['contactLine', 'Customer'],
-        ['firstCustomer', 'Customer']
-      ],
-      uses: 'grader/types/customer.uses.ts',
-      misuse: 'grader/types/customer.misuse.ts',
+      named: [['contactLine', 'Customer']],
+      ...types('customer-contact'),
       messages: {
-        uses: "Check's own code makes a customer with a phone number and one without, and the compiler refuses one of them. A property a customer may leave out has to say so in the interface."
+        uses: 'Check makes a customer with a phone number and one without, and the compiler refuses one of them. The output shows which. A property may only be left out when the interface says so.'
       },
       cases: [
         call(
           'contactLine',
           [{ name: 'Juniper Vale', email: 'juniper@example.com', phone: '01632 960771' }],
-          'Juniper Vale, juniper@example.com, 01632 960771',
-          hint
+          'Ring Juniper Vale on 01632 960771',
+          'This customer gave a phone number, so Bryn rings. Compare your words with the example in the task.'
         ),
         call(
           'contactLine',
           [{ name: 'Fen Okafor', email: 'fen@example.com' }],
-          'Fen Okafor, fen@example.com',
-          hint
+          'Email Fen Okafor at fen@example.com',
+          'This customer gave no phone number, so Bryn needs the email. If you see undefined, the missing number was used anyway.'
         )
       ]
     })
   },
 
-  parcel(t) {
+  'ship-to'(t) {
+    const to = {
+      name: 'Fen Okafor',
+      street: '12 Weir Road',
+      town: 'lowmarsh',
+      postcode: 'OH9 1ab'
+    }
     return judge(t, {
       file: FILE,
       task: 3,
@@ -80,58 +78,120 @@ export const checks = {
         ['Parcel', 'Address'],
         ['shipTo', 'Parcel']
       ],
-      uses: 'grader/types/parcel.uses.ts',
-      misuse: 'grader/types/parcel.misuse.ts',
+      ...types('ship-to'),
       messages: {
-        uses: "Check's own code makes an Address and a Parcel that goes to it, and the compiler refuses it. Compare the properties and types of both with the task: to should be an Address."
+        uses: 'Check makes an Address and a Parcel that goes to it, and the compiler refuses one of them. Compare the properties of both types with the example under the function.'
       },
       cases: [
         call(
           'shipTo',
+          [{ id: 'OK-5120', to }],
+          'OK-5120: Fen Okafor, 12 Weir Road, LOWMARSH OH9 1AB',
+          'shipTo should give the id and a colon, then the name, the street, the town and the postcode. The town and the postcode are in capitals, the name and the street stay as typed. Compare the commas and spaces with the example.'
+        ),
+        call(
+          'shipTo',
           [
             {
-              orderId: 'OK-5120',
-              grams: 600,
-              to: {
-                name: 'Fen Okafor',
-                street: '12 Weir Road',
-                town: 'Lowmarsh',
-                postcode: 'OH9 1AB'
-              }
+              id: 'OK-5121',
+              to: { name: 'Juniper Vale', street: '9 Tan Yard', town: 'Bramwell', postcode: 'OH3 4QR' }
             }
           ],
-          'OK-5120 to Fen Okafor, Lowmarsh OH9 1AB',
-          'shipTo should give the order id, the name, the town and the postcode, as the starter wrote it. Leave its body as it was.'
+          'OK-5121: Juniper Vale, 9 Tan Yard, BRAMWELL OH3 4QR',
+          'This parcel goes to another customer, so every part of the line comes from the parcel it is given.'
         )
       ]
     })
   },
 
-  batch(t) {
-    const hint =
-      "batchLabel should give the blend, the grams with ' g', and 'batch' with the batch number, separated by a comma and a space."
+  'batch-tin'(t) {
+    const figures = (what) =>
+      `The batch number is ${what} here. On the label it always has three figures, with zeros in front only when they are needed.`
     return judge(t, {
       file: FILE,
       task: 4,
       results: ['batchLabel'],
-      named: [['BatchTin', 'Tin']],
-      uses: 'grader/types/batch.uses.ts',
-      misuse: 'grader/types/batch.misuse.ts',
+      named: [
+        ['BatchTin', 'Tin'],
+        ['batchLabel', 'BatchTin']
+      ],
+      ...types('batch-tin'),
       messages: {
-        uses: "Check's own code makes a plain Tin and a BatchTin, uses the batch tin as a tin and labels it, and the compiler refuses one of them. A plain tin has no batch number, and a batch tin has everything a tin has as well as its batch."
+        uses: 'Check makes a plain Tin and a BatchTin and labels them, and the compiler refuses one of them. The output shows which. A plain tin has no batch, and a batch tin has everything a tin has and its batch number.'
       },
       cases: [
         call(
           'batchLabel',
           [{ blend: 'Frost Sencha', grams: 50, batch: 7 }],
-          'Frost Sencha, 50 g, batch 7',
-          hint
+          'Frost Sencha, 50 g, batch 007',
+          `${figures('below ten')} The blend and the grams come before it, as on any tin.`
         ),
         call(
           'batchLabel',
-          [{ blend: 'Hearth Assam', grams: 250, batch: 12 }],
-          'Hearth Assam, 250 g, batch 12',
-          hint
+          [{ blend: 'Hearth Assam', grams: 250, batch: 48 }],
+          'Hearth Assam, 250 g, batch 048',
+          figures('above ten')
+        ),
+        call(
+          'batchLabel',
+          [{ blend: 'Morning Keemun', grams: 125, batch: 206 }],
+          'Morning Keemun, 125 g, batch 206',
+          figures('already three figures long')
+        )
+      ]
+    })
+  },
+
+  'whole-order'(t) {
+    const customer = { name: 'Juniper Vale', email: 'juniper@example.com' }
+    return judge(t, {
+      file: FILE,
+      task: 5,
+      after: [1, 2],
+      results: ['orderSummary'],
+      named: [
+        ['Order', 'Customer'],
+        ['Order', 'Line'],
+        ['orderSummary', 'Order']
+      ],
+      ...types('whole-order'),
+      messages: {
+        uses: 'Check makes an Order from a customer and a list of lines, and the compiler refuses it. Compare the properties of Order with the call under the function: which one holds a list?'
+      },
+      cases: [
+        call(
+          'orderSummary',
+          [
+            {
+              id: 'OK-3307',
+              customer,
+              lines: [
+                { blend: 'Frost Sencha', tins: 4, gramsPerTin: 50 },
+                { blend: 'Smoky Lapsang', tins: 2, gramsPerTin: 250 },
+                { blend: 'Hearth Assam', tins: 1, gramsPerTin: 125 }
+              ]
+            }
+          ],
+          'OK-3307 for Juniper Vale: 7 tins, 825 g',
+          'The summary counts the tins of every line, and the grams of every tin. A line with four tins adds four tins, and the grams of all four.'
+        ),
+        call(
+          'orderSummary',
+          [
+            {
+              id: 'OK-3308',
+              customer: { ...customer, phone: '01632 960771' },
+              lines: [{ blend: 'Smoky Lapsang', tins: 1, gramsPerTin: 250 }]
+            }
+          ],
+          'OK-3308 for Juniper Vale: 1 tin, 250 g',
+          'This order holds a single tin. Look at the word after the number.'
+        ),
+        call(
+          'orderSummary',
+          [{ id: 'OK-3309', customer, lines: [] }],
+          'OK-3309 for Juniper Vale: 0 tins, 0 g',
+          'This order has no lines yet. It still gets a summary: look at what your totals start from, and at the word after the number.'
         )
       ]
     })

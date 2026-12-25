@@ -2,7 +2,8 @@
   "scene": {
     "nodes": [
       { "id": "customer", "label": "Customer", "kind": "story" },
-      { "id": "form", "label": "Form fields", "kind": "data" },
+      { "id": "form", "label": "Order form", "kind": "data" },
+      { "id": "book", "label": "Stock book", "kind": "data" },
       { "id": "file", "label": "order-form.ts", "kind": "file", "mine": true },
       { "id": "compiler", "label": "Compiler", "kind": "story" },
       { "id": "bryn", "label": "Bryn", "kind": "story" }
@@ -10,38 +11,40 @@
     "edges": [
       { "from": "customer", "to": "form", "label": "typed in" },
       { "from": "form", "to": "file", "label": "text" },
+      { "from": "book", "to": "file", "label": "text" },
       { "from": "file", "to": "compiler", "label": "types" },
-      { "from": "file", "to": "bryn", "label": "what to pack" }
+      { "from": "file", "to": "bryn", "label": "real values" }
     ],
-    "note": "Every field of the form arrives as text. You give each value an honest type, so the compiler can tell a count from a word before Bryn packs the order."
+    "note": "Everything people type in arrives as text. You turn it into values with honest types, so Bryn gets counts that count."
   },
   "tasks": {
-    "tin": {
+    "tin-facts": {
       "steps": [
         {
           "active": ["file"],
           "value": {
             "kind": "map",
-            "label": "a tin",
+            "label": "a new tin",
             "entries": [
-              { "key": "blendName", "value": "text" },
-              { "key": "gramsInTin", "value": "a number" },
+              { "key": "blend", "value": "text" },
+              { "key": "grams", "value": "a number" },
+              { "key": "pence", "value": "a number" },
               { "key": "caffeineFree", "value": "true or false" }
             ]
           },
-          "note": "A tin of tea has a name, a weight and an answer to whether it has caffeine."
+          "note": "A new tea is on the counter, and four facts about it go into the code."
         },
         {
           "active": ["file", "file->compiler", "compiler"],
-          "note": "The compiler has already worked out a type for each. You write the same types down, so they are part of the code."
+          "note": "Each fact is written with its type, and the compiler compares the two."
         },
         {
           "active": ["compiler"],
-          "note": "From then on, the compiler refuses any use of a value as something it is not."
+          "note": "From then on it refuses a weight used as text, or a name used as a number."
         }
       ]
     },
-    "grams": {
+    "form-grams": {
       "steps": [
         {
           "active": ["customer", "customer->form", "form"],
@@ -53,68 +56,99 @@
               { "key": "formGramsPerTin", "value": "text" }
             ]
           },
-          "note": "The customer types how many tins they want, and the form sends it on as text."
+          "note": "A customer types how many tins they want, and the form sends it on as text."
         },
         {
-          "active": ["form", "form->file", "file", "file->compiler", "compiler"],
-          "note": "The compiler refuses to multiply text, and says which side of the sum is not a number."
-        },
-        {
-          "active": ["file"],
-          "value": {
-            "kind": "map",
-            "label": "what Task 2 makes",
-            "entries": [
-              { "key": "tins", "value": "number" },
-              { "key": "gramsPerTin", "value": "number" },
-              { "key": "orderGrams", "value": "number" }
-            ]
-          },
-          "note": "Turned into numbers first, the two fields multiply into the grams in the order."
+          "active": ["form->file", "file", "file->compiler", "compiler"],
+          "note": "The compiler refuses to multiply text, even text that looks like a number."
         },
         {
           "active": ["file", "file->bryn", "bryn"],
-          "note": "Bryn reads how much tea the order holds."
+          "note": "Made into numbers first, the two give the weight Bryn has to pack."
         }
       ]
     },
-    "gift": {
-      "steps": [
-        {
-          "active": ["customer", "customer->form", "form"],
-          "note": "The customer answers whether the order is a gift, and the form sends the word they picked."
-        },
-        {
-          "active": ["form", "form->file", "file", "file->compiler", "compiler"],
-          "note": "The answer is promised to be true or false, and a word is neither, so the compiler refuses it."
-        },
-        {
-          "active": ["file", "file->bryn", "bryn"],
-          "note": "Asked as a question about the word, the answer becomes true or false, and Bryn knows whether to wrap it."
-        }
-      ]
-    },
-    "delivery": {
+    "price-text": {
       "steps": [
         {
           "active": ["file"],
           "value": {
             "kind": "map",
-            "label": "what is added",
-            "entries": [
-              { "key": "shelfTins", "value": "number" },
-              { "key": "deliveredTins", "value": "text" }
-            ]
+            "label": "what goes in",
+            "entries": [{ "key": "teaPence", "value": "a number of pence" }]
           },
-          "note": "The stock book counts the tins on the shelf, and the delivery note was typed in as text."
+          "note": "The shop counts its money in whole pence."
         },
         {
           "active": ["file", "file->compiler", "compiler"],
-          "note": "Adding a number to text glues them together, which is allowed, so the compiler says nothing until it knows the result must be a number."
+          "note": "The price for the customer is a text, so a plain number is refused."
+        },
+        {
+          "active": ["file"],
+          "value": {
+            "kind": "map",
+            "label": "what comes out",
+            "entries": [{ "key": "priceText", "value": "text" }]
+          },
+          "note": "The pence become pounds, written the way every price tag in the shop is."
+        }
+      ]
+    },
+    "free-shipping": {
+      "steps": [
+        {
+          "active": ["customer", "customer->form", "form"],
+          "value": {
+            "kind": "map",
+            "label": "what the form sends",
+            "entries": [
+              { "key": "formTins", "value": "text" },
+              { "key": "formZone", "value": "text" }
+            ]
+          },
+          "note": "The form says how many tins to send, and to which zone."
+        },
+        {
+          "active": ["form->file", "file"],
+          "note": "Two questions are asked about them: is it the right zone, and are there enough tins?"
         },
         {
           "active": ["file", "file->bryn", "bryn"],
-          "note": "With the delivery turned into a number before it is added, Bryn sees how many tins are really on the shelf."
+          "value": {
+            "kind": "map",
+            "label": "what comes out",
+            "entries": [{ "key": "freeShipping", "value": "true or false" }]
+          },
+          "note": "One answer comes out, and Bryn knows whether to charge for the parcel."
+        }
+      ]
+    },
+    "shelf-count": {
+      "steps": [
+        {
+          "active": ["book"],
+          "value": {
+            "kind": "map",
+            "label": "what Bryn typed in",
+            "entries": [
+              { "key": "stockTins", "value": "text" },
+              { "key": "deliveredTins", "value": "text, may be empty" },
+              { "key": "soldTins", "value": "text" }
+            ]
+          },
+          "note": "The stock book holds three counts, and all of them were typed in as text."
+        },
+        {
+          "active": ["book->file", "file"],
+          "note": "Added as they are, two texts are glued together, and the shop owns thousands of tins."
+        },
+        {
+          "active": ["file", "file->compiler", "compiler"],
+          "note": "The type says the count is a number, so a count that is still text is refused."
+        },
+        {
+          "active": ["file", "file->bryn", "bryn"],
+          "note": "Bryn reads a count that matches the shelf, also on a day without a delivery."
         }
       ]
     }

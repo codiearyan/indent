@@ -2,41 +2,41 @@
   "stations": [
     {
       "title": "Bryn",
-      "say": "Why was a local parcel charged more?",
+      "say": "Why did two streets away cost that?",
       "note": "Someone typed Local."
     },
     {
       "title": "Delivery code",
-      "text": "Lets any text through as a zone."
+      "text": "Takes any word at all for a zone."
     },
     {
       "title": "Your types",
       "file": "delivery.ts",
       "mine": true,
-      "gap": "Any word is let through",
+      "gap": "Any word gets through",
       "tasks": [
-        "Old and new refs",
-        "Exactly three zones",
-        "Only real statuses",
-        "Three ways to deliver"
+        "Refs of both kinds",
+        "The fee for a zone",
+        "Move an order along",
+        "How a parcel goes"
       ]
     },
     {
       "title": "Courier",
-      "text": "Charges by the zone the code gives it."
+      "text": "Charges by whatever zone it is told."
     }
   ],
   "ticket": {
     "label": "OK-1042",
-    "wrong": "abroad price",
-    "why": "Any text",
+    "wrong": "Europe fee",
+    "why": "Any word",
     "right": "local fee"
   },
   "captions": [
-    "Bryn asks why a local parcel from Oakhollow was charged as if it went abroad.",
-    "Someone typed Local with a capital, and the code took it as a zone it did not know.",
-    "You write types that allow a few kinds of value, and exactly those.",
+    "Bryn asks why a parcel for two streets away was charged as if it went to Europe.",
+    "Someone typed Local with a capital, and the code let the word through.",
+    "You write types that allow the few values the shop uses, and nothing else.",
     "Now a zone with a capital is refused before the parcel goes out.",
-    "Zones, statuses and deliveries only take the words the shop really uses."
+    "Refs, zones, statuses and deliveries can only be what the shop really uses."
   ]
 }

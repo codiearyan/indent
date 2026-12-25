@@ -2,40 +2,51 @@
   "stations": [
     {
       "title": "Bryn",
-      "say": "How many tins in OK-1043?",
-      "note": "The code will not say."
+      "say": "How many tins are in OK-1043?",
+      "note": "The order is right there."
     },
     {
-      "title": "List helpers",
-      "text": "Work on any list, and forget its type."
+      "title": "List code",
+      "text": "Takes any list, and forgets what was in it."
     },
     {
-      "title": "Your code",
+      "title": "Your functions",
       "file": "lists.ts",
       "mine": true,
-      "gap": "Hands back an unknown",
-      "tasks": ["Keep the first's type", "Find by id", "A result of any kind", "Drop a needless T"]
+      "gap": "Everything comes out unknown",
+      "tasks": [
+        "Take the first",
+        "Find it by its id",
+        "Say if it worked",
+        "Find the highest"
+      ]
     },
     {
-      "title": "Today's orders",
+      "title": "Packing table",
       "rows": [
-        ["OK-1042", "tins counted"],
-        ["OK-1043", "tins counted"]
+        [
+          "OK-1042",
+          "still an order"
+        ],
+        [
+          "OK-1043",
+          "still an order"
+        ]
       ],
       "mark": 1
     }
   ],
   "ticket": {
     "label": "OK-1043",
-    "wrong": "a guess",
+    "wrong": "unknown",
     "why": "Type lost",
-    "right": "tins read"
+    "right": "an order"
   },
   "captions": [
-    "Bryn asks how many tins are in order OK-1043 at Oakhollow.",
-    "The helper found the order, and handed it back with its type forgotten.",
-    "You write helpers with a type parameter, so what comes out keeps its type.",
-    "Now the order comes back as an order, and Bryn reads its tins.",
-    "Every list helper hands back the type it was given, and none has a needless T."
+    "Bryn at Oakhollow asks how many tins are in order OK-1043.",
+    "The old code finds the order, but the compiler no longer knows it is one.",
+    "You write functions that work for any list and keep the type of what is in it.",
+    "Now an order goes in and an order comes out, and Bryn reads its tins.",
+    "One set of functions works for blends, orders and customers alike."
   ]
 }

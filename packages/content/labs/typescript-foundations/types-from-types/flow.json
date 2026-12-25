@@ -1,8 +1,18 @@
 {
   "scene": {
     "nodes": [
-      { "id": "tin", "label": "A tin", "kind": "data" },
-      { "id": "cell", "label": "cell()", "kind": "function", "mine": true, "fn": "cell" },
+      {
+        "id": "tin",
+        "label": "The type of a tin",
+        "kind": "data"
+      },
+      {
+        "id": "cell",
+        "label": "cell()",
+        "kind": "function",
+        "mine": true,
+        "fn": "cell"
+      },
       {
         "id": "size",
         "label": "tinsOfSize()",
@@ -10,143 +20,435 @@
         "mine": true,
         "fn": "tinsOfSize"
       },
-      { "id": "update", "label": "updateTin()", "kind": "function", "mine": true },
-      { "id": "parts", "label": "withId()", "kind": "function", "mine": true, "fn": "withId" },
-      { "id": "imogen", "label": "Imogen's stock sheet", "kind": "story" }
+      {
+        "id": "update",
+        "label": "updateTin()",
+        "kind": "function",
+        "mine": true,
+        "fn": "updateTin"
+      },
+      {
+        "id": "add",
+        "label": "addTin()",
+        "kind": "function",
+        "mine": true,
+        "fn": "addTin"
+      },
+      {
+        "id": "label",
+        "label": "shelfLabel()",
+        "kind": "function",
+        "mine": true,
+        "fn": "shelfLabel"
+      },
+      {
+        "id": "stock",
+        "label": "stockBySize()",
+        "kind": "function",
+        "mine": true,
+        "fn": "stockBySize"
+      }
     ],
     "edges": [
-      { "from": "tin", "to": "cell", "label": "its names" },
-      { "from": "tin", "to": "size", "label": "its sizes" },
-      { "from": "tin", "to": "update", "label": "any part" },
-      { "from": "tin", "to": "parts", "label": "all but id" },
-      { "from": "cell", "to": "imogen", "label": "columns" },
-      { "from": "size", "to": "imogen", "label": "tins" },
-      { "from": "update", "to": "imogen", "label": "a new tin" },
-      { "from": "parts", "to": "imogen", "label": "a new tin" }
+      {
+        "from": "tin",
+        "to": "cell",
+        "label": "names"
+      },
+      {
+        "from": "tin",
+        "to": "size",
+        "label": "sizes"
+      },
+      {
+        "from": "tin",
+        "to": "update",
+        "label": "any part"
+      },
+      {
+        "from": "tin",
+        "to": "add",
+        "label": "all but the id"
+      },
+      {
+        "from": "tin",
+        "to": "label",
+        "label": "two parts"
+      },
+      {
+        "from": "tin",
+        "to": "stock",
+        "label": "every size"
+      }
     ],
-    "note": "Every type around a tin is made from Tin, so a change to Tin reaches all of them at once."
+    "note": "Every type around a tin is made from the tin itself, so a change to it reaches the whole catalogue at once."
   },
   "tasks": {
-    "fields": {
+    "tin-field": {
       "trace": {
         "file": "src/catalogue.ts",
         "call": "cell",
         "args": [
-          { "id": "T-01", "blend": "Hearth Assam", "size": 125, "pence": 650, "stock": 14 },
+          {
+            "id": "T-1",
+            "blend": "Hearth Assam",
+            "size": 125,
+            "pence": 650,
+            "stock": 14
+          },
           "blend"
         ]
       },
       "steps": [
         {
-          "active": ["tin", "tin->cell"],
+          "active": [
+            "tin",
+            "tin->cell"
+          ],
           "value": {
             "kind": "map",
             "label": "what goes in",
             "entries": [
-              { "key": "tin", "value": "a Tin" },
-              { "key": "field", "value": "the name of one of its properties" }
+              {
+                "key": "tin",
+                "value": "a tin"
+              },
+              {
+                "key": "field",
+                "value": "the name of a property"
+              }
             ]
           },
-          "note": "Imogen's stock sheet asks for the blend of the Hearth Assam tin."
+          "note": "A column of Imogen's stock sheet asks for the blend of the Hearth Assam tin."
         },
         {
-          "active": ["cell"],
-          "note": "Only a name the tin really has is let in, and the list of names comes from the tin itself."
+          "active": [
+            "cell"
+          ],
+          "note": "Only a name the tin really has is let in, and the names come from the tin itself."
         },
         {
-          "active": ["cell", "cell->imogen", "imogen"],
+          "active": [
+            "cell"
+          ],
           "value": {
             "kind": "map",
             "label": "what comes back",
-            "entries": [{ "key": "cell", "value": "text" }]
+            "entries": [
+              {
+                "key": "cell",
+                "value": "text"
+              }
+            ]
           },
-          "note": "The column gets the blend as text."
+          "note": "The column gets its value as text, whatever kind of value the tin keeps there."
         }
       ]
     },
-    "size": {
+    "tins-of-size": {
       "trace": {
         "file": "src/catalogue.ts",
         "call": "tinsOfSize",
         "args": [
           [
-            { "id": "T-01", "blend": "Hearth Assam", "size": 125, "pence": 650, "stock": 14 },
-            { "id": "T-02", "blend": "Frost Sencha", "size": 50, "pence": 720, "stock": 4 },
-            { "id": "T-03", "blend": "Ember Oolong", "size": 50, "pence": 890, "stock": 7 }
+            {
+              "id": "T-1",
+              "blend": "Hearth Assam",
+              "size": 125,
+              "pence": 650,
+              "stock": 14
+            },
+            {
+              "id": "T-2",
+              "blend": "Frost Sencha",
+              "size": 50,
+              "pence": 720,
+              "stock": 4
+            },
+            {
+              "id": "T-3",
+              "blend": "Ember Oolong",
+              "size": 50,
+              "pence": 890,
+              "stock": 0
+            }
           ],
           50
         ]
       },
       "steps": [
         {
-          "active": ["tin", "tin->size"],
+          "active": [
+            "tin",
+            "tin->size"
+          ],
           "value": {
             "kind": "map",
             "label": "what goes in",
             "entries": [
-              { "key": "tins", "value": "a list of Tin" },
-              { "key": "size", "value": "a size a tin can have" }
+              {
+                "key": "tins",
+                "value": "a list of tins"
+              },
+              {
+                "key": "size",
+                "value": "a size a tin can have"
+              }
             ]
           },
           "note": "Imogen asks for the 50 g tins on the shelf."
         },
         {
-          "active": ["size"],
-          "note": "The sizes it takes are read from Tin, so a size the shop does not sell is refused before it runs."
+          "active": [
+            "size"
+          ],
+          "note": "The sizes are read from the tin, so a size the shop does not sell is refused before anyone looks for it."
         },
         {
-          "active": ["size", "size->imogen", "imogen"],
-          "note": "The sheet lists the tins of that size."
+          "active": [
+            "size"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "tins",
+                "value": "a list of tins"
+              }
+            ]
+          },
+          "note": "She gets the tins of that size that she can still sell."
         }
       ]
     },
-    "update": {
+    "update-tin": {
+      "trace": {
+        "file": "src/catalogue.ts",
+        "call": "updateTin",
+        "args": [
+          {
+            "id": "T-2",
+            "blend": "Frost Sencha",
+            "size": 50,
+            "pence": 720,
+            "stock": 4
+          },
+          {
+            "pence": 690
+          }
+        ]
+      },
       "steps": [
         {
-          "active": ["tin", "tin->update"],
+          "active": [
+            "tin",
+            "tin->update"
+          ],
           "value": {
             "kind": "map",
             "label": "what goes in",
             "entries": [
-              { "key": "tin", "value": "a Tin" },
-              { "key": "changes", "value": "any properties of a tin" }
+              {
+                "key": "tin",
+                "value": "a whole tin"
+              },
+              {
+                "key": "changes",
+                "value": "some of its properties"
+              }
             ]
           },
-          "note": "Bryn counts nine tins of Frost Sencha, so only its stock changes."
+          "note": "Frost Sencha gets a new price, and nothing else about it changes."
         },
         {
-          "active": ["update"],
-          "note": "Every property of a tin may be changed, none has to be, and each keeps its type."
+          "active": [
+            "update"
+          ],
+          "note": "Any property may be among the changes and none has to be, but each keeps the type it has on a tin."
         },
         {
-          "active": ["update", "update->imogen", "imogen"],
-          "note": "The sheet gets a new tin with the new stock, and the old one is left as it was."
+          "active": [
+            "update"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "tin",
+                "value": "a new tin"
+              }
+            ]
+          },
+          "note": "A new tin with the changes made comes back, and the old one is still as it was."
         }
       ]
     },
-    "parts": {
+    "new-tin": {
       "trace": {
         "file": "src/catalogue.ts",
-        "call": "withId",
-        "args": [{ "blend": "Smoky Lapsang", "size": 250, "pence": 1150, "stock": 6 }, "T-07"]
+        "call": "addTin",
+        "args": [
+          [
+            {
+              "id": "T-1",
+              "blend": "Hearth Assam",
+              "size": 125,
+              "pence": 650,
+              "stock": 14
+            },
+            {
+              "id": "T-2",
+              "blend": "Frost Sencha",
+              "size": 50,
+              "pence": 720,
+              "stock": 4
+            },
+            {
+              "id": "T-3",
+              "blend": "Ember Oolong",
+              "size": 50,
+              "pence": 890,
+              "stock": 0
+            }
+          ],
+          {
+            "blend": "Smoky Lapsang",
+            "size": 250,
+            "pence": 1150,
+            "stock": 6
+          }
+        ]
       },
       "steps": [
         {
-          "active": ["tin", "tin->parts"],
+          "active": [
+            "tin",
+            "tin->add"
+          ],
           "value": {
             "kind": "map",
             "label": "what the form sends",
-            "entries": [{ "key": "new tin", "value": "everything a tin has but its id" }]
+            "entries": [
+              {
+                "key": "blend",
+                "value": "text"
+              },
+              {
+                "key": "size",
+                "value": "a size a tin can have"
+              },
+              {
+                "key": "pence",
+                "value": "number"
+              },
+              {
+                "key": "stock",
+                "value": "number"
+              }
+            ]
           },
-          "note": "The stock form sends a new tin of Smoky Lapsang, without an id yet."
+          "note": "The stock form sends a Smoky Lapsang, which has everything a tin has except an id."
         },
         {
-          "active": ["parts"],
-          "note": "The tin gets its id, and becomes a whole tin."
+          "active": [
+            "add"
+          ],
+          "note": "The new tin gets its id from its place in the list, and joins the others in a new list."
         },
         {
-          "active": ["parts", "parts->imogen", "imogen"],
-          "note": "The new tin joins the sheet, and its label needs only the blend and the size."
+          "active": [
+            "tin",
+            "tin->label"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what a label needs",
+            "entries": [
+              {
+                "key": "blend",
+                "value": "text"
+              },
+              {
+                "key": "size",
+                "value": "a size a tin can have"
+              }
+            ]
+          },
+          "note": "The label for its shelf needs two parts of a tin, and asks for no more."
+        }
+      ]
+    },
+    "stock-by-size": {
+      "trace": {
+        "file": "src/catalogue.ts",
+        "call": "stockBySize",
+        "args": [
+          [
+            {
+              "id": "T-1",
+              "blend": "Hearth Assam",
+              "size": 125,
+              "pence": 650,
+              "stock": 14
+            },
+            {
+              "id": "T-2",
+              "blend": "Frost Sencha",
+              "size": 50,
+              "pence": 720,
+              "stock": 4
+            },
+            {
+              "id": "T-3",
+              "blend": "Ember Oolong",
+              "size": 50,
+              "pence": 890,
+              "stock": 0
+            }
+          ]
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "tin",
+            "tin->stock"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "tins",
+                "value": "a list of tins"
+              }
+            ]
+          },
+          "note": "Imogen wants to know how much of each size is left."
+        },
+        {
+          "active": [
+            "stock"
+          ],
+          "note": "Every size starts on the list with nothing, and each tin adds its stock to its own size."
+        },
+        {
+          "active": [
+            "stock"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "each size",
+                "value": "number of tins"
+              }
+            ]
+          },
+          "note": "Every size has a number, so a size with no tins shows up instead of going missing."
         }
       ]
     }

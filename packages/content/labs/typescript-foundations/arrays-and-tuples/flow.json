@@ -2,8 +2,8 @@
   "scene": {
     "nodes": [
       {
-        "id": "shelves",
-        "label": "Shelves",
+        "id": "desk",
+        "label": "Picking desk",
         "kind": "story"
       },
       {
@@ -14,10 +14,11 @@
         "fn": "parcelGrams"
       },
       {
-        "id": "picklist",
-        "label": "Picking list",
-        "kind": "data",
-        "mine": true
+        "id": "heavy",
+        "label": "heavyTins()",
+        "kind": "function",
+        "mine": true,
+        "fn": "heavyTins"
       },
       {
         "id": "code",
@@ -30,7 +31,15 @@
         "id": "lines",
         "label": "orderLines()",
         "kind": "function",
-        "mine": true
+        "mine": true,
+        "fn": "orderLines"
+      },
+      {
+        "id": "range",
+        "label": "weightRange()",
+        "kind": "function",
+        "mine": true,
+        "fn": "weightRange"
       },
       {
         "id": "bryn",
@@ -40,35 +49,60 @@
     ],
     "edges": [
       {
-        "from": "shelves",
-        "to": "code",
-        "label": "product code"
-      },
-      {
-        "from": "shelves",
+        "from": "desk",
         "to": "parcel",
         "label": "tin weights"
       },
       {
-        "from": "picklist",
-        "to": "bryn",
-        "label": "order ids"
+        "from": "desk",
+        "to": "heavy",
+        "label": "weights, limit"
       },
       {
-        "from": "lines",
-        "to": "bryn",
-        "label": "lines to pack"
+        "from": "desk",
+        "to": "code",
+        "label": "product code"
+      },
+      {
+        "from": "desk",
+        "to": "lines",
+        "label": "order pairs"
+      },
+      {
+        "from": "desk",
+        "to": "range",
+        "label": "tin weights"
       },
       {
         "from": "parcel",
         "to": "bryn",
-        "label": "parcel weight"
+        "label": "total"
+      },
+      {
+        "from": "heavy",
+        "to": "bryn",
+        "label": "heavy tins"
+      },
+      {
+        "from": "code",
+        "to": "bryn",
+        "label": "blend, grams"
+      },
+      {
+        "from": "lines",
+        "to": "bryn",
+        "label": "labels"
+      },
+      {
+        "from": "range",
+        "to": "bryn",
+        "label": "two weights"
       }
     ],
-    "note": "Every list at the picking desk says what it holds, and a product code becomes a pair with a type for each place."
+    "note": "Every list on the picking desk says what it holds, and every pair says what each place holds."
   },
   "tasks": {
-    "parcel": {
+    "parcel-grams": {
       "trace": {
         "file": "src/picking.ts",
         "call": "parcelGrams",
@@ -83,8 +117,8 @@
       "steps": [
         {
           "active": [
-            "shelves",
-            "shelves->parcel"
+            "desk",
+            "desk->parcel"
           ],
           "value": {
             "kind": "array",
@@ -95,13 +129,13 @@
               50
             ]
           },
-          "note": "Bryn puts three tins in a parcel, and each tin has a weight in grams."
+          "note": "Bryn puts three tins in a parcel, and each has a weight in grams."
         },
         {
           "active": [
             "parcel"
           ],
-          "note": "The parameter is a list of numbers, so a weight written as text cannot get in."
+          "note": "The parameter is a list of numbers, so a weight that is still text is refused."
         },
         {
           "active": [
@@ -114,45 +148,77 @@
             "label": "what comes back",
             "entries": [
               {
-                "key": "weight",
+                "key": "parcel",
+                "value": "number of grams"
+              }
+            ]
+          },
+          "note": "One weight for the whole parcel goes back to Bryn."
+        }
+      ]
+    },
+    "heavy-tins": {
+      "trace": {
+        "file": "src/picking.ts",
+        "call": "heavyTins",
+        "args": [
+          [
+            125,
+            250,
+            500
+          ],
+          200
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "desk",
+            "desk->heavy"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "tinGrams",
+                "value": "list of numbers"
+              },
+              {
+                "key": "limit",
                 "value": "number"
               }
             ]
           },
-          "note": "The weights add up to one number for the parcel's label."
-        }
-      ]
-    },
-    "picklist": {
-      "steps": [
-        {
-          "active": [
-            "picklist"
-          ],
-          "value": {
-            "kind": "array",
-            "label": "at the start",
-            "values": []
-          },
-          "note": "The picking list starts the morning empty, with nothing for the compiler to work a type out from."
+          "note": "The desk hands over a list of weights and a limit."
         },
         {
           "active": [
-            "picklist"
+            "heavy"
           ],
-          "note": "With no type written, the compiler lets nothing into it, and says so when an order id is added."
+          "note": "Each weight is compared with the limit, and only the heavier ones stay."
         },
         {
           "active": [
-            "picklist",
-            "picklist->bryn",
+            "heavy",
+            "heavy->bryn",
             "bryn"
           ],
-          "note": "Once the list says it holds order ids, the orders go in and Bryn knows what to pick."
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "heavy tins",
+                "value": "list of numbers"
+              }
+            ]
+          },
+          "note": "Bryn gets a list again, with only the tins to wrap twice."
         }
       ]
     },
-    "code": {
+    "split-code": {
       "trace": {
         "file": "src/picking.ts",
         "call": "splitCode",
@@ -163,46 +229,84 @@
       "steps": [
         {
           "active": [
-            "shelves",
-            "shelves->code",
-            "code"
-          ],
-          "note": "Each tin on the shelf has a product code, a blend code and its grams joined by a dash."
-        },
-        {
-          "active": [
-            "code"
+            "desk",
+            "desk->code"
           ],
           "value": {
-            "kind": "array",
-            "label": "what comes back",
-            "values": [
-              "blend code",
-              "grams"
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "code",
+                "value": "text"
+              }
             ]
           },
-          "note": "The code comes back in two places, and the compiler should know the first is text and the second a number."
+          "note": "A product code comes off the shelf label as one piece of text."
         },
         {
           "active": [
             "code"
           ],
-          "note": "As a pair with a type for each place, the grams can be added up and the code can be read as text."
+          "note": "The code is cut at the dash, and the grams stop being text."
+        },
+        {
+          "active": [
+            "code",
+            "code->bryn",
+            "bryn"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "the pair",
+            "entries": [
+              {
+                "key": "first place",
+                "value": "text"
+              },
+              {
+                "key": "second place",
+                "value": "number"
+              }
+            ]
+          },
+          "note": "Bryn gets a pair, and the type says what each place holds."
         }
       ]
     },
-    "lines": {
+    "order-lines": {
+      "trace": {
+        "file": "src/picking.ts",
+        "call": "orderLines",
+        "args": [
+          [
+            [
+              "Hearth Assam",
+              2
+            ],
+            [
+              "Frost Sencha",
+              0
+            ],
+            [
+              "Morning Keemun",
+              1
+            ]
+          ]
+        ]
+      },
       "steps": [
         {
           "active": [
-            "lines"
+            "desk",
+            "desk->lines"
           ],
           "value": {
             "kind": "grid",
-            "label": "the lines of an order",
-            "rowLabels": [
-              "line 1",
-              "line 2"
+            "label": "order lines",
+            "colLabels": [
+              "blend",
+              "tins"
             ],
             "cells": [
               [
@@ -210,18 +314,22 @@
                 2
               ],
               [
+                "Frost Sencha",
+                0
+              ],
+              [
                 "Morning Keemun",
                 1
               ]
             ]
           },
-          "note": "An order is a list of lines, and each line is a blend and a number of tins."
+          "note": "An order arrives as a list of pairs, each a blend and a number of tins."
         },
         {
           "active": [
             "lines"
           ],
-          "note": "Each pair turns into one line of text, in the same order."
+          "note": "A blend nobody wants any more is left out. The others become text, one pair at a time."
         },
         {
           "active": [
@@ -229,7 +337,76 @@
             "lines->bryn",
             "bryn"
           ],
-          "note": "Bryn gets a list of text to pack from, and the compiler refuses a line with its parts swapped."
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "labels",
+                "value": "list of text"
+              }
+            ]
+          },
+          "note": "Bryn reads a list of labels and packs from the top."
+        }
+      ]
+    },
+    "lightest-heaviest": {
+      "trace": {
+        "file": "src/picking.ts",
+        "call": "weightRange",
+        "args": [
+          [
+            125,
+            500,
+            50
+          ]
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "desk",
+            "desk->range"
+          ],
+          "value": {
+            "kind": "array",
+            "label": "tin weights",
+            "values": [
+              125,
+              500,
+              50
+            ]
+          },
+          "note": "Bryn wants to know how far apart the weights on the desk are."
+        },
+        {
+          "active": [
+            "range"
+          ],
+          "note": "The function looks at every weight. A list with nothing in it needs an answer of its own."
+        },
+        {
+          "active": [
+            "range",
+            "range->bryn",
+            "bryn"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "the pair",
+            "entries": [
+              {
+                "key": "first place",
+                "value": "lightest"
+              },
+              {
+                "key": "second place",
+                "value": "heaviest"
+              }
+            ]
+          },
+          "note": "A pair comes back, always with exactly two weights."
         }
       ]
     }

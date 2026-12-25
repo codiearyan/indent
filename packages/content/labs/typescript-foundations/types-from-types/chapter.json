@@ -1,27 +1,29 @@
 {
   "id": "types-from-types",
   "title": "Types that follow other types",
-  "files": ["src/catalogue.ts"],
+  "files": [
+    "src/catalogue.ts"
+  ],
   "terminal": {
-    "description": "A shell in your workspace. `node src/catalogue.ts` runs the catalogue, and `npm run types` checks its types.",
+    "description": "A shell in your workspace. `npm run types` lists what is still missing, and `node src/catalogue.ts` runs the catalogue.",
     "suggestedCommand": "npm run types"
   },
   "tasks": [
     {
-      "id": "fields",
-      "title": "Name the properties of a tin",
+      "id": "tin-field",
+      "title": "Read any property of a tin",
       "file": "src/catalogue.ts",
-      "description": "Under `// Task 1` in `src/catalogue.ts`, `cell` gives one property of a tin as text. Rafe typed `field` as `string`, and the compiler refuses the body. Write a type alias called `TinField`, with `export` in front, for the names of the properties of `Tin`, made from `Tin` itself. Then use it as the type of `field`. Leave the body as it is.\n\nCheck refuses `any` and `as` in your lines, and reads them for the word `type` in front of `TinField` and for `TinField` on `field`. It compiles code of its own: every property name of a tin must be a `TinField`, while a name a tin does not have, or any text at all, must be refused. Then it adds a property to `Tin` in its own copy, and expects `TinField` to take in its name. It calls `cell` with tins of its own.",
+      "description": "Write a type `TinField` for the name of any property of `Tin`. Then write `cell(tin, field)`, which gives back that property as text, for a column of Imogen's stock sheet.\n\n```ts\ncell(assam, 'blend') // 'Hearth Assam'\ncell(assam, 'size')  // '125'\n```\n\nCheck tries other tins and properties, refuses names a tin does not have, and adds a property to its own `Tin` to see whether `TinField` follows.",
       "nextSteps": [
-        "Run `npm run types` and read the error on the body of `cell` to the end.",
-        "Read the lesson's part on the names of the properties.",
-        "Write `TinField` above `cell`, made from `Tin`, and use it as the type of `field`.",
-        "Run both commands."
+        "Write `export type TinField` under the Task 1 comment, made from `Tin`.",
+        "Give `cell` its two parameters and the type of its result.",
+        "Read the property with square brackets, and turn it into text.",
+        "Run `npm run types`: the errors for Task 1 should be gone."
       ],
       "hints": [
-        "The error says a `string` cannot be used to read from a `Tin`: any text could be passed, and most text names no property. `field` should only allow the names a tin has.",
-        "Writing the names out by hand as a union works today, and stops working the day `Tin` gets a property. There is a word that gives the names of the properties of a type, and follows it.",
-        "`export type TinField = keyof Tin`, then `field: TinField` in the first line of `cell`."
+        "`string` as the type of `field` is too wide: most text is not the name of a property of a tin.",
+        "One word in front of a type gives you a union of its property names. Some properties are numbers, and the result has to be text every time.",
+        "The type is `export type TinField = keyof Tin`. In the function, `tin[field]` is the value to turn into text."
       ],
       "docs": [
         {
@@ -36,20 +38,20 @@
       "points": 10
     },
     {
-      "id": "size",
-      "title": "Read the type of one property",
+      "id": "tins-of-size",
+      "title": "Find the tins of one size",
       "file": "src/catalogue.ts",
-      "description": "Under `// Task 2`, `tinsOfSize` gives the tins of one size. Rafe typed `size` as `number`, so a call with a size the shop does not sell compiles and finds nothing. Write a type alias called `Size`, with `export` in front, for the type of the `size` property of `Tin`, read from `Tin` itself. Then use it as the type of `size`. Leave the body as it is.\n\nCheck refuses `any` and `as` in your lines, and reads them for the word `type` in front of `Size` and for `Size` on `size`. It compiles code of its own: every size a tin can have must be a `Size`, while a size the shop does not sell, or text, must be refused. Then it gives `Tin` a new size in its own copy, and expects `Size` to take it in. It calls `tinsOfSize` with tins of its own.",
+      "description": "Write a type `Size` for the sizes a tin can have, read from `Tin`. Then write `tinsOfSize(tins, size)`. It gives back the tins of that size, leaving out any with no stock.\n\n```ts\ntinsOfSize(shelf, 50) // only Frost Sencha: Ember Oolong is out of stock\n```\n\nCheck tries a size with no tins, refuses a size the shop does not sell, and adds a size to its own `Tin` to see whether `Size` follows.",
       "nextSteps": [
-        "Look at the `size` property of `Tin`: what values does its type allow?",
-        "Read the lesson's part on reading the type of one property.",
-        "Write `Size` above `tinsOfSize`, read from `Tin`, and use it as the type of `size`.",
-        "Run both commands."
+        "Look at the `size` property of `Tin`: which numbers does it allow?",
+        "Write `Size` by reading that property's type, not by copying the numbers.",
+        "Give `tinsOfSize` its types. What kind of list comes back?",
+        "Keep a tin when two things are true, and run both commands."
       ],
       "hints": [
-        "`number` allows 300, and every other number. The type of `size` in `Tin` allows only three, and that is the type this parameter should have.",
-        "Square brackets after a type, with the name of a property in quotes, give the type of that property. It changes when the property's type changes.",
-        "`export type Size = Tin['size']`, then `size: Size` in the first line of `tinsOfSize`."
+        "`number` would let a call ask for 300 g, find nothing and say nothing. The type of `size` in `Tin` is narrower than that.",
+        "Square brackets after a type, with a property name in quotes, give the type of that property. For the body, a list has a method that keeps the items a test says yes to.",
+        "The type is `export type Size = Tin['size']`. The test in the body has the shape `tin.size === size && ...`, with the question about the stock in place of the dots."
       ],
       "docs": [
         {
@@ -57,8 +59,8 @@
           "url": "https://www.typescriptlang.org/docs/handbook/2/indexed-access-types.html"
         },
         {
-          "title": "Literal types",
-          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#literal-types"
+          "title": "Array.prototype.filter()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/filter"
         }
       ],
       "videos": [
@@ -70,20 +72,20 @@
       "points": 10
     },
     {
-      "id": "update",
-      "title": "Write a function that changes a tin",
+      "id": "update-tin",
+      "title": "Change a tin",
       "file": "src/catalogue.ts",
-      "description": "Under `// Task 3`, write a function called `updateTin`, with `export` in front, from the word `function` to its closing brace. It takes a tin and the changes to make to it: any of the properties of a tin, each with its own type, and none of them required. It gives back a new tin with the changes made, and leaves the tin it was given as it was. Make the type of the changes from `Tin`, so it follows `Tin`, and write every type. Then take away the `//` in front of the lines at the end, to see it run.\n\nCheck refuses `any` and `as` in your lines, and reads `updateTin` for its result type. It compiles code of its own: changes to one property, to a few and to none must compile, while a change of the wrong type, to a property a tin does not have, or to a size the shop does not sell must be refused. Then it adds a property and a size to `Tin` in its own copy, and expects the changes to take them in. It calls `updateTin` with tins of its own, and checks the tin it passed is left as it was.",
+      "description": "Write `updateTin(tin, changes)`. The changes hold any of the properties of a tin, and none of them is required. It gives back a new tin with the changes made, and leaves the tin it was given alone.\n\n```ts\nupdateTin(sencha, { pence: 690 }) // Frost Sencha as before, now at 690\n```\n\nCheck tries one change, several and none, a tin that sells out, and changes to properties and sizes that do not exist.",
       "nextSteps": [
-        "Write the first line: the name, a tin, the changes and the result type.",
-        "Read the lesson's part on a type with every property optional, and use it for the changes.",
-        "Give back a new object with the properties of the tin and then the changes.",
-        "Take away the `//` in front of the last lines, and run both commands."
+        "Write the first parameter and the result: both are a `Tin`.",
+        "Find the type in the lesson that makes every property optional, and use it for the changes.",
+        "Give back a new object: the tin first, then the changes over it.",
+        "Run both commands. Is the price the only thing that changed?"
       ],
       "hints": [
-        "`Tin` as the type of the changes asks for every property, so `{ stock: 9 }` is refused. A copy of `Tin` with a question mark on every property works until `Tin` changes.",
-        "There is a type that takes a type and makes every one of its properties optional, keeping their types. In an object, `...` copies properties, and a later one wins.",
-        "`export function updateTin(tin: Tin, changes: Partial<Tin>): Tin {` with `return { ...tin, ...changes }` inside."
+        "`Tin` as the type of the changes asks for all five properties at once, so `{ pence: 690 }` is refused.",
+        "`Partial` makes every property optional and keeps its type. In an object, spread copies properties, and a later one wins over an earlier one.",
+        "It starts `export function updateTin(tin: Tin, changes: Partial<Tin>): Tin {`, and the body is one new object with two spreads."
       ],
       "docs": [
         {
@@ -98,29 +100,57 @@
       "points": 10
     },
     {
-      "id": "parts",
-      "title": "Make some of a tin, or all but one",
+      "id": "new-tin",
+      "title": "Add a tin and label it",
       "file": "src/catalogue.ts",
-      "description": "Under `// Task 4`, Rafe copied `Tin` by hand twice more. A `NewTin` is what the stock form sends: everything a tin has but its `id`, which `withId` gives it. A `ShelfLabel` has only the `blend` and the `size`, all a label needs. Write both again, made from `Tin`, so they follow it. Keep their names, with `export` in front, and leave the functions as they are.\n\nCheck refuses `any` and `as` in your lines, and reads them for the word `type` in front of both names. It compiles code of its own: a new tin without an id, a label and a whole tin passed as a label must compile, while a new tin with an id or without its stock, and a label without a blend, with a price or with a size the shop does not sell must be refused. Then it adds a property and a size to `Tin` in its own copy: a `NewTin` must take in both, and a `ShelfLabel` only the size. It calls both functions with values of its own.",
+      "description": "Write two types made from `Tin`, each with a function.\n\n- `NewTin` is a tin without its `id`. `addTin(tins, newTin)` gives back a new list with that tin at the end. Its id is `T-` and its place in the list.\n- `ShelfLabel` is only the `blend` and the `size`. `shelfLabel(label)` gives them as text.\n\n```ts\naddTin(threeTins, lapsang) // the fourth tin gets the id 'T-4'\nshelfLabel({ blend: 'Smoky Lapsang', size: 250 }) // 'Smoky Lapsang, 250 g'\n```\n\nCheck tries an empty list, and changes its own `Tin` to see whether both types follow.",
       "nextSteps": [
-        "Read the lesson's part on keeping some properties, or all but some.",
-        "Ask, for each type: is it a few properties of a tin, or all of them but a few?",
-        "Write each again from `Tin`, naming only the properties that decide it.",
-        "Run both commands."
+        "Ask for each type: is it a few properties of a tin, or all of them but one?",
+        "Write both types from `Tin`, naming only what decides it.",
+        "In `addTin`, make a new list: the old tins, then the new one with its id.",
+        "Write `shelfLabel`, then run both commands."
       ],
       "hints": [
-        "Both copies are right today. Check adds a property to `Tin`: a new tin from the form has it too, while a label still has only two. A copy written by hand does neither.",
-        "One type keeps only the properties you name, and another keeps all of them but the ones you name. The names go in quotes, joined by `|` when there are more than one.",
-        "`export type NewTin = Omit<Tin, 'id'>` and `export type ShelfLabel = Pick<Tin, 'blend' | 'size'>`."
+        "Both types could be copied from `Tin` by hand. Only one of them should grow when a tin gets a new property.",
+        "`Omit` names what is left out, `Pick` names what is kept. The place of the new tin in the list is one more than the number of tins already there.",
+        "The types are `Omit<Tin, 'id'>` and `Pick<Tin, 'blend' | 'size'>`. The new tin has the shape `{ ...newTin, id: ... }`, with a template literal for the id."
       ],
       "docs": [
         {
-          "title": "Pick<Type, Keys>",
-          "url": "https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys"
-        },
-        {
           "title": "Omit<Type, Keys>",
           "url": "https://www.typescriptlang.org/docs/handbook/utility-types.html#omittype-keys"
+        },
+        {
+          "title": "Pick<Type, Keys>",
+          "url": "https://www.typescriptlang.org/docs/handbook/utility-types.html#picktype-keys"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "stock-by-size",
+      "title": "Add up the stock of every size",
+      "file": "src/catalogue.ts",
+      "description": "Write `stockBySize(tins)`. It adds up the stock of each size and gives back an object with every `Size` as a key, and 0 for a size with no tins. Use your `Size` from Task 2 for the type of the result.\n\n```ts\nstockBySize(shelf) // { 50: 4, 125: 14, 250: 0 }\n```\n\nCheck tries two tins of the same size and an empty list, and adds a size to its own `Tin` to see whether the result follows.",
+      "nextSteps": [
+        "Write the result type: a number for every `Size`.",
+        "Start with an object that has every size at 0.",
+        "Go through the tins and add the stock of each to its size.",
+        "Run both commands, then take one size out of your object and read what the compiler says."
+      ],
+      "hints": [
+        "Starting from `{}` is refused, and that is useful: a size nobody stocks would be missing from the answer.",
+        "`Record` takes the keys first, then the type of each value. With every size at 0 from the start, each tin only has to add its stock to the right key.",
+        "The object is `const stock: Record<Size, number> = { ... }`, with every size at 0. In a loop, `stock[tin.size]` is the number to add to."
+      ],
+      "docs": [
+        {
+          "title": "Record<Keys, Type>",
+          "url": "https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type"
+        },
+        {
+          "title": "for...of",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...of"
         }
       ],
       "points": 10

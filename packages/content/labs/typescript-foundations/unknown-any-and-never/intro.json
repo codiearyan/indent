@@ -2,40 +2,40 @@
   "stations": [
     {
       "title": "Imogen",
-      "say": "Why did the cafe get 31 tins?",
-      "note": "They asked for four."
+      "say": "Why does this slip say NaN tins?",
+      "note": "Bryn asks what a NaN weighs."
     },
     {
       "title": "Cafe till",
-      "text": "Sends values the code never checks."
+      "text": "Sends whatever somebody typed into it."
     },
     {
-      "title": "Your code",
+      "title": "Your functions",
       "file": "cafe.ts",
       "mine": true,
-      "gap": "Takes whatever arrives as any",
-      "tasks": ["Take out any", "Tins of any kind", "Check a whole order", "Stop on the unknown"]
+      "gap": "Everything is believed",
+      "tasks": ["Read the tins", "Check one order", "Read the list", "Stop on a stranger"]
     },
     {
       "title": "Packing table",
       "rows": [
-        ["Mill Street", "4 tins"],
-        ["Ember Oolong", "checked"]
+        ["Ember Oolong", "2 tins"],
+        ["A few tins", "left out"]
       ],
-      "mark": 0
+      "mark": 1
     }
   ],
   "ticket": {
-    "label": "Mill Street",
-    "wrong": "31 tins",
+    "label": "A few tins",
+    "wrong": "NaN tins",
     "why": "Unchecked",
-    "right": "4 tins"
+    "right": "left out"
   },
   "captions": [
-    "Imogen asks why the cafe on Mill Street was sent thirty-one tins.",
-    "The till sent the tins as text, and the code used them without a check.",
-    "You give each value from outside an honest type and check it before use.",
-    "Now the cafe's order comes through as the four tins they asked for.",
-    "What arrives from the till is checked, and a status nobody handled stops the code."
+    "The cafe on Mill Street sends its orders to Oakhollow, and one asks for a few tins.",
+    "Nobody checked what came in, so the slip was printed for NaN tins.",
+    "You write functions that find out what a value is before anybody believes it.",
+    "Now an order that makes no sense is left out, and the real ones go through.",
+    "Whatever the till sends, only what was checked reaches the packing table."
   ]
 }

@@ -1,34 +1,52 @@
 {
   "stations": [
-    { "title": "Imogen", "say": "Why is the label code broken now?", "note": "Nobody touched it." },
-    { "title": "Order code", "text": "Writes an order line out in every function." },
+    {
+      "title": "Imogen",
+      "say": "Which one is the real order line?",
+      "note": "Rafe wrote it out four times."
+    },
+    {
+      "title": "Order code",
+      "text": "Four copies of one shape. One says teh."
+    },
     {
       "title": "Your types",
       "file": "orders.ts",
       "mine": true,
-      "gap": "Each copy drifts apart",
+      "gap": "No shape has a name",
       "tasks": [
         "Name an order line",
-        "A customer interface",
-        "An address inside",
-        "Batch tins on tins"
+        "Ring or email",
+        "Address a parcel",
+        "Batches and orders"
       ]
     },
     {
       "title": "Packing table",
       "rows": [
-        ["Hearth Assam x3", "line"],
-        ["OK-1042", "parcel"]
+        [
+          "Hearth Assam",
+          "3 tins"
+        ],
+        [
+          "Morning Keemun",
+          "1 tin"
+        ]
       ],
       "mark": 0
     }
   ],
-  "ticket": { "label": "Order line", "wrong": "two shapes", "why": "Copies", "right": "one shape" },
+  "ticket": {
+    "label": "Order line",
+    "wrong": "four shapes",
+    "why": "Copies",
+    "right": "one shape"
+  },
   "captions": [
-    "Imogen asks why a function at Oakhollow broke when nobody changed it.",
-    "The order line was written out twice, and only one copy got the grams per tin.",
-    "You give each shape a name, and every function uses the name.",
-    "Now the order line is written once, and both functions see the same shape.",
-    "The shop's shapes have names, so a change reaches every place that uses them."
+    "Imogen at Oakhollow finds the shape of an order line written down four times.",
+    "No two copies agree, so nobody can say what an order line really has.",
+    "You give each shape a name, then write the functions that use it.",
+    "Now an order line is written once, and every function sees the same one.",
+    "The shop's shapes have names, and a new one can be built on an old one."
   ]
 }

@@ -1,27 +1,30 @@
 {
   "id": "strict-settings",
   "title": "Make the compiler strict",
-  "files": ["tsconfig.json", "src/stock.ts"],
+  "files": [
+    "tsconfig.json",
+    "src/stock.ts"
+  ],
   "terminal": {
-    "description": "A shell in your workspace. `node src/stock.ts` runs the stock count, and `npm run types` checks it with the settings in `tsconfig.json`.",
+    "description": "A shell in your workspace. `npm run types` checks the stock count with the settings in `tsconfig.json`, and `node src/stock.ts` runs it.",
     "suggestedCommand": "npm run types"
   },
   "tasks": [
     {
-      "id": "params",
-      "title": "Switch on noImplicitAny",
+      "id": "no-implicit-any",
+      "title": "Work out what to order",
       "file": "src/stock.ts",
-      "description": "In `tsconfig.json`, switch `noImplicitAny` on. Then, under `// Task 1` in `src/stock.ts`, write the type of every parameter the compiler now asks for, and fix what it finds once they have types, so `tinsToOrder` gives how many tins it takes to bring a shelf up to the number given. Task 3 switches on the rest of `strict`.\n\nCheck reads your `tsconfig.json` the way the compiler does, and wants `noImplicitAny` on. It compiles your lines with your `tsconfig.json`, and with settings of its own that have `noImplicitAny` on: both must accept them. It refuses `any`, `as` and comments that start with `@ts-` in your lines. It compiles code of its own: passing a shelf and a number must compile, while text for the number, a blend for a shelf, or text for `shelfLine` must be refused. It calls both functions with shelves of its own.",
+      "description": "Switch `noImplicitAny` on in `tsconfig.json`. Then write `tinsToOrder(shelf, target)`. It gives back how many tins it takes to bring the shelf up to the target, and 0 when the shelf has enough.\n\n```ts\ntinsToOrder(sencha, 12) // 9, because the shelf has 3\n```\n\nCheck tries an empty shelf and one that is too full, and reads your `tsconfig.json`.",
       "nextSteps": [
-        "Read the lesson's parts on `tsconfig.json` and on `noImplicitAny`.",
-        "Add `noImplicitAny` to `compilerOptions`, and run `npm run types`.",
-        "Write the type of each parameter it names.",
-        "Run `npm run types` again: once the parameters have types, it finds one more thing."
+        "First write the function without any types, and run `npm run types`. It has nothing to say about Task 1.",
+        "Add `noImplicitAny` to `compilerOptions`, and run it again.",
+        "Write the types it asks for, and the type of the result.",
+        "Run `node src/stock.ts`."
       ],
       "hints": [
-        "A setting goes inside `compilerOptions`, as a name in double quotes, a colon and `true`, with a comma between it and the next one. `Unknown compiler option` means the name is spelt differently from the real one.",
-        "`Parameter 'shelf' implicitly has an 'any' type` asks you to say what `shelf` is. There is a type for a shelf at the top of the file. Once it is there, the compiler can check the body against it.",
-        "`\"noImplicitAny\": true` in `tsconfig.json`, then `tinsToOrder(shelf: Shelf, target: number)` and `shelfLine(shelf: Shelf)`, and `shelf.tins` where the body read a property a shelf does not have."
+        "A setting is a name in double quotes, a colon and `true`, inside `compilerOptions`. A comma goes between it and the one before.",
+        "The type of a shelf is at the top of the file. Take the tins that are there off the target, and think about what a full shelf gives.",
+        "The setting is `\"noImplicitAny\": true`. In the body, `Math.max(0, ...)` keeps the answer from going under 0."
       ],
       "docs": [
         {
@@ -33,23 +36,29 @@
           "url": "https://www.typescriptlang.org/docs/handbook/tsconfig-json.html"
         }
       ],
+      "videos": [
+        {
+          "title": "The settings of a tsconfig.json",
+          "url": "https://www.youtube.com/watch?v=eJXVEju3XLM"
+        }
+      ],
       "points": 10
     },
     {
-      "id": "nulls",
-      "title": "Switch on strictNullChecks",
+      "id": "strict-nulls",
+      "title": "Write a note for a low shelf",
       "file": "src/stock.ts",
-      "description": "In `tsconfig.json`, switch `strictNullChecks` on. Then, under `// Task 2` in `src/stock.ts`, fix what the compiler finds: `tinsOf` gives `0` for a blend that has no shelf, and `reorderNote` keeps giving `undefined` for a shelf that is not low, with a result type that says so.\n\nCheck reads your `tsconfig.json` the way the compiler does, and wants `strictNullChecks` on. It compiles your lines with your `tsconfig.json`, and with settings of its own that have `strictNullChecks` and `noImplicitAny` on: both must accept them. It refuses `any`, `as`, `!` after a value and comments that start with `@ts-` in your lines. It compiles code of its own that uses what `reorderNote` gives as text that is always there: that must be refused. It calls both functions with shelves of its own, and a blend without a shelf.",
+      "description": "Switch `strictNullChecks` on. Then write `reorderNote(shelves, blend)`, which looks up the shelf of one blend.\n\n| The shelf | The note |\n| --- | --- |\n| has fewer tins than its `reorderAt` | `'Reorder Frost Sencha'` |\n| has enough tins | `undefined` |\n| is not there | `'No shelf for Smoky Lapsang'` |\n\nCheck tries all three, and a shelf with exactly as many tins as its `reorderAt`.",
       "nextSteps": [
-        "Read the lesson's part on `strictNullChecks`.",
-        "Add `strictNullChecks` to `compilerOptions`, and run `npm run types`.",
-        "In `tinsOf`, check the shelf before reading from it.",
-        "In `reorderNote`, say in the result type what the function really gives back."
+        "Add `strictNullChecks` to `compilerOptions`.",
+        "Find the shelf with that blend, and run `npm run types` when you read its tins.",
+        "Deal with a shelf that is not there, then with a low one.",
+        "Read your result type again: is it always text?"
       ],
       "hints": [
-        "`'shelf' is possibly 'undefined'` means `find` may find nothing. The code reads `tins` from it anyway, and that is the error Node stopped with.",
-        "Check the value the way you learned in the issue on narrowing, and give back `0` in the branch where there is no shelf. For `reorderNote`, the result type can be a union.",
-        "`if (shelf === undefined) return 0` before `return shelf.tins`, and `): string | undefined {` on `reorderNote`."
+        "`find` gives back a shelf, or `undefined` when it finds none. With the setting on, the compiler wants to know which it is.",
+        "Check for the missing shelf first and return its note. After that, the compiler knows the shelf is there. A function that may give back `undefined` has to say so in its result type.",
+        "The result type is `string | undefined`, and the first check is `if (shelf === undefined) return ...`."
       ],
       "docs": [
         {
@@ -57,32 +66,32 @@
           "url": "https://www.typescriptlang.org/tsconfig/#strictNullChecks"
         },
         {
-          "title": "Truthiness narrowing",
-          "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#truthiness-narrowing"
+          "title": "Array.prototype.find()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/find"
         }
       ],
       "points": 10
     },
     {
-      "id": "strict",
-      "title": "Switch on all of strict",
+      "id": "all-of-strict",
+      "title": "Read a count from the scanner",
       "file": "src/stock.ts",
-      "description": "In `tsconfig.json`, switch `strict` on, so every check it turns on is on. Then, under `// Task 3` in `src/stock.ts`, fix what the compiler finds, so that for text it cannot read, `countLine` still gives `'Could not read the count: '` and the message of the error `JSON.parse` throws.\n\nCheck reads your `tsconfig.json` the way the compiler does, and wants every check of `strict` on. It compiles your lines with your `tsconfig.json`, and with settings of its own that have `strict` on: both must accept them. It refuses `any`, `as` and comments that start with `@ts-` in your lines. It calls `countLine` with text of its own, some it can read and some it cannot.",
+      "description": "Switch `strict` on. Then write `countLine(text)`, which turns the JSON text of the shelf scanner into a line. When `JSON.parse` throws, the line has the message of the error.\n\n```ts\ncountLine('{\"blend\":\"Hearth Assam\",\"tins\":12}') // 'Hearth Assam: 12 tins'\ncountLine('{\"blend\":')\n// 'Could not read the count: Unexpected end of JSON input'\n```\n\nCheck tries counts it can read and text it cannot.",
       "nextSteps": [
-        "Read the lesson's parts on what `strict` turns on and on a value that was thrown.",
-        "Set `strict` to `true` in `tsconfig.json`, and run `npm run types`.",
-        "Find out what `error` is before reading its message.",
-        "Run both commands."
+        "Change `strict` to `true` in `tsconfig.json`.",
+        "Write the `try` part first: parse the text and give back the line.",
+        "In `catch`, try to read the message, and run `npm run types`.",
+        "Find out what was thrown before you read from it."
       ],
       "hints": [
-        "`'error' is of type 'unknown'` comes from one of the checks `strict` turns on: anything can be thrown, not only an `Error`, so the compiler will not let you read `message` without looking first.",
-        "`instanceof Error` narrows a value to an `Error`, the way `typeof` narrowed to a number. For a thrown value that is not an Error, any text will do.",
-        "`\"strict\": true` in `tsconfig.json`, then `const reason = error instanceof Error ? error.message : String(error)` and that `reason` in the line."
+        "`'error' is of type 'unknown'` comes from one of the checks in `strict`. Anything can be thrown, so the compiler wants you to look first.",
+        "`instanceof Error` narrows a value to an error, and an error has a `message`. Something that is not an error can still be turned into text.",
+        "In the `catch`, `const reason = error instanceof Error ? error.message : String(error)` gives you text either way."
       ],
       "docs": [
         {
-          "title": "strict",
-          "url": "https://www.typescriptlang.org/tsconfig/#strict"
+          "title": "useUnknownInCatchVariables",
+          "url": "https://www.typescriptlang.org/tsconfig/#useUnknownInCatchVariables"
         },
         {
           "title": "instanceof narrowing",
@@ -93,29 +102,23 @@
           "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch"
         }
       ],
-      "videos": [
-        {
-          "title": "The settings of a tsconfig.json",
-          "url": "https://www.youtube.com/watch?v=eJXVEju3XLM"
-        }
-      ],
       "points": 10
     },
     {
-      "id": "index",
-      "title": "Switch on noUncheckedIndexedAccess",
+      "id": "unchecked-index",
+      "title": "Find the next shelf to count",
       "file": "src/stock.ts",
-      "description": "In `tsconfig.json`, switch `noUncheckedIndexedAccess` on, beside `strict`. Then, under `// Task 4` in `src/stock.ts`, fix what the compiler finds: when no shelf is below its reorder point, `firstToReorder` gives `'Nothing to reorder'`.\n\nCheck reads your `tsconfig.json` the way the compiler does, and wants `noUncheckedIndexedAccess` and `strictNullChecks` on. It compiles your lines with your `tsconfig.json`, and with settings of its own that have `strict` and `noUncheckedIndexedAccess` on: both must accept them. It refuses `any`, `as`, `!` after a value and comments that start with `@ts-` in your lines. It calls `firstToReorder` with shelves of its own, none of them low in some.",
+      "description": "Switch `noUncheckedIndexedAccess` on, next to `strict`. Then write `nextToCount(blends, last)`. Bryn counts one blend a day, in the order of the list, and after the last blend starts again with the first. A blend that is not on the list is followed by the first one too. An empty list gives `'Nothing to count'`.\n\n```ts\nnextToCount(['Frost Sencha', 'Hearth Assam'], 'Hearth Assam') // 'Frost Sencha'\n```\n\nCheck tries the middle and the end of a list, a blend that is not on it, and an empty list.",
       "nextSteps": [
-        "Read the lesson's part on `noUncheckedIndexedAccess`.",
-        "Add it to `compilerOptions`, and run `npm run types`.",
-        "Put the first item in a name of its own, and check it before reading its blend.",
-        "Run both commands."
+        "Add `noUncheckedIndexedAccess` to `compilerOptions`.",
+        "Find the place of the last blend, and read the item after it.",
+        "Run `npm run types`: what does it say that item may be?",
+        "Deal with the end of the list, then with a list that has nothing in it."
       ],
       "hints": [
-        "`Object is possibly 'undefined'` points at `low[0]`: with this setting, an item read from a list may not be there, and here it is not when no shelf is low.",
-        "Checking `low.length` first does not help: the compiler does not connect the length with the item. Read the item into a `const`, and check that.",
-        "`const first = low[0]`, then `if (first === undefined) return 'Nothing to reorder'` and `return first.blend`."
+        "`indexOf` gives the place of an item, and -1 when it is not there. What do you get when you add one to that?",
+        "With the setting on, `blends[i]` may be `undefined`. Checking the length does not convince the compiler. Read the item into a `const` and check that.",
+        "The item is `const next = blends[blends.indexOf(last) + 1]`. When it is `undefined`, `blends[0]` is the next to try, and that one may be missing too."
       ],
       "docs": [
         {
@@ -123,8 +126,12 @@
           "url": "https://www.typescriptlang.org/tsconfig/#noUncheckedIndexedAccess"
         },
         {
-          "title": "Optional chaining",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Optional_chaining"
+          "title": "Nullish coalescing (??)",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing"
+        },
+        {
+          "title": "Array.prototype.indexOf()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/indexOf"
         }
       ],
       "videos": [

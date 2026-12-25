@@ -2,126 +2,119 @@ import { call, judge } from '../../grading.mjs'
 
 const FILE = 'src/catalogue.ts'
 const RUNNER = 'grader/run.mjs'
-// Tin with a property added and a size more, written in place of the shared Tin.
+// Tin with a property and a size more, written in place of the shared Tin.
 const GROWN =
   'export type Tin = { id: string; blend: string; size: 50 | 125 | 250 | 500; pence: number; stock: number; origin: string }'
 
-const keemun = { id: 'T-31', blend: 'Morning Keemun', size: 250, pence: 990, stock: 3 }
-const nilgiri = { id: 'T-32', blend: 'Nilgiri Frost', size: 50, pence: 450, stock: 0 }
-const yunnan = { id: 'T-33', blend: 'Golden Yunnan', size: 250, pence: 1080, stock: 11 }
+const keemun = { id: 'T-1', blend: 'Morning Keemun', size: 250, pence: 990, stock: 3 }
+const nilgiri = { id: 'T-2', blend: 'Nilgiri Frost', size: 50, pence: 450, stock: 0 }
+const yunnan = { id: 'T-3', blend: 'Golden Yunnan', size: 250, pence: 1080, stock: 11 }
+const darjeeling = { id: 'T-4', blend: 'First Darjeeling', size: 125, pence: 870, stock: 5 }
+
+const types = (task) => ({
+  uses: `grader/types/${task}.uses.ts`,
+  misuse: `grader/types/${task}.misuse.ts`
+})
+const follow = (task, name, message, misuse = false) => ({
+  type: 'Tin',
+  with: GROWN,
+  uses: `grader/types/${task}.follow.uses.ts`,
+  ...(misuse ? { misuse: `grader/types/${task}.follow.misuse.ts` } : {}),
+  name,
+  message
+})
 
 export const checks = {
-  fields(t) {
+  'tin-field'(t) {
     return judge(t, {
       file: FILE,
       task: 1,
-      declared: { TinField: 'type' },
-      named: [['cell', 'TinField']],
-      uses: 'grader/types/fields.uses.ts',
-      misuse: 'grader/types/fields.misuse.ts',
-      messages: {
-        uses: "Check's own code uses the name of every property of a tin as a TinField, and the compiler refuses one of them. TinField should allow each property name of Tin, and nothing else. The output says which use.",
-        misuse:
-          "Check's own code uses a name that is not a property of a tin as a TinField, and the compiler lets it through. TinField should be only the names of the properties of Tin. The output says which use."
-      },
-      follow: {
-        type: 'Tin',
-        with: GROWN,
-        uses: 'grader/types/fields.follow.uses.ts',
-        name: 'TinField follows Tin',
-        message:
-          'Check added a property, origin, to Tin in its own copy, and TinField did not take in its name. Names written out by hand stay as they were when Tin changes. Make TinField from Tin itself, as the lesson shows.'
-      },
+      results: ['cell'],
+      ...types('tin-field'),
+      follow: follow(
+        'tin-field',
+        'TinField follows Tin',
+        'Check gave its own Tin one more property, and TinField does not know its name. A list of names written by hand stays as it was. Make TinField from Tin itself.'
+      ),
       cases: [
+        call('cell', [keemun, 'blend'], 'Morning Keemun', 'cell should give back the property it is asked for.'),
         call(
           'cell',
-          [keemun, 'blend'],
-          'Morning Keemun',
-          'cell should give the property it is asked for, as text. Leave its body as it is.'
+          [yunnan, 'pence'],
+          '1080',
+          'cell should give back the property it is asked for, and always as text, also when the tin holds a number.'
         ),
         call(
           'cell',
           [nilgiri, 'stock'],
           '0',
-          'cell should give the property it is asked for, as text. Leave its body as it is.'
+          'This tin is out of stock, and its cell should say so with the number, as text. Look at what your code does with a 0.'
         )
       ]
     })
   },
 
-  size(t) {
+  'tins-of-size'(t) {
     return judge(t, {
       file: FILE,
       task: 2,
-      declared: { Size: 'type' },
-      named: [['tinsOfSize', 'Size']],
-      uses: 'grader/types/size.uses.ts',
-      misuse: 'grader/types/size.misuse.ts',
-      messages: {
-        uses: "Check's own code uses every size a tin can have as a Size, and the compiler refuses one of them. Size should be the type of the size property of Tin. The output says which use.",
-        misuse:
-          "Check's own code uses a size the shop does not sell, or text, as a Size, and the compiler lets it through. Size should allow only the sizes a tin can have. The output says which use."
-      },
-      follow: {
-        type: 'Tin',
-        with: GROWN,
-        uses: 'grader/types/size.follow.uses.ts',
-        misuse: 'grader/types/size.follow.misuse.ts',
-        name: 'Size follows Tin',
-        message:
-          'Check gave Tin a new size, 500, in its own copy, and Size did not take it in. Sizes written out by hand stay as they were when Tin changes. Read Size from the size property of Tin, as the lesson shows.'
-      },
+      results: ['tinsOfSize'],
+      ...types('tins-of-size'),
+      follow: follow(
+        'tins-of-size',
+        'Size follows Tin',
+        'Check gave its own Tin one more size, and the new size is refused here. Sizes written by hand stay as they were. Read Size from the size property of Tin, and use it for the parameter.'
+      ),
       cases: [
         call(
           'tinsOfSize',
-          [[keemun, nilgiri, yunnan], 250],
+          [[keemun, darjeeling, yunnan], 250],
           [keemun, yunnan],
-          'tinsOfSize should give every tin of that size, in the same order. Leave its body as it is.'
+          'tinsOfSize should give back every tin of that size, whole, in the order of the list.'
         ),
         call(
           'tinsOfSize',
-          [[keemun, nilgiri], 125],
+          [[nilgiri, darjeeling], 50],
           [],
-          'tinsOfSize should give an empty list when no tin has that size. Leave its body as it is.'
+          'A tin of the right size with nothing in stock should be left out.'
+        ),
+        call(
+          'tinsOfSize',
+          [[keemun, yunnan], 125],
+          [],
+          'When no tin has that size, tinsOfSize should give back an empty list.'
         )
       ]
     })
   },
 
-  update(t) {
+  'update-tin'(t) {
     return judge(t, {
       file: FILE,
       task: 3,
       runner: RUNNER,
       results: ['updateTin'],
-      uses: 'grader/types/update.uses.ts',
-      misuse: 'grader/types/update.misuse.ts',
+      ...types('update-tin'),
       messages: {
-        uses: "Check's own code passes updateTin changes to one property, to a few, and to none, and the compiler refuses one of them. Every property of the changes should be there to use, and none required. The output says which use.",
-        misuse:
-          "Check's own code passes updateTin a change of the wrong type, or to a property a tin does not have, and the compiler lets it through. Each property of the changes should keep the type it has in Tin. The output says which use."
+        uses: 'Check passes updateTin one change, several and none, and the compiler refuses one of them. The output shows which. Every property of a tin may be changed, and none of them is required.'
       },
-      follow: {
-        type: 'Tin',
-        with: GROWN,
-        uses: 'grader/types/update.follow.uses.ts',
-        misuse: 'grader/types/update.follow.misuse.ts',
-        name: 'The changes follow Tin',
-        message:
-          'Check added a property, origin, and a size, 500, to Tin in its own copy, and the changes updateTin takes did not follow. Properties written out again by hand stay as they were when Tin changes. Make the type of the changes from Tin, as the lesson shows.'
-      },
+      follow: follow(
+        'update-tin',
+        'The changes follow Tin',
+        'Check gave its own Tin one more property and one more size, and updateTin refuses a change to them. A copy of the properties stays as it was. Make the type of the changes from Tin itself.'
+      ),
       cases: [
         call(
           'updateTin',
-          [keemun, { stock: 7 }],
-          { ...keemun, stock: 7 },
-          'updateTin should give back the tin with the changes made, and every other property as it was.'
+          [keemun, { pence: 1050 }],
+          { ...keemun, pence: 1050 },
+          'updateTin should give back a whole tin: the change made, and every other property as it was.'
         ),
         call(
           'updateTin',
-          [nilgiri, { pence: 500, blend: 'Nilgiri Dawn' }],
-          { ...nilgiri, pence: 500, blend: 'Nilgiri Dawn' },
-          'updateTin should make every change it is given, and keep the rest.'
+          [darjeeling, { blend: 'Second Darjeeling', size: 50, stock: 0 }],
+          { ...darjeeling, blend: 'Second Darjeeling', size: 50, stock: 0 },
+          'updateTin should make every change it is given. Look at the stock: a tin that sells out changes to 0, and that is a change like any other.'
         ),
         call(
           'updateTin',
@@ -130,51 +123,96 @@ export const checks = {
           'With no changes, updateTin should give back a tin just like the one it was given.'
         ),
         {
-          name: 'updateTin leaves the tin it was given as it was',
+          name: 'updateTin leaves the tin it was given alone',
           call: 'updateTin',
           run: 'keepsTin',
-          setup:
-            'const tin = { ..., pence: 990, stock: 8 }\nupdateTin(tin, { stock: 1, pence: 500 })\ntin is as it was',
+          setup: 'updateTin(tin, { stock: 1, pence: 500 }), then a look at tin',
           expected: true,
-          hint: 'updateTin changed the tin it was given. Make a new object with the properties of the tin and then the changes, and give that back.'
+          hint: 'updateTin changed the tin it was given. The changes belong on a new object.'
         }
       ]
     })
   },
 
-  parts(t) {
+  'new-tin'(t) {
     return judge(t, {
       file: FILE,
       task: 4,
-      declared: { NewTin: 'type', ShelfLabel: 'type' },
-      uses: 'grader/types/parts.uses.ts',
-      misuse: 'grader/types/parts.misuse.ts',
-      messages: {
-        uses: "Check's own code makes a NewTin with everything but an id, and a ShelfLabel with the blend and the size, and the compiler refuses one of them. The output says which use.",
-        misuse:
-          "Check's own code makes a NewTin or a ShelfLabel with a property too many or too few, and the compiler lets it through. A NewTin is a tin without its id; a ShelfLabel is only the blend and the size. The output says which use."
-      },
-      follow: {
-        type: 'Tin',
-        with: GROWN,
-        uses: 'grader/types/parts.follow.uses.ts',
-        misuse: 'grader/types/parts.follow.misuse.ts',
-        name: 'NewTin and ShelfLabel follow Tin',
-        message:
-          'Check added a property, origin, and a size, 500, to Tin in its own copy, and NewTin or ShelfLabel did not follow. A NewTin is everything a tin has but its id, so it gains origin too; a ShelfLabel is only the blend and the size, so it does not. A copy written out by hand stays as it was, and so does a type that names the wrong side: the properties it keeps where it should name the ones it leaves out, or the other way round. Make each from Tin, naming the properties that decide it, as the lesson shows.'
-      },
+      runner: RUNNER,
+      results: ['addTin', 'shelfLabel'],
+      ...types('new-tin'),
+      follow: follow(
+        'new-tin',
+        'NewTin and ShelfLabel follow Tin',
+        'Check gave its own Tin one more property and one more size. A NewTin should then have both, because it is everything but the id, and a ShelfLabel only the size. The output shows which one did not follow. Make each from Tin, and ask for each: does it name what it keeps, or what it leaves out?',
+        true
+      ),
       cases: [
         call(
-          'withId',
-          [{ blend: 'Golden Yunnan', size: 250, pence: 1080, stock: 11 }, 'T-33'],
-          yunnan,
-          'withId should give back the tin with the id it was given. Leave its body as it is.'
+          'addTin',
+          [[keemun, nilgiri], { blend: 'Golden Yunnan', size: 250, pence: 1080, stock: 11 }],
+          [keemun, nilgiri, yunnan],
+          'addTin should give back every tin of the list and then the new one, whole. Compare the id with its place in the new list.'
         ),
+        call(
+          'addTin',
+          [[], { blend: 'Morning Keemun', size: 250, pence: 990, stock: 3 }],
+          [keemun],
+          'On an empty shelf, the new tin is the first one in the list, and its id should say so.'
+        ),
+        {
+          name: 'addTin leaves the list it was given alone',
+          call: 'addTin',
+          run: 'keepsList',
+          setup: 'addTin(tins, newTin), then a look at tins',
+          expected: true,
+          hint: 'addTin changed the list it was given. Build a new list and give that back.'
+        },
         call(
           'shelfLabel',
           [{ blend: 'Nilgiri Frost', size: 50 }],
           'Nilgiri Frost, 50 g',
-          'shelfLabel should give the blend and the size. Leave its body as it is.'
+          'shelfLabel should give the blend, a comma, a space and the size followed by a space and g.'
+        )
+      ]
+    })
+  },
+
+  'stock-by-size'(t) {
+    return judge(t, {
+      file: FILE,
+      task: 5,
+      after: [2],
+      results: ['stockBySize'],
+      ...types('stock-by-size'),
+      messages: {
+        uses: 'Check reads the stock of every size from what stockBySize gives back, and the compiler refuses one of them. Its result type should promise a number for each size a tin can have.',
+        misuse:
+          'Check uses stockBySize the wrong way, and the compiler lets it through. The output shows how. Its result type should have the sizes of a tin as its only keys, each with a number.'
+      },
+      follow: follow(
+        'stock-by-size',
+        'The result follows Size',
+        'Check gave its own Tin one more size, and the result type of stockBySize has no stock for it. Sizes written by hand stay as they were. Make the keys of the result from Size.'
+      ),
+      cases: [
+        call(
+          'stockBySize',
+          [[darjeeling, nilgiri, keemun]],
+          { 50: 0, 125: 5, 250: 3 },
+          'Each size should have the stock of its own tins, and only that.'
+        ),
+        call(
+          'stockBySize',
+          [[keemun, yunnan]],
+          { 50: 0, 125: 0, 250: 14 },
+          'Two tins here have the same size, so their stock goes together. The sizes with no tins should still be there, at 0.'
+        ),
+        call(
+          'stockBySize',
+          [[]],
+          { 50: 0, 125: 0, 250: 0 },
+          'With no tins at all, every size should still be there, at 0.'
         )
       ]
     })

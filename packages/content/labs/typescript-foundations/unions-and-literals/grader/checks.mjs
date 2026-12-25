@@ -2,95 +2,128 @@ import { call, judge } from '../../grading.mjs'
 
 const FILE = 'src/delivery.ts'
 
+const types = (task) => ({
+  uses: `grader/types/${task}.uses.ts`,
+  misuse: `grader/types/${task}.misuse.ts`
+})
+
 export const checks = {
-  refs(t) {
-    const hint =
-      "refLine should give 'order ' and the ref, as the starter wrote it. Leave its body as it was."
+  'ref-line'(t) {
     return judge(t, {
       file: FILE,
       task: 1,
       results: ['refLine'],
-      annotated: ['todaysRefs'],
-      uses: 'grader/types/refs.uses.ts',
-      misuse: 'grader/types/refs.misuse.ts',
+      ...types('ref-line'),
       messages: {
-        uses: "Check's own code passes refLine an old ref that is a number and a new one that is text, and adds both kinds to todaysRefs, and the compiler refuses one of them. The parameter and each entry of the list should take either kind.",
-        misuse:
-          "Check's own code passes something that is not a ref, or adds one to todaysRefs, and the compiler lets it through. A ref is a number or text, and nothing else."
+        uses: 'Check passes refLine a list of old refs, a list of new ones, and a list with both, and the compiler refuses one of them. The output shows which. Every entry of the list may be of either kind, so look at what your type allows for one entry, and at where its brackets are.'
       },
       cases: [
-        call('refLine', [1043], 'order 1043', hint),
-        call('refLine', ['OK-2210'], 'order OK-2210', hint)
+        call(
+          'refLine',
+          [['OK-2210', 1043, 'OK-2211']],
+          'To pack: OK-2210, 1043, OK-2211',
+          'refLine should give every ref in the order of the list, with a comma and a space between them. Compare the words in front with the example.'
+        ),
+        call(
+          'refLine',
+          [[880]],
+          'To pack: 880',
+          'A single ref has nothing before or after it, so no comma either.'
+        ),
+        call(
+          'refLine',
+          [[]],
+          'Nothing to pack',
+          'On this day the list is empty. The task says what refLine gives then.'
+        )
       ]
     })
   },
 
-  zone(t) {
-    const hint =
-      'zoneFee should give the fee the starter gave for each zone. Leave its body as it was.'
+  'zone-fee'(t) {
+    const hint = (what) => `Look at the fee for ${what}, and compare it with the task.`
     return judge(t, {
       file: FILE,
       task: 2,
+      results: ['zoneFee'],
       named: [['zoneFee', 'Zone']],
-      uses: 'grader/types/zone.uses.ts',
-      misuse: 'grader/types/zone.misuse.ts',
+      ...types('zone-fee'),
       messages: {
-        uses: "Check's own code uses each of the three zones, and the compiler refuses one of them. Compare the words in Zone with the task, letter by letter.",
+        uses: 'Check asks for the fee of each of the three zones, and the compiler refuses one of them. The output shows which. Compare the words in your Zone with the task, letter by letter.',
         misuse:
-          "Check's own code passes a zone the courier does not know, or any text at all, and the compiler lets it through. Zone should allow the three words of the task and nothing else."
+          'Check uses a zone the courier does not know, or grams that are not a number, and the compiler lets it through. The output says which use. Zone should allow the three words of the task and no other text.'
       },
-      cases: [call('zoneFee', ['europe'], 1200, hint), call('zoneFee', ['local'], 295, hint)]
+      cases: [
+        call('zoneFee', ['local', 640], 295, hint('a light parcel in the local zone')),
+        call('zoneFee', ['national', 640], 450, hint('a light parcel in the national zone')),
+        call('zoneFee', ['europe', 2000], 1200, hint('a parcel right on the limit')),
+        call('zoneFee', ['national', 2001], 750, hint('a parcel just over the limit')),
+        call('zoneFee', ['europe', 3400], 1500, hint('a heavy parcel to europe')),
+        call(
+          'zoneFee',
+          ['local', 3400],
+          295,
+          'This parcel is heavy and local. Who takes it, and what does the task say about the extra then?'
+        )
+      ]
     })
   },
 
-  status(t) {
-    const hint =
-      "nextStatus should give 'packed' after 'paid', 'sent' after 'packed', and 'sent' after 'sent'."
+  'next-status'(t) {
+    const hint = (from) => `Look at what nextStatus gives after '${from}', and compare it with the task.`
     return judge(t, {
       file: FILE,
       task: 3,
       results: ['nextStatus'],
       named: [['nextStatus', 'Status']],
-      uses: 'grader/types/status.uses.ts',
-      misuse: 'grader/types/status.misuse.ts',
+      ...types('next-status'),
       messages: {
-        uses: "Check's own code uses each of the three statuses, and uses what nextStatus gives back as one of them, and the compiler refuses it. Compare the words in Status with the task, and check that the result type says one of the three words, not any text.",
+        uses: 'Check uses each of the four statuses, and uses what nextStatus gives back as one of them, and the compiler refuses it. The output shows which use. Compare the words in Status with the task, and look at the result type: any text is too wide.',
         misuse:
-          "Check's own code passes a status the shop does not use, and the compiler lets it through. Status should allow the three words of the task and nothing else, and nextStatus should take a Status."
+          'Check uses a status the shop does not have, and the compiler lets it through. Status should allow the four words of the task and no other text. The output says which use.'
       },
-      cases: [
-        call('nextStatus', ['paid'], 'packed', hint),
-        call('nextStatus', ['packed'], 'sent', hint),
-        call('nextStatus', ['sent'], 'sent', hint)
-      ]
+      cases: ['paid', 'packed', 'sent', 'on hold'].map((from, i) =>
+        call('nextStatus', [from], ['packed', 'sent', 'sent', 'paid'][i], hint(from))
+      )
     })
   },
 
-  delivery(t) {
+  'delivery-type'(t) {
     return judge(t, {
       file: FILE,
       task: 4,
-      annotated: ['todaysDeliveries'],
-      named: [['todaysDeliveries', 'Delivery']],
-      uses: 'grader/types/delivery.uses.ts',
-      misuse: 'grader/types/delivery.misuse.ts',
+      results: ['deliveryFor'],
+      ...types('delivery-type'),
       messages: {
-        uses: "Check's own code makes a delivery of each kind, with what that kind needs, and reads its kind, and the compiler refuses one of them. Compare each shape in Delivery with the task: its kind and the one property it needs.",
+        uses: 'Check makes a delivery of each kind and reads the kind of what deliveryFor gives back, and the compiler refuses one of them. The output shows which. Compare each of your three shapes with the task: its kind, and the one property it needs.',
         misuse:
-          "Check's own code makes a delivery that is missing what its kind needs, has what another kind needs, or has a kind the shop does not use, and the compiler lets it through. Each shape should have its own exact kind, and only the property that kind needs."
+          'Check makes a delivery that no shape in the task allows, and the compiler lets it through. The output says which. Each kind has its own shape, with its own exact word and only the property that kind needs.'
       },
       cases: [
-        {
-          name: "Today's deliveries are right",
-          read: 'todaysDeliveries',
-          expected: [
-            { kind: 'post', address: '4 Mill Lane, Bramwell' },
-            { kind: 'locker', locker: 'L-17' },
-            { kind: 'collect' }
-          ],
-          setup: 'todaysDeliveries, after the lines of Task 4',
-          hint: 'todaysDeliveries should keep the same three parcels, in the same order, each with what its kind needs. Fix only the entry the compiler points at, and keep its locker number.'
-        }
+        call(
+          'deliveryFor',
+          ['12 Weir Road, Lowmarsh', ''],
+          { kind: 'post', address: '12 Weir Road, Lowmarsh' },
+          'Only the address is filled in here, so this parcel goes by post.'
+        ),
+        call(
+          'deliveryFor',
+          ['', 'L-04'],
+          { kind: 'locker', locker: 'L-04' },
+          'Only the locker is filled in here, so this parcel goes to that locker.'
+        ),
+        call(
+          'deliveryFor',
+          ['9 Tan Yard, Bramwell', 'L-23'],
+          { kind: 'locker', locker: 'L-23' },
+          'Both boxes are filled in here. The task says which one goes first.'
+        ),
+        call(
+          'deliveryFor',
+          ['', ''],
+          { kind: 'collect' },
+          'Nobody filled in a box here. The task says what that means, and that such a delivery has a kind and nothing else.'
+        )
       ]
     })
   }

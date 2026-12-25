@@ -1,52 +1,29 @@
 {
   "stations": [
+    { "title": "Bryn", "say": "Do we really have 4003 tins?", "note": "One of them is full of biscuits." },
+    { "title": "Order form", "text": "Sends every field as text, numbers too." },
     {
-      "title": "Bryn",
-      "say": "Do we really have 4012 tins?",
-      "note": "Bryn packs from the form."
-    },
-    {
-      "title": "Order form",
-      "text": "Sends every field as text, numbers too."
-    },
-    {
-      "title": "Your types",
+      "title": "Your values",
       "file": "order-form.ts",
       "mine": true,
       "gap": "Text used as if it were numbers",
-      "tasks": [
-        "Types of a tin",
-        "Grams from the form",
-        "A gift or not",
-        "Shelf after delivery"
-      ]
+      "tasks": ["Facts of a tin", "Grams and prices", "Free shipping or not", "Count the shelf"]
     },
     {
       "title": "Stock book",
       "rows": [
-        [
-          "Hearth Assam",
-          "on shelf"
-        ],
-        [
-          "Delivery note",
-          "typed in"
-        ]
+        ["Hearth Assam", "on shelf"],
+        ["Evening Rooibos", "new"]
       ],
       "mark": 0
     }
   ],
-  "ticket": {
-    "label": "Shelf",
-    "wrong": "4012 tins",
-    "why": "Glued text",
-    "right": "counted"
-  },
+  "ticket": { "label": "Shelf", "wrong": "4003 tins", "why": "Glued text", "right": "counted" },
   "captions": [
-    "Bryn packs orders at Oakhollow, and the form says the shelf holds 4012 tins.",
-    "The form sends every field as text, and the code glues numbers together.",
-    "You give each value an honest type and turn the text into numbers.",
-    "Now the shelf count adds up, and the compiler would catch the glue.",
-    "Every value on the form now says what it is, and the compiler checks it."
+    "Bryn packs orders at Oakhollow, and the stock page says there are 4003 tins.",
+    "Everything people type in arrives as text, and the code glues it together.",
+    "You write each value yourself, with a type that says what it is.",
+    "Now the count adds up, and the shelf in the book is the shelf in the shop.",
+    "Every number on the form is a number, and the compiler keeps it that way."
   ]
 }

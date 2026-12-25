@@ -12,6 +12,9 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 
+// Put in front of an error that stops the learner's file while it loads: a demo line crashed.
+const LOADING = 'While loading: '
+
 const DRIVER = `
 const describe = (v) => {
   if (v === undefined) return { type: 'undefined' }
@@ -20,7 +23,10 @@ const describe = (v) => {
   if (typeof v === 'function') return { type: 'function' }
   return { type: Array.isArray(v) ? 'array' : typeof v, value: v }
 }
-const load = (file) => import(new URL('../' + file, import.meta.url).href)
+const load = (file) =>
+  import(new URL('../' + file, import.meta.url).href).catch((e) => {
+    throw new Error('${LOADING}' + (e instanceof Error ? e.name + ': ' + e.message : String(e)))
+  })
 export async function read(file, name) {
   const mod = await load(file)
   return name in mod ? describe(mod[name]) : { type: 'missing' }
@@ -40,14 +46,19 @@ export async function script(file, name, how) {
 
 const ERROR_LINE = /^(.+?)\((\d+),(\d+)\): error (TS\d+): (.*)$/
 
+// An overload error only says what is wrong a few lines down.
+const MORE_LINES = 4
+
 function parseErrors(output) {
   const errors = []
   for (const line of output.split(/\r?\n/)) {
     const m = ERROR_LINE.exec(line.trim())
     if (m) {
       errors.push({ path: m[1].replaceAll('\\', '/'), line: Number(m[2]), code: m[4], text: m[5] })
-    } else if (errors.length > 0 && /^\s+\S/.test(line) && errors.at(-1).more === undefined) {
-      errors.at(-1).more = line.trim()
+    } else if (errors.length > 0 && /^\s+\S/.test(line)) {
+      const last = errors.at(-1)
+      const more = last.more?.split('\n  ') ?? []
+      if (more.length < MORE_LINES) last.more = [...more, line.trim()].join('\n  ')
     }
   }
   return errors
@@ -167,11 +178,22 @@ const same = (v, expected) =>
     !['missing', 'undefined', 'NaN', 'function'].includes(v.type) &&
     isDeepStrictEqual(v.value, expected))
 
+/** Past the `<...>` that starts at `at`, or `at` when there is none; the > of an arrow is no end. */
+function afterTypeParams(code, at) {
+  if (code[at] !== '<') return at
+  let depth = 0
+  for (let i = at; i < code.length; i++) {
+    if (code[i] === '<') depth++
+    if (code[i] === '>' && code[i - 1] !== '=' && --depth === 0) return i + 1
+  }
+  return at
+}
+
 /** The round brackets after `function name`, and what follows them. */
 function afterParams(code, name) {
   const m = new RegExp(`\\bfunction\\s+${name}\\s*(?=[<(])`).exec(code)
   if (!m) return null
-  let i = code.indexOf('(', m.index + m[0].length)
+  let i = code.indexOf('(', afterTypeParams(code, m.index + m[0].length))
   let depth = 0
   for (; i < code.length; i++) {
     if (code[i] === '(') depth++
@@ -303,8 +325,8 @@ export async function judge(t, spec) {
       )
     ]
   }
-  const borrowed = borrowedTypes(lines, p, spec.after)
   const earlier = spec.after?.length ? await solved(t, file, spec.after) : ''
+  const borrowed = borrowedLines(lines, p, earlier)
   const base = lines.map((line, i) =>
     i < p.first || (i >= p.start && i < p.end) || borrowed.has(i) ? line : ''
   )
@@ -782,19 +804,26 @@ function settings([shown, run], { need, messages = {} }, { file, p, lines, label
   return details
 }
 
+const loadCrash = (r) => !r.printed && !r.ok && r.error.includes(LOADING)
 const stoppedRun = (r) => (r.printed ? r.printed.code !== 0 || r.printed.timedOut : !r.ok)
 
 function behaviour(cases, runs, file, label) {
-  const broken = runs.find((r, i) => stoppedRun(r) && !(cases[i].throws && !r.timedOut))
+  const broken = runs.find(
+    (r, i) => stoppedRun(r) && (loadCrash(r) || !(cases[i].throws && !r.timedOut))
+  )
   if (broken) {
     const error = broken.printed
       ? broken.printed.timedOut
         ? 'Timed out'
         : broken.printed.stderr
-      : broken.error
+      : broken.error.replace(/^Error: (?=While loading: )/, '').replace(LOADING, '')
     const unwritten = /Not implemented/.test(error)
     const which = cases[runs.indexOf(broken)]
-    const byCheck = !broken.printed && Boolean(which.call || which.given) && !/Timed out/.test(error)
+    const byCheck =
+      !broken.printed &&
+      !loadCrash(broken) &&
+      Boolean(which.call || which.given) &&
+      !/Timed out/.test(error)
     const kind =
       error.split('\n').find((l) => /^\w*Error\b|^SyntaxError/.test(l.trim())) ??
       error.split('\n')[0]
@@ -906,25 +935,53 @@ async function solved(t, file, tasks) {
 }
 
 /**
- * The lines of each type written under another task that this task's code uses by name, such as
- * a PriceRule from Task 2 as the result type in Task 4. The learner's npm run types sees them, so
- * Check keeps them too; values and functions of other tasks stay blanked.
+ * The lines of each type and function written under another task that this task's code uses by
+ * name, and what those use in turn: a PriceRule from Task 2 as the result type in Task 4, or a
+ * helper of the learner's own. The learner's npm run types sees them, so Check keeps them too. What
+ * the solution stands in for (`after`) is left out, and so is an empty function of the starter.
  */
-function borrowedTypes(lines, p, after = []) {
+function borrowedLines(lines, p, supplied = '') {
   const code = codeOnly(lines.join('\n')).split('\n')
-  const own = code.slice(p.start, p.end).join('\n')
-  const kept = new Set()
-  const supplied = after.map((n) => part(lines, n)).filter(Boolean)
-  const re = /(?:^|[^\w$.])(?:type|interface)\s+([A-Za-z_$][\w$]*)/
+  const DECLARED =
+    /^\s*(?:export\s+)?(?:(type|interface)\s+|(?:async\s+)?function\s*\*?\s*|const\s+(?=[\w$]+\s*(?::[^=]*)?=\s*(?:async\s*)?(?:<[^=]*>\s*)?\([^)]*\)[^=]*=>))([A-Za-z_$][\w$]*)/
+  const found = []
   for (let i = p.first; i < lines.length; i++) {
     if (i >= p.start && i < p.end) continue
-    if (supplied.some((s) => i >= s.start && i < s.end)) continue
-    const m = re.exec(code[i])
-    if (!m || !new RegExp(`(?:^|[^\\w$.])${m[1].replaceAll('$', '\\$')}\\b`).test(own)) continue
-    const end = typeEnd(code, i)
-    for (let j = i; j <= end; j++) kept.add(j)
+    const m = DECLARED.exec(code[i])
+    if (!m) continue
+    const [, isType, name] = m
+    const word = name.replaceAll('$', '\\$')
+    if (new RegExp(`(?:type|interface|function)\\s+${word}\\b`).test(supplied)) continue
+    const end = isType ? typeEnd(code, i) : functionEnd(code, i)
+    const text = code.slice(i, end + 1).join('\n')
+    if (/\(\s*\)\s*\{\s*\}\s*$/.test(text)) continue
+    found.push({ name: word, isType, start: i, end, text })
   }
+  const kept = new Set()
+  const search = (text) => {
+    for (const d of found) {
+      if (kept.has(d.start)) continue
+      const used = d.isType ? `(?:^|[^\\w$.])${d.name}\\b` : `(?:^|[^\\w$.])${d.name}\\b(?!\\s*:)`
+      if (!new RegExp(used).test(text)) continue
+      for (let j = d.start; j <= d.end; j++) kept.add(j)
+      search(d.text)
+    }
+  }
+  search(code.slice(p.start, p.end).join('\n'))
   return kept
+}
+
+/** The last line of the function that starts on line `at`: its brackets closed after its body. */
+function functionEnd(code, at) {
+  let depth = 0
+  for (let i = at; i < code.length; i++) {
+    for (const ch of code[i]) {
+      if ('([{'.includes(ch)) depth++
+      if (')]}'.includes(ch)) depth--
+    }
+    if (depth <= 0 && !/(?:=>|[,:|&=])\s*$/.test(code[i])) return i
+  }
+  return code.length - 1
 }
 
 /** Where `where` says which types it uses: its declaration, its parameters or its annotation. */
@@ -936,7 +993,7 @@ function namedIn(code, where) {
   }
   const fn = new RegExp(`\\bfunction\\s+${where}\\s*(?=[<(])`).exec(code)
   if (fn) {
-    const open = code.indexOf('(', fn.index + fn[0].length)
+    const open = code.indexOf('(', afterTypeParams(code, fn.index + fn[0].length))
     let depth = 0
     for (let i = open; i < code.length; i++) {
       if (code[i] === '(') depth++
