@@ -108,4 +108,37 @@ describe('packs', () => {
     expect(alpha.chapters.map((c) => c.number)).toEqual([1, 2, 3])
     await put('labs/alpha/c1/chapter.json', chapter('c1', [task('t1', 10), task('t2', 20)]))
   })
+
+  it('names the files of the other language and takes what that language says differently', async () => {
+    const jsx = { ...task('a', 5), file: 'src/App.jsx', description: 'Look at App.jsx.' }
+    await put('labs/shop/lab.json', { id: 'shop', title: 'Shop', parts: [{ chapters: ['one'] }] })
+    await put('labs/shop/one/chapter.json', {
+      ...chapter('one', [jsx, { ...jsx, id: 'b', description: 'Other.jsx and stock.json.' }]),
+      files: ['src/App.jsx', 'src/stock.js', 'data/stock.json'],
+      terminal: { description: 'Runs main.jsx' }
+    })
+    await put('labs/shop/one/lesson.md', 'plain')
+    await put('labs/shop/one/typescript/lesson.md', 'typed')
+    await put('labs/shop/one/typescript/chapter.json', { tasks: { b: { hints: ['typed'] } } })
+    await put('labs/shop/one/typescript/starter/src/App.tsx', '')
+    await put('labs/shop/one/typescript/starter/src/stock.ts', '')
+    await put('labs/shop/one/typescript/solution/src/main.tsx', '')
+
+    const plain = await getChapter(root, 'shop', 'one')
+    expect(plain).toMatchObject({ lesson: 'plain', terminal: { description: 'Runs main.jsx' } })
+    expect(plain.files[0]).toBe('src/App.jsx')
+
+    const typed = await getChapter(root, 'shop', 'one', 'typescript')
+    expect(typed).toMatchObject({ lesson: 'typed', terminal: { description: 'Runs main.tsx' } })
+    expect(typed.files).toEqual(['src/App.tsx', 'src/stock.ts', 'data/stock.json'])
+    expect(typed.tasks[0]).toMatchObject({
+      file: 'src/App.tsx',
+      description: 'Look at App.tsx.',
+      hints: ['a', 'b', 'c']
+    })
+    expect(typed.tasks[1]).toMatchObject({
+      description: 'Other.jsx and stock.json.',
+      hints: ['typed']
+    })
+  })
 })

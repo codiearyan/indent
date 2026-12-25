@@ -15,6 +15,7 @@ import { RepoReview } from '@/features/completion/RepoReview'
 import { TOUR } from '@/features/tour/anchors'
 import { EmptyState } from './EmptyState'
 import { Figures } from './Figures'
+import { LanguageSwitch } from './LanguageSwitch'
 import { NeedsTools } from './NeedsTools'
 import { Prerequisites } from './Prerequisites'
 import { chapterState, labProgress } from './labStatus'
@@ -93,7 +94,7 @@ export function LabDetailPage(): React.JSX.Element {
                 : 'This repo needs a newer version of Indent.'}
             </p>
           )}
-          <div className="mt-4 empty:hidden">
+          <div className="mt-4 flex flex-wrap items-center gap-3 empty:hidden">
             {lab.availability === 'app-update' ? (
               <Button onClick={getNewVersion}>Get the new version</Button>
             ) : (
@@ -106,6 +107,7 @@ export function LabDetailPage(): React.JSX.Element {
                 </Button>
               )
             )}
+            {lab.availability !== 'app-update' && <LanguageSwitch lab={lab} />}
           </div>
         </div>
       </header>

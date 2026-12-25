@@ -13,7 +13,15 @@ import { EVENTS } from '@shared/types'
 import { chapterKey } from '@shared/rules'
 import { emit, handle } from '../ipc'
 import { labEnv } from '../labEnv'
-import { chapterContentDir, contentDir, safeId, workspaceDir, workspacesRoot } from '../paths'
+import { variantOf } from '../languages'
+import {
+  chapterContentDir,
+  contentDir,
+  safeId,
+  starterDir,
+  workspaceDir,
+  workspacesRoot
+} from '../paths'
 import { loadChapter, openChapter } from './content'
 import {
   failedResults,
@@ -229,10 +237,9 @@ async function runCheck(
   if (unknown) throw new Error(`Unknown task: ${unknown}`)
 
   // The banner across the issue names the missing files; checks would only fail on their imports.
-  const starterDir = join(chapterContentDir(labId, chapterId), 'starter')
   const missing = chapter.movesFiles
     ? []
-    : await findMissing(starterDir, workspaceDir(labId, chapterId), chapter.files)
+    : await findMissing(starterDir(labId, chapterId), workspaceDir(labId, chapterId), chapter.files)
   if (missing.length > 0) {
     return { results: [], progress: await getProgress() }
   }
@@ -245,11 +252,13 @@ async function runCheck(
   if (error) {
     results = failedResults(ids, error, 0, new Date().toISOString())
   } else {
+    const variant = variantOf(labId)
     const args = [
       join(contentDir(), 'kit', 'run-check.mjs'),
       ...['--chapter', chapterContentDir(labId, chapterId)],
       ...['--workspace', workspaceDir(labId, chapterId)],
       ...['--sandbox-root', await sandboxRoot()],
+      ...(variant ? ['--language', variant] : []),
       ...ids.flatMap((id) => ['--task', id])
     ]
     const started = Date.now()

@@ -1,0 +1,33 @@
+{
+  "tasks": {
+    "load-stock": {
+      "nextSteps": [
+        "Add a state for the records, starting as an empty array of `VinylRecord`.",
+        "Add an effect with an empty dependency array.",
+        "Inside it, fetch `data/stock.json`, read `response.json()`, say what it holds, and set the records.",
+        "Use the records wherever `stock` was used."
+      ],
+      "hints": [
+        "Talking to a server is something that happens outside React, so it belongs in an effect, not in the body of the component.",
+        "Setting state during render starts another render, which would fetch again, and again. If the setter is underlined, the empty array you started with has no type yet.",
+        "`fetch` returns a promise of a response, and `response.json()` returns another promise. Chain them with `then`, or use an `async` function inside the effect. The parsed data is `any` until you name its type."
+      ]
+    },
+    "loading-and-failure": {
+      "nextSteps": [
+        "Add a state for the status with the type `StockStatus`, starting at `'loading'`.",
+        "Set it to `'ready'` after the records arrive and `'failed'` in a `catch`.",
+        "Throw when `response.ok` is false.",
+        "Render the status line for loading and failure, and the list only when ready.",
+        "Make Try again start the request again."
+      ]
+    },
+    "use-stock-hook": {
+      "hints": [
+        "A custom hook is a plain function whose name starts with `use` and that calls other hooks. Each component that calls it gets its own state.",
+        "Nothing about the code has to change on the way into the hook; it moves, and `App` reads the results. The return type `Stock` tells you what is still missing.",
+        "Destructuring with a new name keeps the rest of `App` as it was: `const { records: stock, status, retry } = useStock()`."
+      ]
+    }
+  }
+}

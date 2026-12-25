@@ -1,6 +1,14 @@
 import { readdir, readFile } from 'fs/promises'
-import { join } from 'path'
-import type { Chapter, ChapterDef, LabMeta, LabSummary, PathDef } from '../../shared/types'
+import { basename, join } from 'path'
+import type {
+  Chapter,
+  ChapterDef,
+  ChapterVariant,
+  CodeLanguage,
+  LabMeta,
+  LabSummary,
+  PathDef
+} from '../../shared/types'
 
 async function readJson<T>(file: string): Promise<T> {
   return JSON.parse(await readFile(file, 'utf8')) as T
@@ -50,16 +58,68 @@ export async function listLabs(root: string): Promise<LabSummary[]> {
   return labs
 }
 
-/** Ids must already be validated with safeId. */
-export async function getChapter(root: string, labId: string, chapterId: string): Promise<Chapter> {
+/**
+ * Turns the script file names in a text into the ones the issue has in another language, so what
+ * is written once (`App.jsx`) reads right there too (`App.tsx`).
+ */
+export async function renamer(
+  chapterDir: string,
+  language?: CodeLanguage
+): Promise<(text: string) => string> {
+  if (!language) return (text) => text
+  const files = await readdir(join(chapterDir, language), { recursive: true })
+  const names = new Map(
+    files
+      .filter((file) => /\.tsx?$/.test(file))
+      .map((file) => [basename(file).replace(/\.ts(x?)$/, '.js$1'), basename(file)])
+  )
+  return (text) => text.replace(/[\w-]+(?:\.[\w-]+)*\.jsx?\b/g, (name) => names.get(name) ?? name)
+}
+
+async function readVariant(
+  dir: string,
+  language: CodeLanguage
+): Promise<{ def: ChapterDef; lesson: string }> {
+  const [rename, text, lesson, own] = await Promise.all([
+    renamer(dir, language),
+    readFile(join(dir, 'chapter.json'), 'utf8'),
+    readFile(join(dir, language, 'lesson.md'), 'utf8'),
+    readJson<ChapterVariant>(join(dir, language, 'chapter.json')).catch(
+      (error: NodeJS.ErrnoException): ChapterVariant => {
+        if (error.code === 'ENOENT') return {}
+        throw error
+      }
+    )
+  ])
+  const def = JSON.parse(rename(text)) as ChapterDef
+  return {
+    def: {
+      ...def,
+      terminal: own.terminal ?? def.terminal,
+      tasks: def.tasks.map((task) => ({ ...task, ...own.tasks?.[task.id] }))
+    },
+    lesson
+  }
+}
+
+/** Ids must already be validated with safeId. `language` is one other than JavaScript. */
+export async function getChapter(
+  root: string,
+  labId: string,
+  chapterId: string,
+  language?: CodeLanguage
+): Promise<Chapter> {
   const lab = await readLab(root, labId)
   const order = lab.parts.flatMap((part) => part.chapters)
   const index = order.indexOf(chapterId)
   if (index === -1) throw new Error(`Issue ${chapterId} is not part of repo ${labId}`)
-  const [def, lesson] = await Promise.all([
-    readChapterDef(root, labId, chapterId),
-    readFile(join(root, 'labs', labId, chapterId, 'lesson.md'), 'utf8')
-  ])
+  const dir = join(root, 'labs', labId, chapterId)
+  const { def, lesson } = language
+    ? await readVariant(dir, language)
+    : {
+        def: await readChapterDef(root, labId, chapterId),
+        lesson: await readFile(join(dir, 'lesson.md'), 'utf8')
+      }
   return {
     ...def,
     id: chapterId,

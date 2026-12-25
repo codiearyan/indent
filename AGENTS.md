@@ -183,13 +183,15 @@ the issue. `features/tour/guide.ts` holds its stages and steps with their tests,
 packages/content/
   paths.json                         PathDef[]
   runtime/package.json               dependencies of learner code (vitest, typescript, openai, react, jsdom,
-                                     esbuild, @types/node), the "repo tools"; installed once into the work
-                                     folder so every workspace resolves them (see "Repo tools" below)
+                                     esbuild, the types of node and react), the "repo tools"; installed
+                                     once into the work folder so every workspace resolves them (see
+                                     "Repo tools" below)
   runtime/package-lock.json          their exact versions; its hash is the repo tools version
   kit/run-check.mjs                  grader CLI, see below
   kit/run-trace.mjs                  tracer CLI: runs a task's example and records the calls, see below
   kit/lab-model.mjs                  the lab model: a deterministic, offline, OpenAI-compatible server
   kit/page.mjs                       t.page(): a workspace page in a headless DOM, see below
+  kit/typescript.mjs                 grades an issue done in TypeScript with its JavaScript checks
   labs/<labId>/lab.json              LabMeta
   labs/<labId>/cover.webp           the repo's picture on its card, 960 by 540; see "Covers" below
   labs/<labId>/flow.json             the repo's scene on the repo page; see "Flows" below
@@ -202,6 +204,7 @@ packages/content/
     solution/**                      solved files, same relative paths
     grader/checks.mjs                hidden tests, never copied into the workspace
     audio/<key>.ogg                  recorded narration, one file per lesson part (see below)
+    typescript/                      the issue in TypeScript; see "A choice of language" below
 ```
 
 Covers. Every repo has one picture, shown at the top of its card. It shows the topic the repo
@@ -285,6 +288,36 @@ the starter data), never code, a hint, or a value a check compares against.
 To write intros for a repo, follow `.claude/skills/issue-intro/SKILL.md`: it says what to read in
 an issue, how to find its four beats, and how to check the result.
 
+### A choice of language
+
+A repo can be done in more than one language: `lab.json` lists them in `languages`, JavaScript
+first. JavaScript is what the issue holds at its top. Every issue of the repo then has a folder for
+the other language with what differs, and shares the rest:
+
+```
+<chapterId>/typescript/
+  starter/**, solution/**            the same files, `.jsx` as `.tsx` and `.js` as `.ts`, with a tsconfig.json
+  lesson.md                          the whole lesson, with its code and what the types need explained
+  chapter.json                       optional: `tasks.<id>` with the `nextSteps`, `hints`, `docs` or
+                                     `description` that read differently
+```
+
+- **File names are written once.** `chapter.json`, `flow.json` and `intro.json` say `App.jsx`; the
+  app shows `App.tsx` in TypeScript (`renamer` in `main/services/packs.ts`).
+- **The checks are written once.** `run-check.mjs --language typescript` gives `checks.mjs` a copy
+  of the workspace with the types taken out and the JavaScript names, and runs the compiler on the
+  learner's own files. Its errors become one more detail of a task, "The types hold": the ones in
+  the task's file and in files no task is about. Messages get the learner's file names back.
+- **The starter compiles.** The learner adds types with the code each task asks for, so a solution
+  of the first task alone passes the first task.
+- **The learner picks once per repo**, the first time an issue of it opens (`LanguageChoice`), and
+  can switch on the repo page (`LanguageSwitch`). A repo that was started before it had a choice
+  stays in JavaScript. The pick is in the progress (`languages`, `lastLanguage`); `repoLanguage.ts`
+  says when to ask.
+- **Both codes are kept, progress is one.** The work in TypeScript is in
+  `<work folder>/<labId>/<chapterId>-typescript`. In the main process every path to it goes through
+  `workspaceDir` and `starterDir` in `paths.ts`, which follow the language (`main/languages.ts`).
+
 ### Pages in the browser
 
 An issue whose `chapter.json` has `"preview": "index.html"` gets a Browser panel beside the editor
@@ -358,7 +391,8 @@ Grader CLI, run by the main process with system Node and `labEnv()`:
 
 ```
 node packages/content/kit/run-check.mjs --chapter <abs chapter dir> --workspace <abs workspace dir> \
-     --sandbox-root <abs dir for temp copies> --task <taskId> [--task <taskId> ...]
+     --sandbox-root <abs dir for temp copies> --task <taskId> [--task <taskId> ...] \
+     [--language typescript]
 ```
 
 It prints exactly one JSON line last on stdout:

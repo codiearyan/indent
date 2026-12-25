@@ -1,11 +1,13 @@
 import type {
   ChapterProgress,
   CheckResult,
+  CodeLanguage,
   ProgressState,
   ProgressSummary,
   TaskDef,
   TaskProgress
 } from '../../shared/types'
+import { CODE_LANGUAGES } from '../../shared/types'
 import {
   chapterKey,
   checksRun,
@@ -157,6 +159,8 @@ const isLocalDate = (value: unknown): boolean =>
 const everyValue = (value: unknown, is: (value: unknown) => boolean): boolean =>
   isRecord(value) && Object.values(value).every(is)
 
+const isLanguage = (language: unknown): boolean => CODE_LANGUAGES.includes(language as CodeLanguage)
+
 const isTask = (task: unknown): boolean =>
   isRecord(task) &&
   typeof task.passed === 'boolean' &&
@@ -222,7 +226,9 @@ export function readProgressFile(text: string): ProgressState {
       (opened) => isRecord(opened) && isText(opened.labId) && isText(opened.chapterId)
     ) &&
     optional(data.dailyGoal, (goal) => DAILY_GOALS.includes(goal as number)) &&
-    optional(data.milestones, (milestones) => everyValue(milestones, isLocalDate))
+    optional(data.milestones, (milestones) => everyValue(milestones, isLocalDate)) &&
+    optional(data.languages, (languages) => everyValue(languages, isLanguage)) &&
+    optional(data.lastLanguage, isLanguage)
   if (!valid) throw notAFile
   const state = data as unknown as ProgressState
   for (const chapter of Object.values(state.chapters)) {
@@ -244,6 +250,12 @@ export function setDailyGoal(state: ProgressState, goal: number, now: Date): voi
   state.dailyGoal = goal
   const today = state.activity[localDate(now)]
   if (today) today.goal = goal
+}
+
+export function setLanguage(state: ProgressState, labId: string, language: CodeLanguage): void {
+  if (!isLanguage(language)) throw new Error(`Not a language to choose: ${language}`)
+  ;(state.languages ??= {})[labId] = language
+  state.lastLanguage = language
 }
 
 /** Covers the days a streak missed with the freezes it holds; run before anything else changes. */

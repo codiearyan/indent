@@ -25,6 +25,16 @@ async function fetchCatalog(): Promise<Pick<CatalogStore, 'labs' | 'paths'>> {
 }
 
 export const useCatalog = create<CatalogStore>()((set, get) => {
+  let loading: Promise<void> | null = null
+  const read = async (): Promise<void> => {
+    set({ error: false })
+    try {
+      set(await fetchCatalog())
+    } catch (error) {
+      console.error('Could not load the repos:', error)
+      set({ error: true })
+    }
+  }
   const setDownload = (labId: string, download?: Download): void =>
     set((s) => {
       const downloads = { ...s.downloads }
@@ -41,13 +51,7 @@ export const useCatalog = create<CatalogStore>()((set, get) => {
 
     load: async () => {
       if (get().labs) return
-      set({ error: false })
-      try {
-        set(await fetchCatalog())
-      } catch (error) {
-        console.error('Could not load the repos:', error)
-        set({ error: true })
-      }
+      await (loading ??= read().finally(() => (loading = null)))
     },
 
     download: async (labId) => {

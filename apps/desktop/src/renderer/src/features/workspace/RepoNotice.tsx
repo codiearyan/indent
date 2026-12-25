@@ -7,10 +7,11 @@ import { getNewVersion } from '@/stores/updates'
 import { Progress } from '@/components/ui/progress'
 import { useCatalog } from '@/stores/catalog'
 import { useWorkspace } from '@/stores/workspace'
+import { LanguageChoice } from './LanguageChoice'
 
 /**
- * Fills the sheet while a repo downloads, when the issue's work is in an earlier folder, and says
- * what went wrong when an issue cannot open.
+ * Fills the sheet while a repo downloads, when its language is still to pick, when the issue's work
+ * is in an earlier folder, and says what went wrong when an issue cannot open.
  */
 export function RepoNotice({
   labId,
@@ -21,10 +22,12 @@ export function RepoNotice({
 }): React.JSX.Element {
   const error = useWorkspace((s) => s.error)
   const elsewhere = useWorkspace((s) => (s.status === 'elsewhere' ? s.elsewhere : null))
+  const choosing = useWorkspace((s) => s.status === 'language')
   const open = useWorkspace((s) => s.open)
   const download = useCatalog((s) => s.downloads[labId])
   const title = useCatalog((s) => s.labs?.find((lab) => lab.id === labId)?.title)
 
+  if (choosing) return <LanguageChoice labId={labId} chapterId={chapterId} />
   if (elsewhere) return <Elsewhere labId={labId} chapterId={chapterId} dir={elsewhere} />
 
   if (download?.state === 'running') {

@@ -20,7 +20,16 @@ import { EVENTS } from '@shared/types'
 import { FAILS_BEFORE_TIP, chapterKey } from '@shared/rules'
 import { emit, handle, listen } from '../ipc'
 import { refreshShellPath, shellEnv } from '../labEnv'
-import { chapterContentDir, dataFile, ownOpencodeBin, workspaceDir } from '../paths'
+import { variantOf } from '../languages'
+import {
+  chapterContentDir,
+  contentDir,
+  dataFile,
+  ownOpencodeBin,
+  safeId,
+  workspaceDir
+} from '../paths'
+import { getChapter } from './packs'
 import { getProgress, saveTip } from './progress'
 import { resolveInside } from './workspaceFiles'
 import { CLI_BINS, cliModels, cliVersion, runCli, which } from './ai/cli'
@@ -223,12 +232,8 @@ async function loadLab(labId: string, chapterId: string): Promise<LabMeta | null
 }
 
 async function loadChapter(labId: string, chapterId: string): Promise<[ChapterDef, string]> {
-  const dir = chapterContentDir(labId, chapterId)
-  const [chapter, lesson] = await Promise.all([
-    readFile(join(dir, 'chapter.json'), 'utf8'),
-    readFile(join(dir, 'lesson.md'), 'utf8')
-  ])
-  return [JSON.parse(chapter) as ChapterDef, lesson]
+  const chapter = await getChapter(contentDir(), safeId(labId), safeId(chapterId), variantOf(labId))
+  return [chapter, chapter.lesson]
 }
 
 const chats = new Map<string, AbortController>()

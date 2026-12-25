@@ -16,6 +16,10 @@ export const TOOL_IDS: ToolId[] = ['node', 'git', 'python', 'java', 'cpp']
  */
 export type Kind = 'foundations' | 'project' | 'bug-hunt'
 
+/** Languages a learner can choose between in one repo. */
+export const CODE_LANGUAGES = ['javascript', 'typescript'] as const
+export type CodeLanguage = (typeof CODE_LANGUAGES)[number]
+
 export interface LabMeta {
   id: string
   title: string
@@ -24,6 +28,11 @@ export interface LabMeta {
   category: string
   /** Lowercase language id, e.g. "typescript". Drives the card icon and editor language. */
   language: string
+  /**
+   * The languages the repo can be done in, when there is a choice. JavaScript is what every issue
+   * holds at its top; each other language has a folder of its own in the issue.
+   */
+  languages?: CodeLanguage[]
   /** Short labels on the card, e.g. ["TypeScript", "Interview"]. */
   tags: string[]
   /** Missing in a pack written before kinds; it then counts as a project. */
@@ -130,6 +139,13 @@ export interface ChapterDef {
    */
   repoTools?: boolean
   tasks: TaskDef[]
+}
+
+/** `<language>/chapter.json`: what an issue says differently in that language. */
+export interface ChapterVariant {
+  terminal?: ChapterDef['terminal']
+  /** By task id. */
+  tasks?: Record<string, Partial<Pick<TaskDef, 'description' | 'nextSteps' | 'hints' | 'docs'>>>
 }
 
 export interface Chapter extends ChapterDef {
@@ -523,6 +539,10 @@ export interface ProgressState {
   dailyGoal?: number
   /** The local date (YYYY-MM-DD) each milestone was reached. */
   milestones?: Partial<Record<MilestoneId, string>>
+  /** The language picked for each repo that has a choice, by its id. */
+  languages?: Record<string, CodeLanguage>
+  /** The last language picked for any repo, offered first in the next one. */
+  lastLanguage?: CodeLanguage
 }
 
 export interface ProgressSummary {
@@ -802,6 +822,8 @@ export interface Api {
     showHint(labId: string, chapterId: string, taskId: string, hint: number): Promise<ProgressState>
     /** Sets how many tasks a day keep the streak: one of DAILY_GOALS. */
     setDailyGoal(goal: number): Promise<ProgressState>
+    /** Picks the language of a repo. The files of each language are kept; the tasks are shared. */
+    setLanguage(labId: string, language: CodeLanguage): Promise<ProgressState>
   }
   backup: {
     /**
@@ -914,7 +936,7 @@ export const INVOKE_METHODS = {
   ide: ['list', 'open', 'setCompact'],
   preview: ['openWindow', 'openInBrowser', 'uses'],
   checks: ['run', 'trace', 'runtimeStatus', 'ensureRuntime'],
-  progress: ['get', 'touch', 'showHint', 'setDailyGoal'],
+  progress: ['get', 'touch', 'showHint', 'setDailyGoal', 'setLanguage'],
   backup: ['exportFile', 'pickImport', 'applyImport'],
   terminal: ['create'],
   updates: ['status', 'check', 'download', 'cancel', 'install'],

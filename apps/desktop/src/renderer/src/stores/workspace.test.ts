@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Chapter, WorkspaceFile, WorkspaceSnapshot } from '@shared/types'
+import type { Chapter, ProgressState, WorkspaceFile, WorkspaceSnapshot } from '@shared/types'
 
 // Every api method is a mock, made the first time it is read.
 const { api, toast } = vi.hoisted(() => {
@@ -28,6 +28,7 @@ vi.mock('./settings', () => ({ useSettings: { getState: () => ({ setLeftTab: vi.
 const { useWorkspace } = await import('./workspace')
 const { useOpenTabs } = await import('./tabs')
 const { useCatalog } = await import('./catalog')
+const { useProgress } = await import('./progress')
 
 function chapter(id: string, files = ['index.js']): Chapter {
   return {
@@ -118,6 +119,37 @@ describe('open', () => {
     expect(state.chapter?.id).toBe('one')
     expect(state.files.map((f) => f.path)).toEqual(['index.js', 'notes.md'])
     expect(state.activePath).toBe('index.js')
+  })
+
+  it('waits for a language before it makes the files of a repo that has a choice', async () => {
+    const labs = [{ id: 'shop', languages: ['javascript', 'typescript'], chapters: [] }]
+    api.content.listLabs.mockResolvedValueOnce(labs)
+    useProgress.setState({ progress: { chapters: {} } as ProgressState })
+    await useWorkspace.getState().open('shop', 'one')
+    expect(useWorkspace.getState().status).toBe('language')
+    expect(api.workspace.open).not.toHaveBeenCalled()
+
+    const languages = { shop: 'typescript' as const }
+    useProgress.setState({ progress: { chapters: {}, languages } as unknown as ProgressState })
+    await openIssue('one', [file('index.ts', 'start'), file('style.css', '')])
+    expect(useWorkspace.getState().status).toBe('ready')
+
+    const inJavaScript = { ...languages, shop: 'javascript' as const }
+    useWorkspace.getState().closeFile('style.css', 0)
+    useProgress.setState({
+      progress: { chapters: {}, languages: inJavaScript } as unknown as ProgressState
+    })
+    await openIssue('one', [file('index.js', 'start'), file('style.css', '')])
+    expect(useWorkspace.getState().activePath).toBe('index.js')
+  })
+
+  it('does not open a repo in a language its copy on this computer does not have', async () => {
+    api.content.listLabs.mockResolvedValueOnce([{ id: 'shop', chapters: [] }])
+    const languages = { shop: 'typescript' as const }
+    useProgress.setState({ progress: { chapters: {}, languages } as unknown as ProgressState })
+    await useWorkspace.getState().open('shop', 'one')
+    expect(useWorkspace.getState().error).toContain('not in TypeScript yet')
+    expect(api.workspace.open).not.toHaveBeenCalled()
   })
 
   it('restores the tabs remembered for the issue', async () => {

@@ -1,0 +1,11 @@
+{
+  "tasks": {
+    "record-card": {
+      "hints": [
+        "A component is a function that receives its props as one object. `{ record }` in the parameter list pulls out the one you need, and the type after the colon says what it holds.",
+        "Inside JSX, curly braces switch back to code: `<h3>{record.title}</h3>`. Type `record.` and the editor lists every field of a `VinylRecord`.",
+        "Leave the Sold mark out for now or copy it as it is; the third task is about it. Each value that was typed in becomes `{record.something}`."
+      ]
+    }
+  }
+}

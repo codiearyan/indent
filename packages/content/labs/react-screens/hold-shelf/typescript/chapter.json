@@ -1,0 +1,26 @@
+{
+  "tasks": {
+    "hold-a-record": {
+      "nextSteps": [
+        "Add a state variable for the held ids in `App`, and say what the array holds.",
+        "Write a function in `App` that adds an id, and pass it down to the cards.",
+        "Add the new props to the props types of `StockList` and `RecordCard`.",
+        "Call the function from the button's `onClick` in `RecordCard`.",
+        "Work out `heldRecords` from the stock and the held ids."
+      ],
+      "hints": [
+        "A plain variable in a component is made fresh on every render, so nothing you put in it survives. State is the memory React keeps for you. If the setter is underlined, look at the type of an empty array.",
+        "The card cannot reach the state in `App`. Hand it a function as a prop, and let the button call that function. A function prop that takes an id has the type `(id: string) => void`.",
+        "React only re-renders when you give it a new value. `setHeldIds([...heldIds, id])` builds a new array; `push` changes the old one and React sees nothing new. The state itself starts as `useState<string[]>([])`."
+      ]
+    },
+    "release": {
+      "nextSteps": [
+        "Give `RecordCard` a prop that says whether its record is held, and add it to the props type.",
+        "Choose the button label from that prop.",
+        "Make the click toggle: add the id when it is missing, remove it when it is there.",
+        "Hold two records and release one in the Browser panel."
+      ]
+    }
+  }
+}

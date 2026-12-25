@@ -2,6 +2,7 @@ import { app } from 'electron'
 import { existsSync, readdirSync, readFileSync } from 'fs'
 import { writeWholeSync } from './atomicFile'
 import { isAbsolute, join } from 'path'
+import { variantOf } from './languages'
 
 /** What the app ships: packages/content in dev, an extra resource when packaged. */
 export function bundledContentDir(): string {
@@ -155,10 +156,21 @@ export function safeId(id: string): string {
   return id
 }
 
+/** The folder of an issue's work inside its repo's: each language keeps files of its own. */
+export function workspaceFolder(labId: string, chapterId: string): string {
+  const variant = variantOf(labId)
+  return variant ? `${safeId(chapterId)}-${variant}` : safeId(chapterId)
+}
+
 export function workspaceDir(labId: string, chapterId: string): string {
-  return join(workspacesRoot(), safeId(labId), safeId(chapterId))
+  return join(workspacesRoot(), safeId(labId), workspaceFolder(labId, chapterId))
 }
 
 export function chapterContentDir(labId: string, chapterId: string): string {
   return join(contentDir(), 'labs', safeId(labId), safeId(chapterId))
+}
+
+/** The starter of an issue in the language picked for its repo. */
+export function starterDir(labId: string, chapterId: string): string {
+  return join(chapterContentDir(labId, chapterId), variantOf(labId) ?? '', 'starter')
 }

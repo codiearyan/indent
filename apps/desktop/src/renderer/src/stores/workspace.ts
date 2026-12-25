@@ -16,6 +16,8 @@ import { track } from '@/lib/telemetry'
 import { useCatalog } from './catalog'
 import { useProgress } from './progress'
 import { noticeMoment } from '@/features/progress/momentStore'
+import { repoLanguage } from '@/features/catalog/repoLanguage'
+import { languageName } from '@/lib/languages'
 import { useSettings } from './settings'
 import { useOpenTabs } from './tabs'
 import { keepFiles, keepList, keepRecord } from './keepSame'
@@ -45,7 +47,7 @@ function repoJustStarted(progress: ProgressState, labId: string, chapterId: stri
 }
 
 interface WorkspaceStore {
-  status: 'idle' | 'loading' | 'ready' | 'error' | 'elsewhere'
+  status: 'idle' | 'loading' | 'ready' | 'error' | 'elsewhere' | 'language'
   error: string | null
   /** The earlier work folder holding this issue's work, while the learner chooses what to do. */
   elsewhere: string | null
@@ -134,6 +136,12 @@ function clearPendingSaves(): void {
   pendingSaves.clear()
 }
 
+/** The key of an issue's open tabs: each language of a repo has files of its own. */
+function tabsKey({ labId, id }: Chapter): string {
+  const language = useProgress.getState().progress?.languages?.[labId] ?? 'javascript'
+  return chapterKey(labId, language === 'javascript' ? id : `${id}-${language}`)
+}
+
 /** Counts launches of an IDE and leavings of an issue, so a launch knows when it was left behind. */
 let ideLaunch = 0
 
@@ -188,9 +196,7 @@ export const useWorkspace = create<WorkspaceStore>()((set, get) => {
   const setLayout = (layout: EditorLayout): void => {
     set({ layout, activePath: activeOf(layout) })
     const chapter = get().chapter
-    if (chapter) {
-      useOpenTabs.getState().remember(chapterKey(chapter.labId, chapter.id), storedTabs(layout))
-    }
+    if (chapter) useOpenTabs.getState().remember(tabsKey(chapter), storedTabs(layout))
   }
 
   /** `opening` restores the issue's remembered tabs; otherwise tabs of files that are gone close. */
@@ -200,7 +206,7 @@ export const useWorkspace = create<WorkspaceStore>()((set, get) => {
   ): void => {
     const { layout, chapter } = get()
     const existing = files.map((f) => f.path)
-    const saved = chapter && useOpenTabs.getState().byChapter[chapterKey(chapter.labId, chapter.id)]
+    const saved = chapter && useOpenTabs.getState().byChapter[tabsKey(chapter)]
     const next = opening
       ? initialLayout(saved ?? undefined, chapter?.files ?? [], existing)
       : pruneLayout(layout, existing)
@@ -281,6 +287,9 @@ export const useWorkspace = create<WorkspaceStore>()((set, get) => {
         activePath: null,
         diffPath: null
       })
+      // The app may start on an issue, before the repos were read.
+      await useCatalog.getState().load()
+      if (opening !== opens) return
       const catalog = useCatalog.getState()
       if (catalog.labs?.find((lab) => lab.id === labId)?.availability) {
         if (!(await catalog.download(labId))) {
@@ -292,6 +301,22 @@ export const useWorkspace = create<WorkspaceStore>()((set, get) => {
         if (opening !== opens) return
       }
       try {
+        const lab = catalog.labs?.find((l) => l.id === labId)
+        if (lab) {
+          const progress = useProgress.getState().progress ?? (await api.progress.get())
+          if (opening !== opens) return
+          const language = repoLanguage(lab, progress)
+          if (!language) {
+            set({ status: 'language' })
+            return
+          }
+          // A backup can name a language this computer's copy of the repo does not have yet.
+          if (language !== 'javascript' && !lab.languages?.includes(language)) {
+            const error = `This copy of the repo is not in ${languageName(language)} yet. Go online so it can update, then try again.`
+            set({ status: 'error', error })
+            return
+          }
+        }
         const elsewhere = here ? null : await api.workspace.findElsewhere(labId, chapterId)
         if (opening !== opens) return
         if (elsewhere) {

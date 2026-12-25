@@ -145,13 +145,13 @@ app.whenReady().then(() => {
   if (secondCopy) return
   adoptEarlierData()
   // The window opens while the shipped repos are copied; requests wait for the copy.
-  if (usesLibrary()) {
-    answerAfter(
-      seedContent(bundledContentDir(), contentDir(), app.getVersion()).catch((error) =>
+  const seeded = usesLibrary()
+    ? seedContent(bundledContentDir(), contentDir(), app.getVersion()).catch((error) =>
         console.error('Could not copy the shipped repos into the data folder:', error)
       )
-    )
-  }
+    : Promise.resolve()
+  // Where an issue's work is depends on the language picked for its repo, which progress holds.
+  answerAfter(seeded.then(progress.getProgress))
   if (is.dev && !hidden) app.dock?.setIcon(icon)
   electronApp.setAppUserModelId('com.indent.app')
 
