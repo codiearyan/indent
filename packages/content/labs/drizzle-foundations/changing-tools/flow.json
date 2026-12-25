@@ -1,8 +1,8 @@
 {
   "scene": {
     "nodes": [
-      { "id": "bench", "label": "Marek's bench", "kind": "story" },
-      { "id": "desk", "label": "Odile's desk", "kind": "story" },
+      { "id": "bench", "label": "Hugo's bench", "kind": "story" },
+      { "id": "desk", "label": "Hedda's desk", "kind": "story" },
       { "id": "set", "label": "setWorking()", "kind": "function", "mine": true, "fn": "setWorking" },
       { "id": "raise", "label": "raiseDeposits()", "kind": "function", "mine": true, "fn": "raiseDeposits" },
       { "id": "one", "label": "removeTool()", "kind": "function", "mine": true, "fn": "removeTool" },
@@ -28,14 +28,14 @@
           "active": ["bench", "bench->set", "set"],
           "value": {
             "kind": "map",
-            "label": "Marek says",
+            "label": "Hugo says",
             "entries": [
               { "key": "tool", "value": "Wood plane" },
               { "key": "working", "value": "no" },
               { "key": "note", "value": "Blade chipped" }
             ]
           },
-          "note": "Marek finds a chipped blade in the wood plane and marks it broken, with a word about why."
+          "note": "Hugo finds a chipped blade in the wood plane and marks it broken, with a word about why."
         },
         {
           "active": ["set", "set->table", "table"],
@@ -51,7 +51,7 @@
       "steps": [
         {
           "active": ["desk", "desk->raise", "raise"],
-          "note": "Odile wants the same amount more on every tool of one kind."
+          "note": "Hedda wants the same amount more on every tool of one kind."
         },
         {
           "active": ["raise", "raise->table", "table"],
@@ -59,7 +59,7 @@
         },
         {
           "active": ["table", "raise"],
-          "note": "No deposit travelled back and forth. Odile only hears how many tools changed."
+          "note": "No deposit travelled back and forth. Hedda only hears how many tools changed."
         }
       ]
     },
@@ -67,7 +67,7 @@
       "steps": [
         {
           "active": ["desk", "desk->one", "one", "one->table", "table"],
-          "note": "Odile takes one tool off the list by its number, and hears whether there was one."
+          "note": "Hedda takes one tool off the list by its number, and hears whether there was one."
         },
         {
           "active": ["bench", "bench->scrap", "scrap", "scrap->table", "table"],
@@ -76,7 +76,7 @@
         {
           "active": ["table", "scrap"],
           "value": { "kind": "array", "label": "for the van", "values": ["a name", "a name"] },
-          "note": "The removed rows hand over their names on the way out, so Marek's list is exactly what was removed."
+          "note": "The removed rows hand over their names on the way out, so Hugo's list is exactly what was removed."
         }
       ]
     }

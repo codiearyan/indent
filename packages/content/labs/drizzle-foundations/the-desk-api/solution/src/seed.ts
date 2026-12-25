@@ -1,4 +1,4 @@
-// Eight tools, four members and what is out this week. The belt sander is on Marek's bench.
+// Eight tools, four members and what is out this week. The belt sander is on Hugo's bench.
 import { cards } from './cards.ts'
 import { db } from './db.ts'
 import { loans, members, tools } from './schema.ts'

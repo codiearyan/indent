@@ -59,7 +59,7 @@
       "id": "loan-counts",
       "title": "Count how often a tool is lent",
       "file": "src/loans.ts",
-      "description": "Odile wants to know what to buy more of, and what only gathers dust. Implement `loanCounts()` in `src/loans.ts`. It returns every tool with the number of times it was lent, returned or not:\n\n```ts\n{ tool: 'Circular saw', times: 1 }\n```\n\nA tool nobody ever borrowed is in the list with `0`. The most lent tool comes first, and tools with the same number go by name. Two tools can have the same name, and then they are two lines.\n\nThe database does the counting, in one query. The check has a library with popular tools, forgotten tools and two clamps.",
+      "description": "Hedda wants to know what to buy more of, and what only gathers dust. Implement `loanCounts()` in `src/loans.ts`. It returns every tool with the number of times it was lent, returned or not:\n\n```ts\n{ tool: 'Circular saw', times: 1 }\n```\n\nA tool nobody ever borrowed is in the list with `0`. The most lent tool comes first, and tools with the same number go by name. Two tools can have the same name, and then they are two lines.\n\nThe database does the counting, in one query. The check has a library with popular tools, forgotten tools and two clamps.",
       "nextSteps": [
         "This time start from `tools`, because every tool must be in the list.",
         "Bring in the loans in a way that keeps a tool without any.",

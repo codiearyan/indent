@@ -343,7 +343,7 @@ export const checks = {
       {
         name: 'Hand tools stay where they are',
         passed: at(chisel) === 'unsorted',
-        message: 'Marek said nothing about hand tools, and one of them moved.'
+        message: 'Hugo said nothing about hand tools, and one of them moved.'
       },
       {
         name: 'A tool somebody already put away stays there',

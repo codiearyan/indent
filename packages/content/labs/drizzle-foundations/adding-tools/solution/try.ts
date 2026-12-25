@@ -1,4 +1,4 @@
-// Odile adds the box of new cards. Run it with: npm run demo
+// Hedda adds the box of new cards. Run it with: npm run demo
 import { box } from './src/cards.ts'
 import { addTool, addTools, allTools } from './src/tools.ts'
 

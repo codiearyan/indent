@@ -1,4 +1,4 @@
-// The tools on Odile's cards. Deposits are in pence.
+// The tools on Hedda's cards. Deposits are in pence.
 export const cards = [
   { name: 'Cordless drill', kind: 'power', depositPence: 3000 },
   { name: 'Hedge trimmer', kind: 'garden', depositPence: 2500 },

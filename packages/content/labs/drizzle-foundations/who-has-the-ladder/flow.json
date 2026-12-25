@@ -6,7 +6,7 @@
       { "id": "loans", "label": "Loans table", "kind": "data", "mine": true },
       { "id": "out", "label": "toolsOut()", "kind": "function", "mine": true, "fn": "toolsOut" },
       { "id": "counts", "label": "loanCounts()", "kind": "function", "mine": true, "fn": "loanCounts" },
-      { "id": "desk", "label": "Odile's desk", "kind": "story" }
+      { "id": "desk", "label": "Hedda's desk", "kind": "story" }
     ],
     "edges": [
       { "from": "tools", "to": "loans", "label": "which tool" },
@@ -44,7 +44,7 @@
       "steps": [
         {
           "active": ["desk"],
-          "note": "Somebody asks for the step ladder, and Odile wants to know who has it."
+          "note": "Somebody asks for the step ladder, and Hedda wants to know who has it."
         },
         {
           "active": ["loans", "loans->out", "out"],
@@ -57,7 +57,7 @@
         {
           "active": ["out", "out->desk", "desk"],
           "value": { "kind": "array", "label": "one line", "values": ["tool", "member", "dueOn"] },
-          "note": "Odile reads one line per tool that is out, the most pressing one first."
+          "note": "Hedda reads one line per tool that is out, the most pressing one first."
         }
       ]
     },
@@ -74,7 +74,7 @@
         {
           "active": ["counts", "counts->desk", "desk"],
           "value": { "kind": "array", "label": "one line", "values": ["tool", "times"] },
-          "note": "Odile sees what everybody wants, and at the bottom what only gathers dust."
+          "note": "Hedda sees what everybody wants, and at the bottom what only gathers dust."
         }
       ]
     }

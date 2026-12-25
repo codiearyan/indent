@@ -56,10 +56,10 @@
       "id": "open-cards",
       "title": "List everybody who has something out",
       "file": "src/members.ts",
-      "description": "On Friday evening Odile calls everybody who has a tool at home. Implement `openCards()` in `src/members.ts`. It returns only the members who have something out, and for each only what she needs on the phone:\n\n```ts\n{ name: 'Tom Achebe', loans: [{ dueOn: '2026-05-22', tool: { name: 'Step ladder' } }] }\n```\n\n`loans` holds only the loans that are still open, the one that is due first at the top. The members go by name. No other fields, at any level.\n\nIt is one statement again, and the database picks the members. The check has members with open loans, with only old ones and with none at all.",
+      "description": "On Friday evening Hedda calls everybody who has a tool at home. Implement `openCards()` in `src/members.ts`. It returns only the members who have something out, and for each only what she needs on the phone:\n\n```ts\n{ name: 'Tom Achebe', loans: [{ dueOn: '2026-05-22', tool: { name: 'Step ladder' } }] }\n```\n\n`loans` holds only the loans that are still open, the one that is due first at the top. The members go by name. No other fields, at any level.\n\nIt is one statement again, and the database picks the members. The check has members with open loans, with only old ones and with none at all.",
       "nextSteps": [
         "Start from all members, with their loans and tools.",
-        "Cut each level down to the columns Odile needs.",
+        "Cut each level down to the columns Hedda needs.",
         "Keep only the open loans on each card.",
         "Then look at who is in the list. Who should not be there?"
       ],

@@ -63,7 +63,7 @@
         "Run `npx drizzle-kit generate --name loans_by_tool`, open the SQL it wrote, and run the demo again."
       ],
       "hints": [
-        "Odile has 200 tools and about 70 open loans. Would you rather have the loans sorted by tool, or by whether they are back?",
+        "Hedda has 200 tools and about 70 open loans. Would you rather have the loans sorted by tool, or by whether they are back?",
         "An index is written in a third argument of `sqliteTable`, after the columns, and `index` comes from the same import as `integer`. The lesson does it for `harvests`.",
         "`(table) => [index('loans_by_tool').on(...)]` with the column of the tool. Then generate the migration, or the database never hears of it."
       ],

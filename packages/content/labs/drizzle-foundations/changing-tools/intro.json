@@ -1,7 +1,7 @@
 {
   "stations": [
     {
-      "title": "Marek",
+      "title": "Hugo",
       "say": "The belt sander works again.",
       "note": "He put a new belt on yesterday."
     },
@@ -18,7 +18,7 @@
       "tasks": ["Broken or fixed", "Raise the deposits", "Remove tools"]
     },
     {
-      "title": "Odile",
+      "title": "Hedda",
       "say": "The sander? Yes, take it along.",
       "note": "From the desk at Larkrise."
     }
@@ -30,8 +30,8 @@
     "right": "works"
   },
   "captions": [
-    "Marek has repaired the belt sander, and he wants the desk to know about it.",
-    "The table remembers what was typed first, so Odile keeps telling people it is broken.",
+    "Hugo has repaired the belt sander, and he wants the desk to know about it.",
+    "The table remembers what was typed first, so Hedda keeps telling people it is broken.",
     "You write the changes: one tool, a whole kind at once, and tools that leave for good.",
     "The sander's row says that it works, and the old note is gone.",
     "The desk and the bench see the same thing now, and the sander is lent out again."

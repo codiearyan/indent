@@ -330,7 +330,7 @@ export const checks = {
                   : value.some((row) => !same(Object.keys(row).sort(), ['dueOn', 'member', 'tool']))
                     ? 'Each line should have three keys, tool, member and dueOn, and nothing else. Look at what you select.'
                     : same(sorted(value), expected)
-                      ? 'The right loans, in another order. Odile wants the one that is due first at the top.'
+                      ? 'The right loans, in another order. Hedda wants the one that is due first at the top.'
                       : 'The lines do not say what the task asks for. tool and member are names, and each belongs to its own loan.'
         },
         {

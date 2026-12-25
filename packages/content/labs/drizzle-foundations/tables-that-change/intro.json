@@ -1,13 +1,13 @@
 {
   "stations": [
     {
-      "title": "Marek",
+      "title": "Hugo",
       "say": "Which shelf is the leaf blower on?",
       "note": "He painted a letter on every shelf."
     },
     {
       "title": "Tools table",
-      "text": "Full of Odile's cards, with no shelf.",
+      "text": "Full of Hedda's cards, with no shelf.",
       "note": "A push would wipe the rows."
     },
     {
@@ -35,10 +35,10 @@
     "right": "has a shelf"
   },
   "captions": [
-    "At Larkrise the shelves have letters now, and Marek asks where the leaf blower stands.",
+    "At Larkrise the shelves have letters now, and Hugo asks where the leaf blower stands.",
     "The table is full of cards, and changing it the old way would throw them all out.",
     "You write each change down as a migration, so it can run on a library in use.",
     "The leaf blower keeps its card, and the card says where it stands.",
-    "Marek finds his tools, and Odile does not have to type a single card again."
+    "Hugo finds his tools, and Hedda does not have to type a single card again."
   ]
 }

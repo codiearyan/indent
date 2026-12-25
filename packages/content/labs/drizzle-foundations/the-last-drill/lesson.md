@@ -8,17 +8,17 @@ Larkrise has a second computer at the desk since last week, and two people can a
 - turn a refusal of the database into an answer your code can give
 - make several writes one change, which happens as a whole or not at all
 
-## The request from Odile
+## The request from Hedda
 
 It was a sunny Saturday, and both computers were busy.
 
-> **Odile:** I lent the last drill to Ines, and at the other end of the desk somebody lent it to Tom. The screen said it was in, for both of us. And Wren wanted three tools for one job, got two, and the third was gone. What is Wren to do with two? Either the whole list or nothing, please.
+> **Hedda:** I lent the last drill to Ines, and at the other end of the desk somebody lent it to Tom. The screen said it was in, for both of us. And Wren wanted three tools for one job, got two, and the third was gone. What is Wren to do with two? Either the whole list or nothing, please.
 
 ## Why looking first is not enough
 
 The natural code looks first and writes after: is the drill in? Then lend it. With two computers, this can happen:
 
-| Odile's computer       | the other computer     |
+| Hedda's computer       | the other computer     |
 | ---------------------- | ---------------------- |
 | looks: the drill is in |                        |
 |                        | looks: the drill is in |

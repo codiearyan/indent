@@ -1,7 +1,7 @@
 {
   "stations": [
     {
-      "title": "Odile",
+      "title": "Hedda",
       "say": "A label for every shelf, please.",
       "note": "From the desk at Larkrise."
     },
@@ -34,10 +34,10 @@
     "right": "on file"
   },
   "captions": [
-    "At Larkrise Tool Library, Odile wants a label for every shelf, the ladder's too.",
+    "At Larkrise Tool Library, Hedda wants a label for every shelf, the ladder's too.",
     "The tools live on paper cards, and nobody notices when one is only half filled in.",
     "You describe the table in TypeScript, read it back, and take a type from it.",
     "The step ladder is a row in library.db, with everything a card has to say.",
-    "Odile prints her labels, and a card with something missing cannot get in."
+    "Hedda prints her labels, and a card with something missing cannot get in."
   ]
 }

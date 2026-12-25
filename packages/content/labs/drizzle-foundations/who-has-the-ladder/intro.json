@@ -1,7 +1,7 @@
 {
   "stations": [
     {
-      "title": "Odile",
+      "title": "Hedda",
       "say": "Who has the step ladder?",
       "note": "Somebody is waiting for it."
     },
@@ -38,6 +38,6 @@
     "The loan book has a first name in it, and nothing ties it to a member.",
     "You describe a loan that points at both, and ask your questions across it.",
     "The step ladder is with Tom Achebe, and the database knows which Tom.",
-    "Odile can say who has it and when it is due, without leafing through a book."
+    "Hedda can say who has it and when it is due, without leafing through a book."
   ]
 }

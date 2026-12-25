@@ -8,11 +8,11 @@ The tools table can be read, but so far only the demo puts rows in it. In this i
 - add a row and get back exactly what the database kept
 - add a whole list in one statement
 
-## The request from Odile
+## The request from Hedda
 
 There is a box of new cards on the desk: a leaf blower, a bench vice and a belt sander.
 
-> **Odile:** When I add a tool I want its number straight away, because I write it on the sticker. And the new cards say more than the old ones. Marek wants to know whether a tool works, he scribbles things like "blade loose" on them, and I want the day it came in. But nearly everything works and most tools have no note, so please don't make me type that every time.
+> **Hedda:** When I add a tool I want its number straight away, because I write it on the sticker. And the new cards say more than the old ones. Hugo wants to know whether a tool works, he scribbles things like "blade loose" on them, and I want the day it came in. But nearly everything works and most tools have no note, so please don't make me type that every time.
 
 So a card has three new parts, and a tool can still be added with only a name, a kind and a deposit. Something has to supply the rest.
 

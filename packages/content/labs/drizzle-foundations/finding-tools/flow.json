@@ -1,7 +1,7 @@
 {
   "scene": {
     "nodes": [
-      { "id": "desk", "label": "Odile's desk", "kind": "story" },
+      { "id": "desk", "label": "Hedda's desk", "kind": "story" },
       { "id": "one", "label": "toolById()", "kind": "function", "mine": true, "fn": "toolById" },
       { "id": "search", "label": "searchTools()", "kind": "function", "mine": true, "fn": "searchTools" },
       { "id": "find", "label": "findTools()", "kind": "function", "mine": true, "fn": "findTools" },
@@ -25,7 +25,7 @@
       "steps": [
         {
           "active": ["desk", "desk->one", "one"],
-          "note": "Odile reads the number off a sticker and asks which tool it is."
+          "note": "Hedda reads the number off a sticker and asks which tool it is."
         },
         {
           "active": ["one", "one->table", "table"],
@@ -46,7 +46,7 @@
       "steps": [
         {
           "active": ["desk", "desk->search", "search"],
-          "note": "Somebody remembers a piece of a name, and Odile types it as she hears it."
+          "note": "Somebody remembers a piece of a name, and Hedda types it as she hears it."
         },
         {
           "active": ["search"],
@@ -98,7 +98,7 @@
               { "key": "size", "value": 3 }
             ]
           },
-          "note": "Odile prints the sheets for the door one at a time, and now it is the turn of the second."
+          "note": "Hedda prints the sheets for the door one at a time, and now it is the turn of the second."
         },
         {
           "active": ["newest", "newest->table", "table"],

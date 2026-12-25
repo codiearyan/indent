@@ -9,9 +9,9 @@ Until now you could only ask for everything. In this issue you ask for less, and
 - search for a text that people type, whatever signs are in it
 - hand out a long list a page at a time
 
-## The request from Odile
+## The request from Hedda
 
-> **Odile:** Wren Castell was at the desk: "I need something to cut a hedge, under thirty pounds." I read the whole list from top to bottom while three people waited. Let me look a tool up by its number or by a piece of its name, or by kind and deposit. And I want to pin the newest tools on the door, a few on every sheet.
+> **Hedda:** Wren Castell was at the desk: "I need something to cut a hedge, under thirty pounds." I read the whole list from top to bottom while three people waited. Let me look a tool up by its number or by a piece of its name, or by kind and deposit. And I want to pin the newest tools on the door, a few on every sheet.
 
 You could read every row and filter the list in JavaScript. With eight tools nobody would notice. But then every question carries the whole table out of the database, and next year the table is longer. Say what you want in the query and only the answer travels.
 

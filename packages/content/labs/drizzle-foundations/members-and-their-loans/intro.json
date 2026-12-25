@@ -1,7 +1,7 @@
 {
   "stations": [
     {
-      "title": "Odile",
+      "title": "Hedda",
       "say": "Ines is here. What does she have?",
       "note": "She used to pull one card."
     },
@@ -34,10 +34,10 @@
     "right": "one card"
   },
   "captions": [
-    "Ines stands at the desk at Larkrise, and Odile wants to see her card.",
+    "Ines stands at the desk at Larkrise, and Hedda wants to see her card.",
     "What was one card in the drawer is spread over three tables in the computer.",
     "You say how the tables belong together, and then ask for a member as a whole.",
     "Ines has one card again, with her loans inside and the tool in each of them.",
-    "Odile sees at a glance what Ines has at home, and who else she has to call."
+    "Hedda sees at a glance what Ines has at home, and who else she has to call."
   ]
 }

@@ -8,13 +8,13 @@ The library knows its tools. It does not know who has them. A loan ties two thin
 - bring columns of several tables together in one query
 - count per row of a table, zeros included
 
-## The request from Odile
+## The request from Hedda
 
 It is Friday, and somebody is at the desk for the step ladder. It is not on its shelf.
 
-> **Odile:** I know it is lent. I do not know to whom. I have the loan book, but it says "ladder, Tom", and two weeks later nobody remembers which Tom. I want to ask the computer who has what, and what is due first.
+> **Hedda:** I know it is lent. I do not know to whom. I have the loan book, but it says "ladder, Tom", and two weeks later nobody remembers which Tom. I want to ask the computer who has what, and what is due first.
 
-Marek added the members last week, so `members` is there with its migration. The loans are yours.
+Hugo added the members last week, so `members` is there with its migration. The loans are yours.
 
 ## A column that points at another table
 

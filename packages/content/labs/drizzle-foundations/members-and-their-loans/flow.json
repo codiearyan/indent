@@ -6,7 +6,7 @@
       { "id": "db", "label": "db.query", "kind": "file", "mine": true },
       { "id": "card", "label": "memberCard()", "kind": "function", "mine": true, "fn": "memberCard" },
       { "id": "open", "label": "openCards()", "kind": "function", "mine": true, "fn": "openCards" },
-      { "id": "desk", "label": "Odile's desk", "kind": "story" }
+      { "id": "desk", "label": "Hedda's desk", "kind": "story" }
     ],
     "edges": [
       { "from": "tables", "to": "relations", "label": "what fits what" },
@@ -40,7 +40,7 @@
       "steps": [
         {
           "active": ["desk", "card"],
-          "note": "Ines stands at the desk, and Odile asks for her card."
+          "note": "Ines stands at the desk, and Hedda asks for her card."
         },
         {
           "active": ["card", "db->card", "db"],
@@ -65,7 +65,7 @@
       "steps": [
         {
           "active": ["desk", "open"],
-          "note": "It is Friday evening, and Odile wants to call everybody who has a tool at home."
+          "note": "It is Friday evening, and Hedda wants to call everybody who has a tool at home."
         },
         {
           "active": ["db", "db->open", "open"],

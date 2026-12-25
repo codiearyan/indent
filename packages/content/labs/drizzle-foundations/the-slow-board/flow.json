@@ -23,7 +23,7 @@
       "steps": [
         {
           "active": ["screen", "screen->board", "board"],
-          "note": "Odile opens the board and wants every tool, with who has it."
+          "note": "Hedda opens the board and wants every tool, with who has it."
         },
         {
           "active": ["board", "board->db", "db"],

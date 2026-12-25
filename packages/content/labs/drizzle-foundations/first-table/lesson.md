@@ -8,11 +8,11 @@ You know some SQL and some TypeScript, and until now they lived in different fil
 - read every row of a table
 - take the type of a row from the table, so the two can never disagree
 
-## The request from Odile
+## The request from Hedda
 
-Odile runs the desk at Larkrise. Behind her is a drawer with one card per tool.
+Hedda runs the desk at Larkrise. Behind her is a drawer with one card per tool.
 
-> **Odile:** Every card says the same three things: what it is, what kind of tool it is, and the deposit. I want them on the computer, so I can print a label for each shelf. And please, no half cards. Last year somebody wrote down a tool with no deposit, and we lent it for nothing.
+> **Hedda:** Every card says the same three things: what it is, what kind of tool it is, and the deposit. I want them on the computer, so I can print a label for each shelf. And please, no half cards. Last year somebody wrote down a tool with no deposit, and we lent it for nothing.
 
 So a tool without a deposit must be impossible, not just unlikely. That is a job for the database, and you write it down once, in the table.
 
@@ -53,7 +53,7 @@ It finds both through `drizzle.config.ts`. At Larkrise the database is one file,
 
 `npm run push` in this workspace is the same command. When the table already has rows and your change would cost them, it stops and asks first. Here you can say yes: the cards are safe in `src/cards.ts`.
 
-The demo starts from an empty file every time, pushes your table, fills it with Odile's cards and prints what your code reads.
+The demo starts from an empty file every time, pushes your table, fills it with Hedda's cards and prints what your code reads.
 
 ## Rows with a type
 

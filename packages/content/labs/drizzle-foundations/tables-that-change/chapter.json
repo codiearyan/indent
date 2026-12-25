@@ -58,7 +58,7 @@
       "id": "fill-shelves",
       "title": "Put the tools on their shelves",
       "file": "src/schema.ts",
-      "description": "Marek has decided where things go: garden tools on shelf `'G'`, power tools on shelf `'P'`. Hand tools stay where they are.\n\nMake a third migration called `fill_shelves` that holds SQL of your own, and write the move in its `migration.sql`. Only tools that are still `'unsorted'` may move: some have been put away by hand since the last migration, and those stay where somebody put them.\n\nThe check runs your migrations up to the shelf, puts some tools away itself, runs the rest and compares every tool with how it was.",
+      "description": "Hugo has decided where things go: garden tools on shelf `'G'`, power tools on shelf `'P'`. Hand tools stay where they are.\n\nMake a third migration called `fill_shelves` that holds SQL of your own, and write the move in its `migration.sql`. Only tools that are still `'unsorted'` may move: some have been put away by hand since the last migration, and those stay where somebody put them.\n\nThe check runs your migrations up to the shelf, puts some tools away itself, runs the rest and compares every tool with how it was.",
       "nextSteps": [
         "Ask drizzle-kit for an empty migration: the schema does not change this time.",
         "Open its `migration.sql` and write the SQL on a new line, below the comment.",

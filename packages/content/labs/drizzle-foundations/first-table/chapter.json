@@ -10,7 +10,7 @@
     "src/cards.ts"
   ],
   "terminal": {
-    "description": "A shell in your workspace. The demo makes the database from your table, puts Odile's cards in it and prints them.",
+    "description": "A shell in your workspace. The demo makes the database from your table, puts Hedda's cards in it and prints them.",
     "suggestedCommand": "npm run demo"
   },
   "tasks": [

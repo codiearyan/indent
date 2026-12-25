@@ -8,11 +8,11 @@ In this last issue you put a door in front of your functions, so that a phone ca
 - give every refusal an answer with the right status, a refusal by the database included
 - change a row only if it is still in the state you expect, in one statement
 
-## The request from Odile
+## The request from Hedda
 
-A friend of Odile's is making a small app for the members.
+A friend of Hedda's is making a small app for the members.
 
-> **Odile:** People ring me to ask whether the ladder is in. The app could tell them, and they could take a tool and bring it back without queueing. But an app sends all sorts of things, I am told. If it sends nonsense, it should hear what was wrong. And if something breaks on our side, it need not hear our secrets.
+> **Hedda:** People ring me to ask whether the ladder is in. The app could tell them, and they could take a tool and bring it back without queueing. But an app sends all sorts of things, I am told. If it sends nonsense, it should hear what was wrong. And if something breaks on our side, it need not hear our secrets.
 
 `findTools`, `toolById` and `lend` are written. What is missing is the part between them and the web.
 

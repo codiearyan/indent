@@ -1,5 +1,5 @@
 // One Saturday, small enough to read: eight tools, four members and what is out this
-// week. The belt sander is on Marek's bench.
+// week. The belt sander is on Hugo's bench.
 import { cards } from './cards.ts'
 import { db } from './db.ts'
 import { loans, members, tools } from './schema.ts'

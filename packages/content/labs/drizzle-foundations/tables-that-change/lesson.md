@@ -8,11 +8,11 @@ So far your tables came from `push`, and the demo threw the database away each t
 - add a required column to a table that already has rows
 - move data with SQL of your own, in the same row of steps
 
-## The request from Marek
+## The request from Hugo
 
-Marek has spent Sunday with a paint pot. Every shelf at Larkrise has a letter now.
+Hugo has spent Sunday with a paint pot. Every shelf at Larkrise has a letter now.
 
-> **Marek:** I want to see on the computer which shelf a tool stands on. Garden things go on G, power tools on P. Odile has all her cards in there since Saturday, so please do not make her type them again.
+> **Hugo:** I want to see on the computer which shelf a tool stands on. Garden things go on G, power tools on P. Hedda has all her cards in there since Saturday, so please do not make her type them again.
 
 The code is one new column. The cards are the hard part. `push` compares your schema with the database and changes the database on the spot. When a change does not fit the rows that are there, it asks whether it may go on, and going on means that every row is wiped. It also leaves no trace, so nobody can make the same change on another computer.
 
@@ -94,4 +94,4 @@ Think about `WHERE` twice here. While you write, people go on working. If somebo
 2. Add `shelf` to `src/schema.ts` and make the migration `shelf`.
 3. Make an empty migration, `fill_shelves`, and write the move to the shelves.
 
-`npm run demo` is a rehearsal. It starts with an empty file, runs your migrations one at a time, puts in Odile's cards after the first, and lets Marek put one tool away by hand after the second. It leaves `library.db` full of tools, so you can also run the next migration on it yourself.
+`npm run demo` is a rehearsal. It starts with an empty file, runs your migrations one at a time, puts in Hedda's cards after the first, and lets Hugo put one tool away by hand after the second. It leaves `library.db` full of tools, so you can also run the next migration on it yourself.

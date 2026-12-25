@@ -8,11 +8,11 @@ Your code gives the right answers now. In this issue it learns to give them chea
 - let the database add up figures, and get a real number back
 - read the plan of a query, and add the index it is missing
 
-## The request from Odile
+## The request from Hedda
 
 Larkrise has grown. There are 25 of every tool now, 40 members, and 2,000 loans in the file. Above the desk hangs a screen with every tool on it, driven by the oldest computer they own.
 
-> **Odile:** The board was instant when we had eight tools. Now I open it and I can say good morning to somebody before it is there. Nothing on it is wrong, mind you. And while you are at it, the list of who is late takes its time as well.
+> **Hedda:** The board was instant when we had eight tools. Now I open it and I can say good morning to somebody before it is there. Nothing on it is wrong, mind you. And while you are at it, the list of who is late takes its time as well.
 
 Run `npm run demo` first. On your computer it is quick, so do not wait to feel the problem. Read what is printed beside the board: how many statements were sent and how many rows came back.
 

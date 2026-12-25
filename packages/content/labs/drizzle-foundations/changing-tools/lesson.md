@@ -9,11 +9,11 @@ Rows do not stay as they were added. Tools break, prices go up, and some things 
 - remove rows, and know exactly what you removed
 - keep a missing `where` from costing you the whole table
 
-## The request from Marek
+## The request from Hugo
 
-Marek repairs the tools at the bench in the back.
+Hugo repairs the tools at the bench in the back.
 
-> **Marek:** I want to mark a tool broken, with a word about why, and mark it fixed when it is. When it works again my old note has to go, or Odile tells people the belt is torn when I put a new one on yesterday. She also wants more deposit on the power tools. And what I can't repair goes to the scrap yard, so take those off and give me the names. I have to load them in the van.
+> **Hugo:** I want to mark a tool broken, with a word about why, and mark it fixed when it is. When it works again my old note has to go, or Hedda tells people the belt is torn when I put a new one on yesterday. She also wants more deposit on the power tools. And what I can't repair goes to the scrap yard, so take those off and give me the names. I have to load them in the van.
 
 Three kinds of change: one row, many rows at once, and rows that disappear.
 

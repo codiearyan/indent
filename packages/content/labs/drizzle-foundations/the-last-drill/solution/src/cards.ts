@@ -1,4 +1,4 @@
-// Odile's index cards. Deposits are in pence.
+// Hedda's index cards. Deposits are in pence.
 export const cards = [
   { name: 'Cordless drill', kind: 'power', depositPence: 3000, shelf: 'P', addedOn: '2026-05-02' },
   { name: 'Hedge trimmer', kind: 'garden', depositPence: 2500, shelf: 'G', addedOn: '2026-05-02' },

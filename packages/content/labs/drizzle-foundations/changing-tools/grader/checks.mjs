@@ -74,7 +74,7 @@ export const checks = {
           set('A broken tool gets a new note', [11, false, 'Handle gone'], broken('Handle gone'),
             'This tool was broken already and had a note. The new note should take its place.'),
           set('A tool is marked broken without a note', [11, false], {},
-            'Nobody gave a note this time, so what Marek wrote earlier should still be there.'),
+            'Nobody gave a note this time, so what Hugo wrote earlier should still be there.'),
           set('A tool works again', [11, true], { working: true, note: null },
             'The tool works again, so it should be marked that way and the old note should be gone: empty, not a text.'),
           set('A tool works again, and somebody gives a note', [11, true, 'New handle'], { working: true, note: null },

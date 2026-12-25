@@ -22,6 +22,6 @@ for (const [i, name] of migrations.entries()) {
   if (hasShelves() && !placed) {
     putAway('Belt sander', 'B')
     placed = true
-    console.log('Marek puts the Belt sander on shelf B, next to his bench.')
+    console.log('Hugo puts the Belt sander on shelf B, next to his bench.')
   }
 }

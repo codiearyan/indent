@@ -8,9 +8,9 @@ A join answers a question with rows. A screen often wants something else: one me
 - ask for a row together with everything that belongs to it, in one statement
 - pick rows by what belongs to them, and leave out what you do not need
 
-## The request from Odile
+## The request from Hedda
 
-> **Odile:** When Ines stands at my desk, I want her card. Who she is, everything she ever borrowed, the newest at the top, and what each tool is. In the drawer it was one card. In the computer it is three tables.
+> **Hedda:** When Ines stands at my desk, I want her card. Who she is, everything she ever borrowed, the newest at the top, and what each tool is. In the drawer it was one card. In the computer it is three tables.
 
 You could write it with the joins you know. But look at what comes back for a member with three loans: three rows, with the member's name and email on each, and you still have to fold them into one card. For a member with no loans there is a row full of nulls to catch.
 

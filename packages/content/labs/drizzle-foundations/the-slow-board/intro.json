@@ -1,7 +1,7 @@
 {
   "stations": [
     {
-      "title": "Odile",
+      "title": "Hedda",
       "say": "The board takes for ever now.",
       "note": "200 tools hang at Larkrise."
     },
@@ -34,7 +34,7 @@
     "right": "at once"
   },
   "captions": [
-    "Larkrise has 200 tools now, and Odile waits for the board above the desk.",
+    "Larkrise has 200 tools now, and Hedda waits for the board above the desk.",
     "Nothing on it is wrong, but it goes back to the database for every single tool.",
     "You ask once, let the database add up who is late, and give it an index.",
     "The board is there at once, and belt sander 03 is still with Ines Dell.",

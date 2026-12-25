@@ -1,18 +1,18 @@
 {
   "scene": {
     "nodes": [
-      { "id": "marek", "label": "Marek's shelves", "kind": "story" },
+      { "id": "hugo", "label": "Hugo's shelves", "kind": "story" },
       { "id": "schema", "label": "schema.ts", "kind": "file", "mine": true },
       { "id": "folder", "label": "drizzle folder", "kind": "file", "mine": true },
       { "id": "table", "label": "Tools in use", "kind": "data" },
-      { "id": "odile", "label": "Odile's desk", "kind": "story" }
+      { "id": "hedda", "label": "Hedda's desk", "kind": "story" }
     ],
     "edges": [
-      { "from": "marek", "to": "schema", "label": "a new column" },
-      { "from": "marek", "to": "folder", "label": "what goes where" },
+      { "from": "hugo", "to": "schema", "label": "a new column" },
+      { "from": "hugo", "to": "folder", "label": "what goes where" },
       { "from": "schema", "to": "folder", "label": "generate" },
       { "from": "folder", "to": "table", "label": "migrate" },
-      { "from": "table", "to": "odile", "label": "all her cards" }
+      { "from": "table", "to": "hedda", "label": "all her cards" }
     ],
     "note": "A change to the table is written down as a migration first, and then runs on the library that is in use without losing a card."
   },
@@ -37,8 +37,8 @@
     "shelf": {
       "steps": [
         {
-          "active": ["marek", "marek->schema", "schema"],
-          "note": "Marek wants to see the shelf of every tool, so the table gets one more column."
+          "active": ["hugo", "hugo->schema", "schema"],
+          "note": "Hugo wants to see the shelf of every tool, so the table gets one more column."
         },
         {
           "active": ["schema->folder", "folder"],
@@ -49,16 +49,16 @@
           "note": "The change runs on a table full of tools, and each of them needs a shelf from that moment on."
         },
         {
-          "active": ["table->odile", "odile"],
-          "note": "Odile finds all her cards again, with one more thing on each."
+          "active": ["table->hedda", "hedda"],
+          "note": "Hedda finds all her cards again, with one more thing on each."
         }
       ]
     },
     "fill-shelves": {
       "steps": [
         {
-          "active": ["marek", "marek->folder", "folder"],
-          "note": "Marek says which kind of tool goes where, and you write that down as SQL of your own."
+          "active": ["hugo", "hugo->folder", "folder"],
+          "note": "Hugo says which kind of tool goes where, and you write that down as SQL of your own."
         },
         {
           "active": ["table"],

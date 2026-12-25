@@ -23,7 +23,7 @@
         {
           "active": ["drawer", "drawer->schema", "schema"],
           "value": { "kind": "array", "label": "on every card", "values": ["name", "kind", "depositPence"] },
-          "note": "Every card in Odile's drawer says the same three things, and you write them down as columns."
+          "note": "Every card in Hedda's drawer says the same three things, and you write them down as columns."
         },
         {
           "active": ["schema", "schema->table", "table"],

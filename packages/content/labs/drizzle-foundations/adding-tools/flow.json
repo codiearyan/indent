@@ -24,7 +24,7 @@
         {
           "active": ["schema"],
           "value": { "kind": "array", "label": "new on every card", "values": ["working", "note", "addedOn"] },
-          "note": "A card gets three more parts: whether the tool works, what Marek wrote on it, and the day it came in."
+          "note": "A card gets three more parts: whether the tool works, what Hugo wrote on it, and the day it came in."
         },
         {
           "active": ["box", "schema"],
@@ -49,7 +49,7 @@
               { "key": "depositPence", "value": 3500 }
             ]
           },
-          "note": "Odile takes the leaf blower's card from the box. It only says three things."
+          "note": "Hedda takes the leaf blower's card from the box. It only says three things."
         },
         {
           "active": ["one", "one->schema", "schema", "schema->table", "table"],
@@ -79,7 +79,7 @@
         },
         {
           "active": ["many"],
-          "note": "Odile hears how many went in. For an empty box there is nothing to ask the database."
+          "note": "Hedda hears how many went in. For an empty box there is nothing to ask the database."
         }
       ]
     }
