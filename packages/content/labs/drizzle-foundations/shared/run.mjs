@@ -2,7 +2,7 @@
 // library.db in the sandbox as it does in the workspace; every case starts with fresh rows.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { DatabaseSync } from 'node:sqlite'
+import { DatabaseSync, StatementSync } from 'node:sqlite'
 import { pathToFileURL } from 'node:url'
 
 const plan = JSON.parse(readFileSync(process.argv[2], 'utf8'))
@@ -41,14 +41,25 @@ const dump = () =>
     ])
   )
 
-// Every statement the learner's code hands to the database, whatever Drizzle call made it.
+// Every statement the learner's code runs, whatever Drizzle call made it. Counted when it runs, not
+// when it is prepared, because one prepared statement can run many times.
 let log = []
-const watching = new WeakSet([own])
-for (const method of ['prepare', 'exec']) {
-  const original = DatabaseSync.prototype[method]
-  DatabaseSync.prototype[method] = function (sql, ...rest) {
-    if (!watching.has(this)) log.push(String(sql))
-    return original.call(this, sql, ...rest)
+const ours = new WeakSet([own])
+const { prepare, exec } = DatabaseSync.prototype
+DatabaseSync.prototype.prepare = function (...args) {
+  const statement = prepare.apply(this, args)
+  if (ours.has(this)) ours.add(statement)
+  return statement
+}
+DatabaseSync.prototype.exec = function (sql) {
+  if (!ours.has(this)) log.push(String(sql))
+  return exec.call(this, sql)
+}
+for (const method of ['run', 'get', 'all', 'iterate']) {
+  const original = StatementSync.prototype[method]
+  StatementSync.prototype[method] = function (...params) {
+    if (!ours.has(this)) log.push(this.sourceSQL)
+    return original.apply(this, params)
   }
 }
 
