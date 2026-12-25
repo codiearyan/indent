@@ -180,10 +180,13 @@ function afterParams(code, name) {
   return code.slice(i + 1).trimStart()
 }
 
-function silencers(section, whole) {
+function silencers(section, whole, casts = false) {
   const code = checkedCode(section.text)
   const at = new Set()
-  for (const m of code.matchAll(/\bany\b|(?:^|[^\w$.])as\s+(?!const\b)[A-Za-z_$({[]/gm)) {
+  const silent = casts
+    ? /\bany\b/g
+    : /\bany\b|(?:^|[^\w$.])as\s+(?!const\b)[A-Za-z_$({[]/gm
+  for (const m of code.matchAll(silent)) {
     at.add(code.slice(0, m.index + m[0].search(/any|as/)).split('\n').length - 1)
   }
   const found = [...at].map((i) => `line ${section.start + i + 1}: ${section.lines[i].trim()}`)
@@ -264,6 +267,9 @@ const pass = (name, output) => ({ name, passed: true, output })
  * - follow: { type, with } replaces the shared declaration of `type` with the text `with`, or
  *   { swaps } replaces files; then uses must compile and misuses be refused, so a type made from
  *   another follows it and a copy written out by hand does not; name and message for the result
+ * - after: [2, 3] for a task that calls what other tasks made: the solution's lines of those tasks
+ *   stand in for the learner's, so an earlier mistake never fails this task
+ * - casts: true accepts a value followed by as and a type, for a task whose lesson teaches it
  * - tsconfig: { need, messages }: the learner's tsconfig.json can be read, checks the file, has
  *   each setting of `need` on (strict for all of STRICT), and accepts the task's lines
  */
@@ -297,7 +303,8 @@ export async function judge(t, spec) {
       )
     ]
   }
-  const borrowed = borrowedTypes(lines, p)
+  const borrowed = borrowedTypes(lines, p, spec.after)
+  const earlier = spec.after?.length ? await solved(t, file, spec.after) : ''
   const base = lines.map((line, i) =>
     i < p.first || (i >= p.start && i < p.end) || borrowed.has(i) ? line : ''
   )
@@ -311,7 +318,7 @@ export async function judge(t, spec) {
       kept[at] = kept[at].replace(re, (_, head) => head + literal(value))
       for (let i = at + 1; i <= end; i++) kept[i] = ''
     }
-    return { text: kept.join('\n') }
+    return { text: `${kept.join('\n')}${earlier}` }
   }
   const main = withGiven(spec.given ?? {})
   const missing =
@@ -328,6 +335,18 @@ export async function judge(t, spec) {
   const sectionLines = lines.slice(p.start, p.end)
   const section = { start: p.start, lines: sectionLines, text: sectionLines.join('\n') }
   const sectionCode = codeOnly(section.text)
+
+  const empty = (spec.results ?? []).find((name) =>
+    new RegExp(`\\bfunction\\s+${name}\\s*\\(\\s*\\)\\s*\\{\\s*\\}`).test(sectionCode)
+  )
+  if (empty) {
+    return [
+      fail(
+        `${empty} is written`,
+        `${empty} is still empty. Under // ${label}, give it its parameters, its types and its body.`
+      )
+    ]
+  }
 
   const extra = { '.grader/read.mjs': null }
   if (spec.uses) extra['.grader/uses.ts'] = t.chapterPath(spec.uses)
@@ -402,7 +421,7 @@ export async function judge(t, spec) {
     )
   }
 
-  const off = silencers(section, whole)
+  const off = silencers(section, whole, spec.casts)
   if (off.fileOff) {
     details.push(
       fail(
@@ -424,7 +443,7 @@ export async function judge(t, spec) {
     details.push(
       fail(
         `${label} uses real types`,
-        `The word any, or a value followed by as and a type, tells the compiler to stop checking that value. It hides mistakes instead of catching them, so Check does not accept it here. ${spec.messages?.real ?? 'Write a real type and let the compiler check it.'}`,
+        `${spec.casts ? 'The word any tells' : 'The word any, or a value followed by as and a type, tells'} the compiler to stop checking that value. It hides mistakes instead of catching them, so Check does not accept it here. ${spec.messages?.real ?? 'Write a real type and let the compiler check it.'}`,
         off.found.join('\n')
       )
     )
@@ -868,17 +887,38 @@ function typeDeclaration(code, name) {
 }
 
 /**
+ * The solution's lines of `tasks`, to put after the learner's so line numbers still match, without
+ * the lines that print. Only function and type declarations work there: a const would come too late.
+ */
+async function solved(t, file, tasks) {
+  const lines = (await readFile(t.chapterPath(`solution/${file}`), 'utf8')).split('\n')
+  const code = codeOnly(lines.join('\n')).split('\n')
+  const text = tasks.flatMap((n) => {
+    const { start, end } = part(lines, n)
+    const kept = []
+    for (let i = start; i < end; i++) {
+      if (/^console\./.test(code[i])) i = declarationEnd(lines, i)
+      else kept.push(lines[i])
+    }
+    return kept
+  })
+  return `\n${text.join('\n')}`
+}
+
+/**
  * The lines of each type written under another task that this task's code uses by name, such as
  * a PriceRule from Task 2 as the result type in Task 4. The learner's npm run types sees them, so
  * Check keeps them too; values and functions of other tasks stay blanked.
  */
-function borrowedTypes(lines, p) {
+function borrowedTypes(lines, p, after = []) {
   const code = codeOnly(lines.join('\n')).split('\n')
   const own = code.slice(p.start, p.end).join('\n')
   const kept = new Set()
+  const supplied = after.map((n) => part(lines, n)).filter(Boolean)
   const re = /(?:^|[^\w$.])(?:type|interface)\s+([A-Za-z_$][\w$]*)/
   for (let i = p.first; i < lines.length; i++) {
     if (i >= p.start && i < p.end) continue
+    if (supplied.some((s) => i >= s.start && i < s.end)) continue
     const m = re.exec(code[i])
     if (!m || !new RegExp(`(?:^|[^\\w$.])${m[1].replaceAll('$', '\\$')}\\b`).test(own)) continue
     const end = typeEnd(code, i)

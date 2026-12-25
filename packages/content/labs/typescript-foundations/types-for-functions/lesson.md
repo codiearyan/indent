@@ -2,22 +2,22 @@
 
 ## What you will be able to do
 
-The form's values have honest types now. Next to them sits Rafe's price list: a handful of functions that take whatever they are given and hand back whatever comes out. A function is where types pay the most, because one function is called from many places, and every one of those calls is checked against it. By the end of this issue you will be able to:
+The order form's values have types now. Next to it sits Rafe's price list, and it is empty: he deleted the functions and left you the notes. This is the issue where you stop fixing his code and write your own. By the end of it you will be able to:
 
-- give a function's parameters their types, and say why the compiler insists
-- write the type of what a function gives back, and say when it is worth writing
-- let a call leave a parameter out, with a default or with a question mark
-- read `void`, and write a whole typed function yourself
+- give a function's parameters their types
+- write the type of what a function gives back, and say what that buys you
+- let a call leave a value out, with a default or with a question mark
+- write a whole typed function from a sentence of plain words
 
 ## The request from Imogen
 
-> **Imogen:** Rafe's price list worked, as long as Rafe was the one calling it. Last week I called the label function without the size and printed forty labels that said "undefined g". I want the code to stop me before I do that.
+> **Imogen:** Last week I called the label function without the size and printed forty labels that said "undefined g". Forty! I would like the code to stop me *before* the printer does.
 
 All four tasks are in `src/pricing.ts`.
 
 ## Parameters need a type
 
-A variable gets a value on the line that makes it, so the compiler can work out its type. A parameter does not: its value comes from a call somewhere else. So the compiler does not guess, and in this repo it refuses a parameter with no type:
+A variable gets its value on the line that makes it, so the compiler can work out its type. A parameter gets its value from a call somewhere else, so the compiler cannot know, and it asks you:
 
 ```
 src/scones.ts:1:20 - error TS7006: Parameter 'scones' implicitly has an 'any' type.
@@ -26,9 +26,7 @@ src/scones.ts:1:20 - error TS7006: Parameter 'scones' implicitly has an 'any' ty
                      ~~~~~~
 ```
 
-`any` is the type that switches checking off: anything goes in and anything goes out. "Implicitly" means you did not ask for it. The compiler is telling you it would have to give up on this parameter, and it will not do that quietly.
-
-A parameter takes a type the way a variable does, with a colon after its name:
+`any` means "could be anything, do not check it". The compiler will not assume that without telling you. The answer is a colon and a type after each name:
 
 ```ts
 function trayPrice(scones: number, pencePerScone: number) {
@@ -36,11 +34,11 @@ function trayPrice(scones: number, pencePerScone: number) {
 }
 ```
 
-Now every call is checked. `trayPrice('4', 90)` is refused with the `Argument of type ... is not assignable to parameter of type ...` message you read in the first issue, and so is a call with too few or too many values.
+From now on every call is checked. `trayPrice('4', 90)` is refused, and so is `trayPrice(4)`.
 
-## The result type
+## The type of the result
 
-What a function gives back has a type too, written after the round brackets of the parameters:
+What a function gives back has a type too. It goes after the round brackets:
 
 ```ts
 function trayPrice(scones: number, pencePerScone: number): number {
@@ -48,35 +46,27 @@ function trayPrice(scones: number, pencePerScone: number): number {
 }
 ```
 
-Leave it out and the compiler works it out from the `return` lines. Write it and the compiler does the opposite: it checks the body against it. That matters when the body is wrong. Without a written result type, a mistake inside changes the type the function seems to have, and the error shows up far away, at a call. With it, the error is in the function, where the mistake is:
+You may leave it out, and the compiler works it out from the `return` lines. Writing it is a promise the compiler holds the body to. Say one path through the function forgets to return:
 
-```
-src/scones.ts:11:39 - error TS2355: A function whose declared type is neither 'undefined', 'void', nor 'any' must return a value.
-
-11 function sconeLabel(flavour: string): string {
-                                         ~~~~~~
-```
-
-That function promises text and only prints. Printing is not giving back.
-
-## void
-
-Some functions only do something, such as printing, and give nothing back. Their result type is `void`, which means "nothing useful comes out". The compiler works it out for any function with no `return`. If you then use the result as if it were a value, it says so:
-
-```
-src/scones.ts:10:7 - error TS2322: Type 'void' is not assignable to type 'string'.
-
-10 const said: string = announce('cheese')
-         ~~~~
+```ts
+function trayPrice(scones: number, pencePerScone: number): number {
+  if (scones > 12) return scones * pencePerScone * 0.9
+}
 ```
 
-When you see `void` where you expected a value, look at the function: it probably prints the value instead of returning it.
+```
+src/scones.ts:1:60 - error TS2366: Function lacks ending return statement and return type does not include 'undefined'.
+```
 
-## Parameters a call may leave out
+The error is in the function, where the mistake is, and not at some call in another file. That is why every task in this issue asks for the result type.
 
-A parameter with a type is required. There are two ways to say a call may leave it out.
+A function that only does something, such as printing, gives nothing back. Its result type is `void`. If you see `void` in a message where you expected a value, the function probably prints its answer instead of returning it.
 
-A **default value** comes after the type. When a call leaves the parameter out, the default is used, so inside the function it always has a value:
+## Values a call may leave out
+
+A parameter with a type is required. There are two ways to say it is not.
+
+A **default** steps in when the value is missing, so inside the function there is always a number:
 
 ```ts
 function trayCount(trays: number, perTray: number = 12): number {
@@ -85,10 +75,19 @@ function trayCount(trays: number, perTray: number = 12): number {
 trayCount(3) // 36
 ```
 
-A **question mark** after the name makes the parameter optional without a default: `perTray?: number`. Inside the function it may then be `undefined`, and you have to deal with that yourself, for example with `perTray ?? 12`. A default is shorter when there is an obvious usual value.
+A **question mark** says the value may simply not be there. Inside the function it is then a `number` or `undefined`, and the compiler makes you deal with both before you use it:
 
-Optional parameters go after the required ones.
+```ts
+function trayNote(flavour: string, burnt?: number): string {
+  if (burnt === undefined) return flavour
+  return `${flavour}, ${burnt} burnt`
+}
+```
+
+After that `if`, the compiler knows `burnt` is a number. Use a default when there is an obvious usual value, and a question mark when "not there" means something of its own. Both kinds go after the required parameters.
 
 ## Your work in this issue
 
-Open `src/pricing.ts`. Each task is one function. Give it its types, read what the compiler says, and fix what it finds; in Task 4 you write the whole function. Run `npm run types` after each change and `node src/pricing.ts` to see the prices. Check calls your functions with values of its own, so keep the names the comments give and the `export` in front of each.
+Open `src/pricing.ts`. Run `npm run types` first: every error is a function you have not written yet, so the list of errors is your list of things to do. Write one function at a time, and watch the list get shorter. `node src/pricing.ts` prints what your functions give back.
+
+Task 4 calls the functions of Tasks 1 and 3, so do them in order. Keep the names and the `export` in front of each function: that is how Check finds them.

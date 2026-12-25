@@ -1,49 +1,39 @@
 // The price list. Run it with: node src/pricing.ts
 // Check its types with: npm run types
 //
-// Rafe's pricing functions take whatever they are given and hand back whatever comes out. Each
-// task below gives one function the types of what it takes and what it gives back, so the
-// compiler checks every call.
-//
 // 1. The price of a tin
 // 2. A label with a usual size
-// 3. The packing line
-// 4. Shipping, written whole
+// 3. Shipping by weight
+// 4. The whole order
+//
+// Each function below is empty. Give it its parameters, its types and its body. Until you do, the
+// compiler refuses the line that calls it, and Node prints undefined.
 
 // Task 1: The price of a tin
-// Give tinPrice the types of its two parameters and of its result. Like this: Price: 1000
-export function tinPrice(grams, pencePer100g) {
-  return Math.round((grams * pencePer100g) / 100)
-}
+// 125 g of a tea that costs 800 pence per 100 g comes to 1000 pence. Round to a whole penny.
+export function tinPrice() {}
+
 console.log('Price:', tinPrice(125, 800))
 
 // Task 2: A label with a usual size
-// tinLabel takes a blend and the grams in the tin, and gives back a label like: Hearth Assam, 250 g
-// Most tins hold 100 g, so a call without the grams should label a 100 g tin.
-// Give it its types, and make the grams something a call may leave out.
-export function tinLabel(blend, grams) {
-  return `${blend}, ${grams} g`
-}
+// The blend, a comma and the grams, like: Hearth Assam, 250 g
+// Most tins hold 100 g, so a call that leaves the grams out labels a 100 g tin.
+export function tinLabel() {}
+
 console.log('Label:', tinLabel('Hearth Assam', 250))
 console.log('Label:', tinLabel('Morning Keemun'))
 
-// Task 3: The packing line
-// packedLine should give back a line like: Packed 3 tins for OK-1042
-// Read what the compiler says about the line that calls it, then fix packedLine and write its
-// result type.
-export function packedLine(orderId: string, tins: number) {
-  console.log(`Packed ${tins} tins for ${orderId}`)
-}
-const line: string = packedLine('OK-1042', 3)
-console.log('Line:', line)
+// Task 3: Shipping by weight
+// Up to and including 500 g costs 295 pence, up to and including 2000 g costs 450, and anything
+// heavier 900. Express adds 350 to any of them.
+export function shippingFor() {}
 
-// Task 4: Shipping, written whole
-// Write a function called shippingFor here, with export in front, from the word function to its
-// closing brace. It takes the grams in an order (a number) and whether it goes express (true or
-// false), and gives back the shipping in pence (a number), with every type written:
-// - up to and including 500 g: 295
-// - up to and including 2000 g: 450
-// - anything heavier: 900
-// - express adds 350 to any of these
-// Then take away the // at the start of the line below.
-// console.log('Shipping:', shippingFor(750, true))
+console.log('Shipping:', shippingFor(750, true))
+
+// Task 4: The whole order
+// The price of the tea plus its shipping, less a voucher when there is one. Most orders have no
+// voucher. Call tinPrice and shippingFor inside it. An order never costs less than 0.
+export function orderTotal() {}
+
+console.log('Total:', orderTotal(125, 800, false))
+console.log('Total:', orderTotal(125, 800, false, 500))

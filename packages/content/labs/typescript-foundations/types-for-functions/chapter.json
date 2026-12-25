@@ -1,27 +1,29 @@
 {
   "id": "types-for-functions",
   "title": "Types for functions",
-  "files": ["src/pricing.ts"],
+  "files": [
+    "src/pricing.ts"
+  ],
   "terminal": {
-    "description": "A shell in your workspace. `node src/pricing.ts` runs the price list, and `npm run types` checks its types.",
+    "description": "A shell in your workspace. `npm run types` lists what is still missing, and `node src/pricing.ts` runs the price list.",
     "suggestedCommand": "npm run types"
   },
   "tasks": [
     {
-      "id": "price",
-      "title": "Type the price of a tin",
+      "id": "tin-price",
+      "title": "Price a tin",
       "file": "src/pricing.ts",
-      "description": "Under `// Task 1` in `src/pricing.ts`, the compiler refuses the parameters of `tinPrice`, because nothing says what they are. Give `grams` and `pencePer100g` their types, and write the type of what `tinPrice` gives back. Leave its body as it is.\n\nCheck reads your function for the result type. It compiles it with calls of its own: right calls must compile, and calls that pass text or use the price as text must be refused. It calls `tinPrice` with prices of its own.",
+      "description": "Write `tinPrice(grams, pencePer100g)`. It gives back the price of the tin in pence, rounded to a whole penny.\n\n```ts\ntinPrice(125, 800) // 1000\n```\n\nCheck calls it with other tins, and makes sure a weight written as text is refused.",
       "nextSteps": [
-        "Run `npm run types` and read the two errors for the line of `tinPrice`.",
-        "Write a type after each parameter, the way you wrote one after a variable.",
-        "Write the result type after the closing round bracket of the parameters, before the `{`.",
-        "Run both commands again."
+        "Put the two parameters between the round brackets, each with a colon and its type.",
+        "Write the type of the result after the brackets.",
+        "Work out the price of 1 g, then of the whole tin, and round it.",
+        "Run `npm run types`: the error for Task 1 should be gone."
       ],
       "hints": [
-        "`Parameter 'grams' implicitly has an 'any' type` means the compiler does not know what `grams` is, and will not guess for a parameter.",
-        "A parameter gets its type the same way a variable does: the name, a colon, the type. The result type goes after the `)` of the parameters, also after a colon.",
-        "`export function tinPrice(grams: number, pencePer100g: number): number {`."
+        "Both things you are given are numbers, and so is the price.",
+        "The price is per 100 g, so multiply by the grams and divide by 100. `Math.round` gives a whole penny.",
+        "It starts `export function tinPrice(grams: number, pencePer100g: number): number {`."
       ],
       "docs": [
         {
@@ -46,20 +48,20 @@
       "points": 10
     },
     {
-      "id": "label",
-      "title": "Give the label a usual size",
+      "id": "tin-label",
+      "title": "Label a tin",
       "file": "src/pricing.ts",
-      "description": "Under `// Task 2`, give `tinLabel` its types: a blend that is text, grams that are a number, and a result that is text. Most tins hold 100 g, so make the grams something a call may leave out: `tinLabel('Morning Keemun')` gives back `Morning Keemun, 100 g`.\n\nCheck reads your function for the result type. It compiles calls of its own: with and without the grams must compile, while a call with no blend, with grams as text, or using the label as a number must be refused. It calls `tinLabel` both ways.",
+      "description": "Write `tinLabel(blend, grams)`. A call may leave the grams out, and then the tin holds 100 g.\n\n```ts\ntinLabel('Hearth Assam', 250) // 'Hearth Assam, 250 g'\ntinLabel('Morning Keemun')    // 'Morning Keemun, 100 g'\n```\n\nCheck calls it both ways, and makes sure a label without a blend is refused.",
       "nextSteps": [
-        "Run `npm run types` and read the errors for Task 2, including the one about the call with one argument.",
-        "Give the two parameters and the result their types.",
-        "Make the grams a parameter a call may leave out, worth 100 when it is left out.",
-        "Run both commands: the second label should read 100 g."
+        "Write both parameters with their types, and the type of the result.",
+        "Build the label with a template literal.",
+        "Run `npm run types` and read what it says about the second call.",
+        "Give the grams a value to use when a call leaves them out."
       ],
       "hints": [
-        "A parameter is required unless the function says otherwise. The lesson shows two ways to say a parameter may be left out.",
-        "A default value, written `= value` after the parameter's type, is used when the call leaves the parameter out. The compiler then lets calls skip it.",
-        "`export function tinLabel(blend: string, grams: number = 100): string {`."
+        "Which of the two values may a call leave out, and what should stand in for it?",
+        "A default value goes after the type of the parameter. With one, the compiler lets a call leave that value out.",
+        "The second parameter has the shape `grams: number = ...`, with the usual size in place of the dots."
       ],
       "docs": [
         {
@@ -74,48 +76,20 @@
       "points": 10
     },
     {
-      "id": "packed",
-      "title": "Give back the packing line",
+      "id": "shipping-cost",
+      "title": "Work out the shipping",
       "file": "src/pricing.ts",
-      "description": "Under `// Task 3`, the compiler refuses the line that calls `packedLine`. Read why, then change `packedLine` so it gives back a line like `Packed 3 tins for OK-1042` instead of only printing it, and write its result type.\n\nCheck reads your function for the result type, and compiles calls of its own: using the line as text must compile, while swapping the order id and the tins, or using the line as a number, must be refused. It calls `packedLine` with orders of its own.",
+      "description": "Write `shippingFor(grams, express)`, where `express` is true or false. It gives back pence.\n\n| Weight | Price |\n| --- | --- |\n| up to and including 500 g | 295 |\n| up to and including 2000 g | 450 |\n| heavier | 900 |\n\nExpress adds 350 to any of them, so `shippingFor(750, true)` gives `800`.\n\nCheck tries weights right on the edges of the table.",
       "nextSteps": [
-        "Run `npm run types` and read the error for the line of `line`.",
-        "Point at `packedLine` in the editor: what result type did the compiler work out?",
-        "Write the result type the line should have, and read the new error.",
-        "Make the function give the line back, and run both commands again."
+        "Write the parameters and the result with their types.",
+        "Work out the price for the weight first, lightest parcel first.",
+        "Add the express price when `express` is true.",
+        "Try 500, 501, 2000 and 2001 g on the line below the function."
       ],
       "hints": [
-        "`void` is the type of what a function gives back when it gives nothing back. A function with no `return` has the result type `void`.",
-        "Once the result type is written, the compiler checks the body against it. A function that promises text must end with a `return` of text.",
-        "Change the result type to `: string` and the `console.log(...)` inside to `return` with the same template literal."
-      ],
-      "docs": [
-        {
-          "title": "void",
-          "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html#void"
-        },
-        {
-          "title": "return",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/return"
-        }
-      ],
-      "points": 10
-    },
-    {
-      "id": "shipping",
-      "title": "Write the shipping function whole",
-      "file": "src/pricing.ts",
-      "description": "Under `// Task 4`, write a function called `shippingFor`, with `export` in front, from the word `function` to its closing brace. It takes the grams in an order (a number) and whether it goes express (true or false), and gives back the shipping in pence (a number), with every type written:\n\n- up to and including 500 g: `295`\n- up to and including 2000 g: `450`\n- anything heavier: `900`\n- express adds `350` to any of these\n\nThen take away the `//` in front of the line that prints it, to see it run. Check reads your function for its result type, compiles calls of its own (a call without express, or with text, must be refused), and calls it with orders on both sides of each edge.",
-      "nextSteps": [
-        "Write the first line: `export function`, the name, two typed parameters and the result type.",
-        "Work out the price from the grams, then add the express part.",
-        "Take away the `//` in front of the line under it.",
-        "Run both commands, and try a few weights of your own on the line."
-      ],
-      "hints": [
-        "A whole function is the word `function`, its name, the parameters with their types in round brackets, a colon and the result type, then the body in curly braces.",
-        "Ask about the grams from small to large with `if` and `else if`, and keep the price in a `let`. Then add 350 when `express` is true.",
-        "It starts `export function shippingFor(grams: number, express: boolean): number {`, and `grams <= 500` is the first question."
+        "There is a type for true or false, next to `number` and `string`.",
+        "Test the smallest weight first. `<=` lets the edge itself in. Every path has to end in a `return`, or the compiler says so.",
+        "Work out `const extra = express ? 350 : 0` first, then add it in each `return`, as in `if (grams <= 500) return 295 + extra`."
       ],
       "docs": [
         {
@@ -125,6 +99,34 @@
         {
           "title": "if...else",
           "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/if...else"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "order-total",
+      "title": "Total the order",
+      "file": "src/pricing.ts",
+      "description": "Write `orderTotal(grams, pencePer100g, express, voucher)`. It adds the price of the tea and its shipping, using your `tinPrice` and `shippingFor`, and takes the voucher off. Most orders have no voucher, so a call may leave it out. The total never goes below 0.\n\n```ts\norderTotal(125, 800, false)      // 1295\norderTotal(125, 800, false, 500) // 795\n```\n\nCheck tries orders with no voucher, and one with a voucher worth more than the order.",
+      "nextSteps": [
+        "Write the four parameters with their types. Which one may be missing?",
+        "Add what `tinPrice` and `shippingFor` give back.",
+        "Run `npm run types` and read what it says about the voucher.",
+        "Deal with a missing voucher, then with one that is too big."
+      ],
+      "hints": [
+        "Call the two functions you wrote and add their results. Leave their rules where they are.",
+        "`voucher?: number` may be `undefined` inside the function, and the compiler refuses to subtract that. Check for it first, or give it a default that changes nothing.",
+        "Return the total by itself when `voucher === undefined`. Otherwise `Math.max(0, ...)` keeps the answer from going under 0."
+      ],
+      "docs": [
+        {
+          "title": "Optional parameters",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html#optional-parameters"
+        },
+        {
+          "title": "Math.max()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/max"
         }
       ],
       "points": 10
