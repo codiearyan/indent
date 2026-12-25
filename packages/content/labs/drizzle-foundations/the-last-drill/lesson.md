@@ -49,7 +49,7 @@ uniqueIndex('one_main_plot').on(table.gardenerId).where(sql`${table.isMain} = 1`
 
 Rows outside the condition never clash. `isNull(...)` works as a condition there too.
 
-There is also `.unique()` on the column itself, but SQLite cannot add that to a table in use. drizzle-kit then builds the table again and drops the old one, and the database refuses when other tables point at it. A unique index is added beside the table. So read the SQL before you run it. If it is not what you meant and has run nowhere yet, delete its folder and generate again.
+There is also `.unique()` on the column itself, but SQLite cannot add that to a table in use. drizzle-kit then builds the table again and drops the old one, and the database refuses when other tables point at it. A unique index is added beside the table. So read the SQL before you run it. If it is not what you meant and has run nowhere yet, `npm run undo` throws it away and you generate again.
 
 ## A refusal is an answer
 

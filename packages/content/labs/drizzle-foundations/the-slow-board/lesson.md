@@ -88,6 +88,6 @@ SEARCH harvests USING INDEX harvests_by_plot (plotNumber=?)
 
 1. In `src/board.ts`, write `board` again so that the number of statements stays the same however many tools there are.
 2. In the same file, have the database do the work of `overdueByMember`.
-3. In `src/schema.ts`, add the index for the question in `src/loans.ts`: which loan of this tool is open? Then make its migration with `npx drizzle-kit generate --name loans_by_tool`.
+3. In `src/schema.ts`, add the index for the question in `src/loans.ts`: which loan of this tool is open? Then make its migration with `npx drizzle-kit generate --name loans_by_tool`. If it came out wrong, `npm run undo` throws it away.
 
 Run `npm run demo` after each one. The rows it prints must not change. The figures beside them should.

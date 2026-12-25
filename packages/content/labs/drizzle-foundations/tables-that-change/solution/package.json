@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "demo": "node src/empty.ts && node try.ts",
+    "undo": "node src/undo.ts",
     "types": "tsc"
   }
 }

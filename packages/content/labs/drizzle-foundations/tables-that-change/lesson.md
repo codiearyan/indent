@@ -67,7 +67,7 @@ When a migration fails, everything it did is undone.
 
 It is tempting to open the first migration and add the column there. On an empty database that works. But the allotment's database already ran the first one, and it is ticked off by name: your edit would never reach it.
 
-So the rule is simple. A migration that has run on a database people use is history, and a change is always a new one. A migration that never got that far, because it failed or you spotted a mistake, is only a draft. Delete its folder and generate again.
+So the rule is simple. A migration that has run on a database people use is history, and a change is always a new one. A migration that never got that far, because it failed or you spotted a mistake, is only a draft. `npm run undo` throws the newest one away, so you can generate it again.
 
 ## SQL of your own
 

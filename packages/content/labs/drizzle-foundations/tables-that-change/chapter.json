@@ -42,7 +42,7 @@
       "hints": [
         "Two rules belong to this column: it can never be empty, and there is a word for tools nobody gave a shelf. You have seen both on `working`.",
         "The rows from before are filled in by the database, not by your code. A rule that only your code knows about does not reach them.",
-        "`shelf: text().notNull().default(...)`, then `npx drizzle-kit generate --name shelf`. If you already made a migration that failed, delete its folder first."
+        "`shelf: text().notNull().default(...)`, then `npx drizzle-kit generate --name shelf`. If you already made a migration that failed, run `npm run undo` first."
       ],
       "docs": [
         { "title": "Defaults of a column", "url": "https://orm.drizzle.team/docs/sqlite/column-types" },

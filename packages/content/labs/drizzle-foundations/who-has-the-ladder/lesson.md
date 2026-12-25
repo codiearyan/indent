@@ -98,4 +98,4 @@ Group by the id rather than the name. Two patients can both be called M. Oduya, 
 2. In `src/loans.ts`, write `toolsOut`.
 3. Below it, write `loanCounts`.
 
-Run `npm run demo` after each. It builds the library from your migrations, copies the loan book into it and prints both lists.
+If the migration came out wrong, `npm run undo` throws it away. Run `npm run demo` after each task. It builds the library from your migrations, copies the loan book into it and prints both lists.

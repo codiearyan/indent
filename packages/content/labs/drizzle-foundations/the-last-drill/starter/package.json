@@ -6,6 +6,7 @@
     "migrate": "drizzle-kit migrate",
     "demo": "node src/empty.ts && drizzle-kit migrate && node src/seed.ts && node try.ts",
     "saturday": "node src/empty.ts && drizzle-kit migrate && node src/seed.ts && node saturday.ts",
+    "undo": "node src/undo.ts",
     "types": "tsc"
   }
 }

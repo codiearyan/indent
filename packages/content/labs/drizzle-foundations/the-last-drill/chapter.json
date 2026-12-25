@@ -19,7 +19,7 @@
         "Decide which one error becomes an answer, and what happens to the rest."
       ],
       "hints": [
-        "If the migration makes a new members table and drops the old one, delete its folder. The lesson has another way to write the rule, which only adds something beside the table.",
+        "If the migration makes a new members table and drops the old one, run `npm run undo`. The lesson has another way to write the rule, which only adds something beside the table.",
         "You do not need to look for the e-mail first. Try the insert, and let the database tell you.",
         "`(table) => [uniqueIndex('members_email').on(...)]` in the schema. In `join`, a `try` around the insert, and in the `catch` one `if` with `brokenRule(error)` and `UNIQUE`, then `throw error`."
       ],

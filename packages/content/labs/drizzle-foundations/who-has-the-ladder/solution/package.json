@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "demo": "node src/empty.ts && drizzle-kit migrate && node src/seed.ts && node try.ts",
+    "undo": "node src/undo.ts",
     "types": "tsc"
   }
 }
