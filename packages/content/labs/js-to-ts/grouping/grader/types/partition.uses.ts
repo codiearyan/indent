@@ -8,4 +8,5 @@ declare const bookings: Booking[]
 const [large, small] = partition(bookings, (booking) => booking.seats > 4)
 const names: string[] = [...large, ...small].map((booking) => booking.name)
 // Numbers split into two lists of numbers
-const [long, short]: [number[], number[]] = partition([12, 45], (minutes) => minutes > 20)
+const [long, short] = partition([12, 45], (minutes) => minutes > 20)
+const minutes: number[] = [...long, ...short]

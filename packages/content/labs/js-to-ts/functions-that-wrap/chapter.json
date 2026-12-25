@@ -69,7 +69,7 @@
       "file": "src/wrap.ts",
       "description": "Bring `memoize(fn)` over, for an `fn` that takes one value of any type. The function it gives back runs `fn` once for each value, and after that gives the answer it remembers. `0`, `false` and `undefined` are answers too.\n\n```ts\ncloudsOn('2027-03-14') // calls the weather station, gives 0\ncloudsOn('2027-03-14') // gives 0, no call\n```\n\nCheck uses text and objects as values, tries all kinds of answers, and counts how often `fn` runs.",
       "nextSteps": [
-        "Run `node src/wrap.js`: which night is asked about twice?",
+        "Run `node src/wrap.js`: about which night is the station called twice?",
         "Write the types: one name for the value, one for the answer.",
         "Read what the compiler says about `seen[value]`, and keep the answers in something else.",
         "Ask whether the value was seen, not what its answer looks like."

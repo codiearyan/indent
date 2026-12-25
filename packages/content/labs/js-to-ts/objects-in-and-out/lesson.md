@@ -96,6 +96,6 @@ You may know `!`, as in `entry.club!.town`. It tells the compiler to trust you, 
 
 ## Your work in this issue
 
-Run `node src/bookings.js` first to see what Wystan's helpers print, star included. Then open `src/bookings.ts`. In each task you write the types and bring one function over. Copy a body if you like, but read it as you go: in three of the four, the old code does something the new code should not.
+Run `node src/bookings.js` first to see what Wystan's helpers print, star included. Then open `src/bookings.ts`. In each task you bring one function over, and write the types it needs right above it. Copy a body if you like, but read it as you go: in three of the four, the old code does something the new code should not.
 
 `npm run types` lists what is left. Keep the names, and `export` in front of every function and type: that is how Check finds them.

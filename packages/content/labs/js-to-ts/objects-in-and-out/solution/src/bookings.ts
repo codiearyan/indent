@@ -7,8 +7,9 @@
 // 3. How to reach a visitor
 // 4. One night, added up
 //
-// Bring each function over from src/bookings.js. Write the types it needs above it, with export in
-// front, and deal with what the compiler finds. The lines right below are for every task.
+// Put each function from src/bookings.js in the place of the empty one. Write the types it needs
+// right above it, with export in front, and deal with what the compiler finds. The lines from here
+// to Task 1 are for every task and stay as they are.
 
 const HILL_SEATS = 40
 const MOST_SEATS = 8
@@ -48,7 +49,7 @@ console.log('Before:', ada)
 
 // Task 3: How to reach a visitor
 // First the type Visitor: the three calls below show what one holds, and what may be missing.
-// Then the email, or else the phone number, or else a note to leave.
+// Then the email, or else the phone number, or else a note to leave. Nobody leaves a blank one.
 export type Visitor = {
   name: string
   contact?: { email?: string; phone?: string }

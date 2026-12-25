@@ -15,8 +15,6 @@ A wrapper takes a function and gives you another one that does a little more: it
 >
 > **Wystan:** It works for the sign.
 
-All four functions are in `src/wrap.js`. You write them in `src/wrap.ts`.
-
 ## A function in, a function out
 
 This wrapper runs a function twice, for the clock at a bike race:

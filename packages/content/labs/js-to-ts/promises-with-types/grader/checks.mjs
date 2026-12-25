@@ -77,6 +77,13 @@ export const checks = {
           'This work was done well within its limit, so withTimeout should bring what the work brought, and nothing else should fail afterwards.'
         ),
         on(
+          'bringsNothing',
+          'withTimeout brings undefined when the work does',
+          'Work that brings undefined after 10 ms, with a limit of 60 ms',
+          { brings: 'undefined' },
+          'This work was done in time, and all it brought is undefined. That is no reason to call it late. How does your code know which of the two was first?'
+        ),
+        on(
           'tooSlow',
           'withTimeout gives up on work that is never done',
           'Work that is never done, with a limit of 25 ms',
@@ -120,6 +127,13 @@ export const checks = {
           'Work that succeeds at once, with 4 tries. looks counts how often it was called',
           { brings: 'Saturn on look 1', looks: 1 },
           'The first try succeeded, so retry should bring its value and not call the work again.'
+        ),
+        on(
+          'zero',
+          'retry takes 0 for an answer',
+          'Work that brings 0 at once, with 3 tries. looks counts how often it was called',
+          { brings: 0, looks: 1 },
+          'This try succeeded, and what it brought is 0. A try has failed when the work failed, not when its value looks like nothing.'
         ),
         on(
           'lastLook',

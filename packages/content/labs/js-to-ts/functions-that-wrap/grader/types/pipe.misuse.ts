@@ -6,7 +6,7 @@ const isShort = (text: string): boolean => text.length < 5
 
 // @ts-expect-error: the second function takes text, and the first gives a number
 pipe(half, isShort)
-// @ts-expect-error: the first function takes a number, so text is refused
+// @ts-expect-error: the first function takes a number, and this is text
 pipe(half, priceText)('900')
 // @ts-expect-error: the last function gives text, so the answer is not a number
 const asNumber: number = pipe(half, priceText)(900)

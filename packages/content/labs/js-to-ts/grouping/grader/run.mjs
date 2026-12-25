@@ -16,7 +16,7 @@ export const falseKeys = (uniqueBy) => uniqueBy([0, 1, 2, 3], (n) => n % 2 === 0
 export const objectWords = (uniqueBy) =>
   uniqueBy(['toString', 'Vega', 'constructor', 'Vega'], (name) => name)
 
-export const byId = (keyBy) => mapEntries(keyBy(bookings.slice(0, 2), (booking) => booking.id))
+export const byId = (keyBy) => mapEntries(keyBy(bookings, (booking) => booking.id))
 export const lastOneStays = (keyBy) => {
   const byName = keyBy(bookings, (booking) => booking.name)
   return byName instanceof Map ? byName.get('Tamsin Oke')?.id : 'not a Map'
@@ -24,15 +24,18 @@ export const lastOneStays = (keyBy) => {
 export const numberKeys = (keyBy) => mapEntries(keyBy(['Mira', 'Deneb'], (name) => name.length))
 const mapEntries = (map) => (map instanceof Map ? [...map] : 'not a Map')
 
-// NaN does not survive the trip back to Check as JSON.
-const shown = (counts) =>
-  JSON.parse(JSON.stringify(counts ?? null, (_, v) => (Number.isNaN(v) ? 'NaN' : v)))
+// NaN and a Map do not survive the trip back to Check as JSON.
+const shown = (result) =>
+  result instanceof Map
+    ? 'a Map'
+    : JSON.parse(JSON.stringify(result ?? null, (_, v) => (Number.isNaN(v) ? 'NaN' : v)))
 
 export const nights = (countBy) => shown(countBy(bookings, (booking) => booking.night))
-export const noBookings = (countBy) => countBy([], () => 'friday')
+export const noBookings = (countBy) => shown(countBy([], () => 'friday'))
 export const firstLetters = (countBy) =>
   shown(countBy(['Vega', 'Mira', 'Mizar', 'Merak'], (name) => name[0]))
 
 export const groupedNames = (groupBy) =>
-  groupBy(['Vega', 'Mira', 'Deneb', 'Mizar'], (name) => name[0])
-export const groupedBookings = (groupBy) => groupBy(bookings, (booking) => booking.night)
+  shown(groupBy(['Vega', 'Mira', 'Deneb', 'Mizar'], (name) => name[0]))
+export const groupedBookings = (groupBy) =>
+  shown(groupBy(bookings, (booking) => booking.night))

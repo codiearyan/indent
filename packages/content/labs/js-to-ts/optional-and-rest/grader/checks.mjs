@@ -83,7 +83,7 @@ export const checks = {
       runner: 'grader/run.mjs',
       ...types('average'),
       messages: {
-        uses: 'Check gives average three readings, one reading, a whole list spread out, and none at all, and the compiler refuses one of them. The output shows which. The parameter has to take any number of readings.',
+        uses: 'Check gives average three readings, one reading, a whole list spread out, and none at all, and the compiler refuses one of them. The output shows which. The parameter has to take any number of readings, and the result type has to be what the task says, for a night without readings too.',
         misuse:
           'The compiler lets through something it should refuse, and the output shows what. Two things to look at: every reading is a number, and the result type has to say that the average can be missing.'
       },
@@ -101,7 +101,7 @@ export const checks = {
           run: 'none',
           expected: 'undefined',
           setup: 'average()',
-          hint: 'A night without readings has no average. NaN is what comes of dividing by how many there are when there are none, and the lesson says what to hand back in place of it.'
+          hint: 'A night without readings has no average, and the task says what to give back then. NaN is what comes of dividing by how many there are when there are none, and any number would be a reading nobody took.'
         }
       ]
     })

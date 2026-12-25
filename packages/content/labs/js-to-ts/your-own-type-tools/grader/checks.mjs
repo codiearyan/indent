@@ -52,7 +52,7 @@ export const checks = {
       messages: {
         uses: uses(
           'ResultOf',
-          'If it says never for a function, the question your type asks got a no: look at what it says about the parameters.'
+          'If it says never for a function, the question your type asks got a no: look at what it says about the parameters. Anything that is not a function should give never.'
         ),
         misuse: misuse('ResultOf', 'What comes out should be the type of the result, and nothing wider.')
       }
@@ -68,7 +68,7 @@ export const checks = {
       messages: {
         uses: uses(
           'Unwrap',
-          'If there is still a promise in it, think about what your type does with what it found inside the first one.'
+          'If there is still a promise in it, think about what your type does with what it found inside the first one. What was no promise to begin with stays as it is.'
         ),
         misuse: misuse('Unwrap', 'What comes out should be the value inside the promise, and nothing wider.')
       }

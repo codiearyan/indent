@@ -1,4 +1,4 @@
-import { call, judge } from '../../grading.mjs'
+import { call, code, judge } from '../../grading.mjs'
 
 const FILE = 'src/bookings.ts'
 
@@ -15,6 +15,13 @@ const APRIL = [
   booking('B-43', 'Cass Boon', 5, '2027-04-02'),
   booking('B-44', 'Olu Bright', 1, '2027-04-02')
 ]
+
+// The list is written out once, a booking to a line, so the call and what it gave stand out.
+const totals = (night, expected, hint) => ({
+  ...call('nightTotals', [APRIL, night], expected, hint),
+  name: `nightTotals(april, '${night}') gives the right answer`,
+  setup: `const april = [\n${APRIL.map((b) => `  ${code(b)}`).join(',\n')}\n]\nnightTotals(april, '${night}')`
+})
 
 export const checks = {
   'booking-line'(t) {
@@ -133,21 +140,18 @@ export const checks = {
         uses: "Check's own code reads bookings, seats and free as numbers from what nightTotals gives back, and the compiler refuses it. NightTotals should have those three, and be the only thing nightTotals gives back. The output says which use."
       },
       cases: [
-        call(
-          'nightTotals',
-          [APRIL, '2027-04-02'],
+        totals(
+          '2027-04-02',
           { bookings: 3, seats: 12, free: 28 },
           'Only the bookings of the night you ask for count. bookings is how many there are, seats is their seats added up, and free is what is left on the hill.'
         ),
-        call(
-          'nightTotals',
-          [APRIL, '2027-04-03'],
+        totals(
+          '2027-04-03',
           { bookings: 1, seats: 2, free: 38 },
           'This night has one booking. Look at how the seats left on the hill are worked out.'
         ),
-        call(
-          'nightTotals',
-          [APRIL, '2027-04-09'],
+        totals(
+          '2027-04-09',
           { bookings: 0, seats: 0, free: 40 },
           'Nobody booked this night. It still has totals, and the whole hill is free.'
         )

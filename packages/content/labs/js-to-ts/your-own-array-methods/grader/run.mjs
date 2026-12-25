@@ -22,6 +22,8 @@ export const noItems = (mapList) => mapList([], (name) => name)
 
 export const firstOfTwo = (findItem) =>
   findItem(telescopes, (telescope) => telescope.apertureMm > 100)
+export const furtherDown = (findItem) =>
+  findItem(telescopes, (telescope) => telescope.name === 'The Drum')
 export const firstZero = (findItem) => findItem([7, 0, 3], (minutes) => minutes < 5)
 export const firstEmptyText = (findItem) =>
   findItem(['Nerys', '', 'Wystan'], (observer) => observer !== 'Nerys')

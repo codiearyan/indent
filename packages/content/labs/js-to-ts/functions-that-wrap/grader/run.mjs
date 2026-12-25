@@ -1,5 +1,8 @@
 // Each export takes the learner's function and uses it the way Check's own code would.
 
+// undefined in a list would come back to Check as null.
+const said = (answers) => answers.map((a) => (a === undefined ? 'undefined' : a))
+
 /** A function that counts how often it runs: `[run, runs]`. */
 const counted = (fn) => {
   let count = 0
@@ -34,7 +37,7 @@ export const pipedTwice = (pipe) =>
 export const onceAnswer = (once) => {
   const [run, runs] = counted((gate, times) => `${gate} x${times}`)
   const ring = once(run)
-  return [ring('North', 2), ring('South', 5), `ran: ${runs()}`]
+  return said([ring('North', 2), ring('South', 5), `ran: ${runs()}`])
 }
 export const onceNothing = (once) => {
   const [run, runs] = counted(() => undefined)
@@ -47,7 +50,7 @@ export const onceNothing = (once) => {
 export const onceApart = (once) => {
   const lights = once(() => 'lights')
   const heating = once(() => 'heating')
-  return [lights(), heating(), lights()]
+  return said([lights(), heating(), lights()])
 }
 export const onceLazy = (once) => {
   const [run, runs] = counted(() => 'open')
@@ -58,7 +61,7 @@ export const onceLazy = (once) => {
 export const memoSame = (memoize) => {
   const [run, runs] = counted((name) => name.length)
   const lengthOf = memoize(run)
-  return [lengthOf('Mars'), lengthOf('Neptune'), lengthOf('Mars'), `ran: ${runs()}`]
+  return said([lengthOf('Mars'), lengthOf('Neptune'), lengthOf('Mars'), `ran: ${runs()}`])
 }
 const runsFor = (answer) => (memoize) => {
   const [run, runs] = counted(() => answer)
@@ -74,6 +77,10 @@ export const memoObjects = (memoize) => {
   const nameOf = memoize((telescope) => telescope.name)
   return [nameOf({ id: 'T-1', name: 'Old Brass' }), nameOf({ id: 'T-2', name: 'Night Gull' })]
 }
+export const memoSets = (memoize) => {
+  const sizeOf = memoize((seats) => seats.size)
+  return said([sizeOf(new Set(['A1'])), sizeOf(new Set(['A1', 'A2']))])
+}
 export const memoApart = (memoize) => {
   const upper = memoize((text) => text.toUpperCase())
   const first = memoize((text) => text[0])
@@ -85,7 +92,7 @@ export const memoApart = (memoize) => {
  * computer is. `timed(name)` makes a function that writes down when it ran, and `heard(name)` one
  * that writes down with what, so a missing argument is only told where the arguments are looked at.
  */
-function withClock(use) {
+async function withClock(use) {
   const real = { setTimeout, clearTimeout, now: Date.now }
   const start = real.now()
   const timers = new Set()
@@ -109,9 +116,12 @@ function withClock(use) {
   }
   globalThis.clearTimeout = (timer) => void timers.delete(timer)
   Date.now = () => start + now
-  const wait = (ms) => {
+  // A timer may finish a promise, so what waits for it gets its turn before the clock moves on.
+  const settle = () => new Promise((resolve) => setImmediate(resolve))
+  const wait = async (ms) => {
     const end = now + ms
     for (;;) {
+      await settle()
       const next = [...timers].filter((t) => t.at <= end).sort((a, b) => a.at - b.at)[0]
       if (!next) break
       now = next.at
@@ -123,7 +133,7 @@ function withClock(use) {
   const timed = (name) => () => void log.push(`${name} at ${now} ms`)
   const heard = (name) => (...args) => void log.push(`${name}(${args.join(', ')})`)
   try {
-    use({ wait, timed, heard })
+    await use({ wait, timed, heard })
     return log
   } finally {
     globalThis.setTimeout = real.setTimeout
@@ -133,35 +143,35 @@ function withClock(use) {
 }
 
 export const burst = (debounce) =>
-  withClock(({ wait, timed }) => {
+  withClock(async ({ wait, timed }) => {
     const find = debounce(timed('find'), 300)
     find('mo')
-    wait(100)
+    await wait(100)
     find('moo')
-    wait(250)
+    await wait(250)
     find('moon')
-    wait(1000)
+    await wait(1000)
   })
 export const pauses = (debounce) =>
-  withClock(({ wait, timed }) => {
+  withClock(async ({ wait, timed }) => {
     const find = debounce(timed('find'), 300)
     find('moon')
-    wait(500)
+    await wait(500)
     find('mars')
-    wait(1000)
+    await wait(1000)
   })
 export const allArguments = (debounce) =>
-  withClock(({ wait, heard }) => {
+  withClock(async ({ wait, heard }) => {
     const book = debounce(heard('book'), 50)
     book('Ada Fenn', 2)
     book('Ada Fenn', 4)
-    wait(1000)
+    await wait(1000)
   })
 export const apart = (debounce) =>
-  withClock(({ wait, timed }) => {
+  withClock(async ({ wait, timed }) => {
     const find = debounce(timed('find'), 300)
     const save = debounce(timed('save'), 100)
     find('moon')
     save('B-12')
-    wait(1000)
+    await wait(1000)
   })

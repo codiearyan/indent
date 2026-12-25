@@ -60,7 +60,8 @@ export const checks = {
         call('valueOr', [bad('clouds'), 'Moon'], 'Moon', 'A bad result has no value, so the fallback should come back.'),
         call('valueOr', [good(0), 12], 0, kept),
         call('valueOr', [good(''), 'nobody'], '', kept),
-        call('valueOr', [good(false), true], false, kept)
+        call('valueOr', [good(false), true], false, kept),
+        call('valueOr', [good(null), 'nobody'], null, kept)
       ]
     })
   },
@@ -150,6 +151,7 @@ export const checks = {
       cases: [
         call('next', [parked, aim('Mars')], turning('Mars'), 'Aiming a parked telescope should set it turning to the object of the event.'),
         call('next', [watching('Mars'), aim('Vega')], turning('Vega'), 'A telescope that watches one thing and is aimed at another has to turn first, to the new object.'),
+        call('next', [turning('Mars'), aim('Vega')], turning('Vega'), 'Somebody changed their mind while the telescope was still turning. The new object is the one that counts.'),
         call('next', [watching('Vega'), aim('Vega')], watching('Vega'), 'The telescope is already watching this object, so there is nothing to turn to. Compare it with the table.'),
         call('next', [turning('Vega'), arrive], watching('Vega'), 'A turning telescope that arrives should be watching what it was turning to.'),
         call('next', [parked, arrive], parked, same),

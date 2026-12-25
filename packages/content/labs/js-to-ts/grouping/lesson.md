@@ -2,7 +2,7 @@
 
 ## What you will be able to do
 
-Your list helpers keep the type of what goes in. The ones in this issue rearrange it: a list becomes two lists, a lookup, a count, or a group for each kind. So the type of the result has more to say. By the end you will be able to:
+Your list helpers keep the type of what goes in. The ones in this issue rearrange it: a list becomes two lists, a lookup, a count, or a group for each kind. By the end you will be able to:
 
 - give back a fixed number of things, each with its own type
 - keep keys of any type, and know what a plain object does to them
@@ -13,7 +13,7 @@ Your list helpers keep the type of what goes in. The ones in this issue rearrang
 
 > **Odalys:** On Tuesday the wall screen listed the planets, then the galaxies, and then it went black. It stayed black until Thursday. Two school classes thought it was the exhibit. I would like the screen back, please, also on nights without a nebula.
 
-Nobody saw a nebula on Tuesday, so there was no group for it, and the line that read the group stopped the page. Wystan's comment says there is always a nebula. You start with the smaller helpers in the same file and end with that line.
+Nobody saw a nebula on Tuesday, so there was no group for it, and the line that read the group stopped the page. Wystan's comment says there is always a nebula. You end with that line.
 
 ## Exactly two
 
@@ -28,7 +28,12 @@ const [fast, slow] = fastAndSlow([61, 58, 74])
 
 `[number, number]` is a **tuple**: a list with a fixed length and a type for each place. With `number[]`, the compiler would let you ask for a third time that is never there.
 
-Empty lists need a word too. In `const teams = [[], []]` nothing says what the inner lists will hold, so the compiler decides they stay empty for good:
+Empty lists need a word too. Here nothing says what the inner lists will hold, so the compiler decides they stay empty for good:
+
+```ts
+const laps = [[], []]
+laps[0].push(61)
+```
 
 ```
 error TS2345: Argument of type '61' is not assignable to parameter of type 'never'.
@@ -78,6 +83,6 @@ function oneTeam<K extends string>(riders: K[], team: string): Partial<Record<K,
 
 ## Your work in this issue
 
-Run `node src/groups.js` first, and look at the comment at the bottom. Then fill in `src/groups.ts` in order. Each body you copy over meets the compiler at least once, and the places it stops you are the ones that went wrong on real nights. `npm run types` checks your file, and `node src/groups.ts` runs it.
+Run `node src/groups.js` first, and look at the comment at the bottom. Then fill in `src/groups.ts` in order. Each body you copy over meets the compiler at least once. Check accepts no `any` and no `as` here: say what an empty object or list will hold where you make it. `npm run types` checks your file, and `node src/groups.ts` runs it.
 
-The newest JavaScript has a `groupBy` of its own. After Task 5 you can read its type, because you will have written it.
+Newer JavaScript has an `Object.groupBy`. After Task 5 you can read its type, because you will have written it.

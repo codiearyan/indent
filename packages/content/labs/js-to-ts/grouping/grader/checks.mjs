@@ -9,12 +9,21 @@ const task = (number, id) => ({
   misuse: `grader/types/${id}.misuse.ts`
 })
 
+// Check's list, for a case that would otherwise name bookings the learner never saw.
+const BOOKINGS = [
+  "// B-31: Tamsin Oke, friday, 2 seats",
+  "// B-32: Bram Holt, sunday, 4 seats",
+  "// B-33: Tamsin Oke, friday, 1 seat"
+]
+const TYPED =
+  'Write a type after the name of the variable and a colon, so the compiler checks what you put in it.'
+
 /** A case that hands the learner's `fn` to Check's own code in run.mjs, which uses it as `setup` shows. */
 const used = (fn, run, setup, expected, hint) => ({
   name: `${setup} gives the right answer`,
   call: fn,
   run,
-  setup,
+  setup: (/\bbookings\b/.test(setup) ? [...BOOKINGS, setup] : [setup]).join('\n'),
   expected,
   hint
 })
@@ -121,14 +130,15 @@ export const checks = {
           '[...keyBy(bookings, (booking) => booking.id)]',
           [
             ['B-31', { id: 'B-31', name: 'Tamsin Oke', night: 'friday', seats: 2 }],
-            ['B-32', { id: 'B-32', name: 'Bram Holt', night: 'sunday', seats: 4 }]
+            ['B-32', { id: 'B-32', name: 'Bram Holt', night: 'sunday', seats: 4 }],
+            ['B-33', { id: 'B-33', name: 'Tamsin Oke', night: 'friday', seats: 1 }]
           ],
           'keyBy should give back a Map with one entry for each key: the key, and the whole item it belongs to.'
         ),
         used(
           'keyBy',
           'lastOneStays',
-          "keyBy(bookings, (booking) => booking.name).get('Tamsin Oke').id",
+          "keyBy(bookings, (booking) => booking.name).get('Tamsin Oke')?.id",
           'B-33',
           'Two bookings share this key. The later one in the list should be the one that stays.'
         ),
@@ -148,12 +158,13 @@ export const checks = {
 
   'count-by'(t) {
     const hint =
-      'countBy should give an object with every key that came up and how many items had it. NaN means that something was added to a count that was not there yet.'
+      'countBy should give an object with every key that came up and how many items had it, the first one included. NaN means that something was added to a count that was not there yet.'
     return judge(t, {
       ...task(4, 'count-by'),
       results: ['countBy'],
       messages: {
-        uses: "Check's own code counts things by a night, by a colour and by any text, and reads the counts, and the compiler refuses one of them. toKey may give back any text, and the result is an object with those keys and numbers. The output says which use.",
+        real: TYPED,
+        uses: "Check's own code counts things by a night, by a name and by a word of their own, and reads the counts, and the compiler refuses one of them. toKey may give back any text, and the result is an object with those keys and numbers. The output says which use.",
         misuse:
           "Check's own code reads a count that may not be there, or one that never can be, and the compiler lets it through. The result type should know which keys are possible and that each may be missing. The output says which use."
       },
@@ -189,6 +200,7 @@ export const checks = {
       results: ['groupBy', 'screenLine'],
       nonNull: true,
       messages: {
+        real: TYPED,
         uses: "Check's own code groups bookings by night and stars by any text, reads a group after making sure it is there, and asks for a line of the screen, and the compiler refuses one of them. The output says which use.",
         misuse:
           "Check's own code reads a group that may not be there, or asks for a kind that does not exist, and the compiler lets it through. The types should know which groups are possible, and that any of them may be missing. The output says which use."

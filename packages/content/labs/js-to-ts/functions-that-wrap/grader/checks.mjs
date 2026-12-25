@@ -8,7 +8,8 @@ const base = (task, number) => ({
   runner: 'grader/run.mjs',
   results: [task],
   uses: `grader/types/${task}.uses.ts`,
-  misuse: `grader/types/${task}.misuse.ts`
+  misuse: `grader/types/${task}.misuse.ts`,
+  casts: true
 })
 
 /** Cases that hand the learner's `fn` to run.mjs, which uses it the way `setup` shows. */
@@ -98,7 +99,6 @@ export const checks = {
       `const look = memoize(() => ${answer})\nlook('T-9'), look('T-9'), then: how often it ran`
     return judge(t, {
       ...base('memoize', 3),
-      casts: true,
       messages: {
         uses: "Check's own code memoizes functions of text, of a number and of a telescope, and the compiler refuses one of them. fn may take any type of value and give any type of answer. The output says which use.",
         misuse:
@@ -129,6 +129,13 @@ export const checks = {
           'A second telescope got the answer of the first. The keys of a plain object are always text, and as text every telescope looks the same. Remember the answers in something that takes any value as its key.'
         ],
         [
+          'Two sets are two values',
+          'memoSets',
+          "const sizeOf = memoize((seats) => seats.size)\n[sizeOf(new Set(['A1'])), sizeOf(new Set(['A1', 'A2']))]",
+          [1, 2],
+          'A second Set got the answer of the first. Not every value can be written out as text: as text or as JSON, one Set looks like another. Remember each answer under the value itself.'
+        ],
+        [
           'Two memoized functions do not mix',
           'memoApart',
           "const upper = memoize((text) => text.toUpperCase()), first = memoize((text) => text[0])\n[upper('moon'), first('moon')]",
@@ -145,7 +152,7 @@ export const checks = {
       messages: {
         uses: "Check's own code debounces functions with different arguments, and the compiler refuses it. What debounce gives back should take what fn takes. The output says which use.",
         misuse:
-          "Check's own code calls a debounced function the wrong way, and the compiler lets it through. The arguments should have the types fn asks for, and there is no answer to use, because fn runs later. The output says which use."
+          "Check's own code calls a debounced function the wrong way, and the compiler lets it through. The arguments should have the types fn asks for, and the call gives nothing back, because fn runs later. The output says which use."
       },
       cases: cases('debounce', [
         [
@@ -160,7 +167,7 @@ export const checks = {
           'pauses',
           "const find = debounce(fn, 300)\nfind('moon') at 0 ms, find('mars') at 500 ms",
           ['find at 300 ms', 'find at 800 ms'],
-          'The first wait was over before the second call came, so both calls should end in a run, each after a wait of its own.'
+          'The first wait was over before the second call came, so both calls should end in a run, each after the wait that debounce was given.'
         ],
         [
           'fn gets the arguments of the last call',

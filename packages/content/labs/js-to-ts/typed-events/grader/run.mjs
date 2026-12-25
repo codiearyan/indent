@@ -20,6 +20,9 @@ function plainEmitter() {
   }
 }
 
+/** A number to compare, or the word undefined, which would not reach the learner by itself. */
+const said = (count) => (count === undefined ? 'undefined' : count)
+
 const now = (promise) =>
   Promise.race([promise, new Promise((resolve) => setTimeout(resolve, 0, 'still waiting'))])
 
@@ -30,7 +33,7 @@ export const bothHear = (announce) => {
     parking: [(free) => heard.push(`gate ${free}`), (free) => heard.push(`desk ${free}`)],
     lost: [(thing) => heard.push(`lost ${thing}`)]
   }
-  return [announce(listeners, 'parking', 14), ...heard]
+  return [said(announce(listeners, 'parking', 14)), ...heard]
 }
 export const noList = (announce) => announce({ parking: [() => {}] }, 'lost', 'a mitten')
 export const emptyList = (announce) => announce({ parking: [] }, 'parking', 3)
@@ -42,14 +45,17 @@ export const twoListeners = (createEmitter) => {
   emitter.on('parking', (free) => heard.push(`gate ${free}`))
   emitter.on('parking', (free) => heard.push(`desk ${free}`))
   emitter.on('lost', (thing) => heard.push(`lost ${thing}`))
-  return [emitter.emit('parking', 14), ...heard]
+  return [said(emitter.emit('parking', 14)), ...heard]
 }
 export const nobody = (createEmitter) => createEmitter().emit('lost', 'a mitten')
 export const twoEmitters = (createEmitter) => {
+  const heard = []
   const north = createEmitter()
   const south = createEmitter()
-  north.on('parking', () => {})
-  return south.emit('parking', 5)
+  north.on('parking', (free) => heard.push(`north ${free}`))
+  south.on('parking', (free) => heard.push(`south ${free}`))
+  south.emit('parking', 5)
+  return heard
 }
 export const offTwice = (createEmitter) => {
   const heard = []

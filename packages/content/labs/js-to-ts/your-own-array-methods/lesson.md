@@ -65,7 +65,7 @@ error TS2322: Type '0 | NonNullable<T>' is not assignable to type 'T'.
   'T' could be instantiated with an arbitrary type which could be unrelated to '0 | NonNullable<T>'.
 ```
 
-The second line sounds worse than it is. Somebody may call this with a list of riders, and 0 is no rider. When you read "could be instantiated with", look for the place where the body made up its mind about `T`.
+Somebody may call this with a list of riders, and 0 is no rider. When you read "could be instantiated with", look for the place where the body made up its mind about `T`.
 
 One assumption the compiler lets through. An item may count as false, as `0` and `''` do. So `if (last)` does not ask whether there is a last item. It asks whether that item counts as true.
 
@@ -82,7 +82,7 @@ const board = [61, 'crashed', 58]
 const times: number[] = board.filter(isTime)
 ```
 
-`entry is number` is a **type predicate**. The function still gives back true or false, and it also says what true means. After `if (isTime(entry))` the compiler treats the entry as a number, and the built-in `filter` gives back a `number[]`. With plain `boolean` as the result type, that last line is refused.
+`entry is number` is a **type predicate**. The function still gives back true or false, and it also says what true means. After `if (isTime(entry))` the compiler treats the entry as a number, and the built-in `filter` gives back a `number[]`. (Your own `filterList` was only promised a `boolean`, so it does not pass the news on.) With plain `boolean` as the result type, that last line is refused.
 
 The compiler takes your word for it. A predicate that says yes to the wrong values still compiles, so asking the right question is up to you.
 
@@ -90,4 +90,4 @@ The compiler takes your word for it. A predicate that says yes to the wrong valu
 
 Read `src/arrays.js` first and run it: more than one line prints something odd. Then fill in `src/arrays.ts`, one function at a time. Copying a body gets you most of the way. The compiler, or the printed line, shows what is wrong with the rest.
 
-Write the loops of Tasks 1 to 4 yourself, without the built-in method that does the same job. `npm run types` checks your file, and `node src/arrays.ts` runs it.
+Write the loops of Tasks 1 to 4 yourself, without the built-in method that does the same job.

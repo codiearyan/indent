@@ -15,8 +15,6 @@ Wystan's field helpers work on any field of any list: you pass its *name*. Plain
 >
 > **Wystan:** The list was correct.
 
-All four functions are in `src/fields.js`. You write them in `src/fields.ts`.
-
 ## The name of a field is a type
 
 Here is a rider in a bike race, and a function that reads any field:
@@ -71,7 +69,7 @@ function total<K extends string, T extends Record<K, number>>(items: T[], key: K
 
 Two built-in types cut an object type down. `Pick<Rider, 'bib' | 'name'>` keeps only those fields. `Omit<Rider, 'team'>` keeps all but that one.
 
-Objects are often filled in a loop, and there the compiler gets stuck:
+Objects are often filled in a loop:
 
 ```ts
 type Lap = 'first' | 'second' | 'last'
@@ -82,6 +80,8 @@ function noTimes(laps: Lap[]): Record<Lap, number> {
   return times
 }
 ```
+
+Both lines that use `times` are refused. The message for the `return`:
 
 ```
 error TS2739: Type '{}' is missing the following properties from type 'Record<Lap, number>': first, last, second

@@ -84,9 +84,9 @@ export const checks = {
           'createEmitter',
           'Two emitters know nothing of each other',
           'twoEmitters',
-          0,
-          "north.on('parking', ...)\nsouth.emit('parking', 5)",
-          'A listener of one emitter was reached by another. Each call of createEmitter should make a store of listeners of its own.'
+          ['south 5'],
+          "Two emitters, north and south, with a listener on 'parking' each.\nsouth.emit('parking', 5) is heard by:",
+          'Only the listener of the emitter that announces should hear it. Each call of createEmitter should make a store of listeners of its own.'
         ),
         use(
           'createEmitter',
@@ -102,7 +102,7 @@ export const checks = {
           'offInside',
           ['gate 6', 'desk 6', 'desk 5'],
           "The gate calls its own off() as soon as it hears something. The desk listens after it.\nemitter.emit('parking', 6), then emitter.emit('parking', 5):",
-          'A listener that took itself off in the middle of an announcement made the next one miss it. When a list changes while a loop goes through it, the loop loses its place. Leave that list as it is, and put a new one in its place.'
+          'If a case above fails too, start there. The gate took itself off in the middle of an announcement, and the desk should not miss anything because of that. When a list changes while a loop goes through it, the loop loses its place. Leave that list as it is, and put a new one in its place.'
         )
       ]
     })

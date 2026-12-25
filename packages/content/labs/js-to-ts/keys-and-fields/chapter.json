@@ -11,7 +11,7 @@
       "id": "pluck",
       "title": "Pluck one field",
       "file": "src/fields.ts",
-      "description": "Bring `pluck(items, key)` over. It gives back that one field of every item, as a list of whatever type the field has.\n\n```ts\npluck(sightings, 'object')  // ['Saturn', 'Orion Nebula', 'Jupiter'], text\npluck(sightings, 'minutes') // [25, 40, 10], numbers\n```\n\nCheck plucks fields from other lists, and makes sure a field the items do not have is refused.",
+      "description": "Bring `pluck(items, key)` over. It gives back that one field of every item, as a list of whatever type the field has.\n\n```ts\npluck(sightings, 'object')  // ['Saturn', 'Orion Nebula', 'Jupiter'], text\npluck(sightings, 'minutes') // [25, 40, 10], numbers\n```\n\nCheck plucks fields from other lists, also one that may be missing, and makes sure a field the items do not have is refused.",
       "nextSteps": [
         "Run `node src/fields.js` and look at what a misspelt field gives today.",
         "Name the type of an item, and the type of the key.",

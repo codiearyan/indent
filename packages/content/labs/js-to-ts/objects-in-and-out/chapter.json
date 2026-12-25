@@ -86,7 +86,7 @@
       "id": "contact",
       "title": "Reach a visitor",
       "file": "src/bookings.ts",
-      "description": "Write the type `Visitor`, then bring over `contactFor(visitor)`. It gives back the visitor's email, or the phone number without an email, or a note to leave without either. Some visitors left no contact details at all.\n\n```ts\ncontactFor({ name: 'Ada Fenn', contact: { email: 'ada@fenn.example' } })\n// 'ada@fenn.example'\ncontactFor({ name: 'Ivo Marsh' }) // 'Leave a note for Ivo Marsh'\n```\n\nCheck tries every mix of an email, a phone number and nothing.",
+      "description": "Write the type `Visitor`, then bring over `contactFor(visitor)`. It gives back the visitor's email. Without one it gives the phone number, and without either, a note to leave. What a visitor did not give is left out, and some gave no contact details at all.\n\n```ts\ncontactFor({ name: 'Ada Fenn', contact: { email: 'ada@fenn.example' } })\n// 'ada@fenn.example'\ncontactFor({ name: 'Ivo Marsh' }) // 'Leave a note for Ivo Marsh'\n```\n\nCheck tries every mix of an email, a phone number and nothing.",
       "nextSteps": [
         "Look at the three calls under the stub: what does every visitor have, and what do some of them leave out?",
         "Write `Visitor` with a question mark after each property that may be missing.",

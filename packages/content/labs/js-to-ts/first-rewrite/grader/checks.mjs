@@ -50,8 +50,8 @@ export const checks = {
         ),
         call(
           'slugify',
-          ["Nerys's 100 stars!"],
-          'neryss-100-stars',
+          ['Stars at 7:30!'],
+          'stars-at-730',
           'Letters and digits stay. Any other sign goes without leaving anything behind.'
         ),
         call(

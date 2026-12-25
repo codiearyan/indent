@@ -154,6 +154,13 @@ export const checks = {
         ),
         used(
           'findItem',
+          'furtherDown',
+          "findItem(telescopes, (telescope) => telescope.name === 'The Drum')",
+          { id: 'T-3', name: 'The Drum', apertureMm: 300 },
+          'This telescope is the last in the list. An item that does not pass is no reason to stop looking.'
+        ),
+        used(
+          'findItem',
           'firstZero',
           'findItem([7, 0, 3], (minutes) => minutes < 5)',
           0,
@@ -223,8 +230,8 @@ export const checks = {
     return ownLoop(t, 4, 'reduceList', ['reduce', 'reduceRight'], details)
   },
 
-  compact(t) {
-    return judge(t, {
+  async compact(t) {
+    const spec = {
       ...base(5, 'compact'),
       results: ['isPresent', 'compact'],
       messages: {
@@ -270,6 +277,11 @@ export const checks = {
           'When everything is missing, compact should give back an empty list.'
         )
       ]
-    })
+    }
+    const details = await judge(t, spec)
+    if (details.every((d) => d.passed)) return details
+    // A learner may have taught their own filterList to pass a predicate on; the solution's cannot.
+    const own = await judge(t, { ...spec, after: [] })
+    return own.every((d) => d.passed) ? own : details
   }
 }

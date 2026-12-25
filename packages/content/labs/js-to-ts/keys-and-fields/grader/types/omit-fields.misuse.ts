@@ -3,7 +3,7 @@ import { omitFields } from '../src/fields.ts'
 type Telescope = { id: string; name: string; apertureMm: number; mount?: string }
 const telescope: Telescope = { id: 'T-1', name: 'Old Brass', apertureMm: 200 }
 
-// @ts-expect-error: leaving out a field the telescope does not have is refused
+// @ts-expect-error: the telescope does not have this field, so it cannot be left out
 omitFields(telescope, ['weight'])
 // @ts-expect-error: a field that was left out is not there to read
 omitFields(telescope, ['id']).id

@@ -79,8 +79,15 @@ export const checks = {
         ),
         used(
           'brightest',
+          'faint',
+          'The object of brightest(...) for a galaxy at 8.4 and a planet at 5.7',
+          'Uranus',
+          'Nothing in this log is brighter than 0, and one of the two is still the brightest. Look at what your code compares the first sighting with.'
+        ),
+        used(
+          'brightest',
           'tie',
-          'The id of brightest(...) for S-211 and S-212, both at 5.7',
+          'The id of brightest(...) for S-211 and S-212, both of Venus at -4.1',
           'S-211',
           'Two sightings are equally bright here. The one that comes first in the list should win.'
         ),
@@ -112,7 +119,7 @@ export const checks = {
       ...types('names-where'),
       messages: {
         misuse:
-          "Check's own code passes namesWhere something that is not a list and a test on a sighting, and the compiler lets it through. The type of the test says what it takes and what it gives back. The output says which use."
+          "Check's own code uses namesWhere the wrong way, and the compiler lets it through. The type of the test says what it takes and what it gives back. The output says which use."
       },
       cases: [
         used(

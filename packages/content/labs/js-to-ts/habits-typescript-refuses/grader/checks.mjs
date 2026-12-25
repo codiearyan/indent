@@ -33,7 +33,7 @@ export const checks = {
           'makeCard',
           [scope('Long Tom', 300)],
           { title: 'Long Tom', size: '300 mm', note: 'Bring the ladder' },
-          'This telescope is right on the edge where cards start to have a note.'
+          'This telescope is right on the edge where cards start to have a note. Compare the note with the example too, letter by letter.'
         ),
         call(
           'makeCard',
@@ -173,6 +173,12 @@ export const checks = {
           expected: '2026-11-05',
           hint: 'The day is already in the text. Made into a Date, a text with a time is read in the time zone of the computer, and the day can move.'
         },
+        call(
+          'toDateText',
+          ['2026-11-05 21:15'],
+          '2026-11-05',
+          'The text starts with the day, and what comes behind it is not the same every time.'
+        ),
         call('toDateText', [1793912400000], '2026-11-05', `${number}, and its day should come back.`),
         call('toDateText', [0], '1970-01-01', `${number}, 0 included.`),
         call('toDateText', [-32227200000], '1968-12-24', `${number}, also below 0.`),

@@ -234,7 +234,7 @@
           "active": [
             "clamp"
           ],
-          "note": "The types only let numbers in, so there is no text left to turn into a number."
+          "note": "The tilt is held against the lowest and the highest. A part of a degree is worth as much as a whole one."
         },
         {
           "active": [

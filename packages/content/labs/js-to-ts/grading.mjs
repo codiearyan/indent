@@ -203,11 +203,11 @@ function afterParams(code, name) {
 }
 
 function silencers(section, whole, casts = false) {
-  const code = checkedCode(section.text)
+  const code = checkedCode(section.text).replace(/^\s*import\b[^;]*?\bfrom\b/gm, blank)
   const at = new Set()
   const silent = casts
-    ? /\bany\b/g
-    : /\bany\b|(?:^|[^\w$.])as\s+(?!const\b)[A-Za-z_$({[]/gm
+    ? /(?<!\.)\bany\b/g
+    : /(?<!\.)\bany\b|(?:^|[^\w$.])as\s+(?!const\b)[A-Za-z_$({[]/gm
   for (const m of code.matchAll(silent)) {
     at.add(code.slice(0, m.index + m[0].search(/any|as/)).split('\n').length - 1)
   }
@@ -232,7 +232,7 @@ function explainOwn(errors, lines) {
   return errors
     .map(
       (e) =>
-        `line ${e.line}: ${lines[e.line - 1]?.trim() ?? ''}\n  ${e.text}${e.more ? `\n  ${e.more}` : ''}`
+        `line ${e.line}: ${lines[e.line - 1]?.trim() || '(the end of the file)'}\n  ${e.text}${e.more ? `\n  ${e.more}` : ''}`
     )
     .join('\n\n')
 }
@@ -298,7 +298,7 @@ const pass = (name, output) => ({ name, passed: true, output })
 export async function judge(t, spec) {
   const { file, task } = spec
   const label = `Task ${task}`
-  const whole = await readFile(join(t.workspace, file), 'utf8')
+  const whole = (await readFile(join(t.workspace, file), 'utf8')).replaceAll('\r\n', '\n')
   const lines = whole.split('\n')
   const starter = await readFile(t.chapterPath(`starter/${file}`), 'utf8').catch(() => null)
   if (starter !== null) {
@@ -325,6 +325,7 @@ export async function judge(t, spec) {
       )
     ]
   }
+  const firstTask = [...parts(lines)].find(([, start]) => start === p.first)[0]
   const earlier = spec.after?.length ? await solved(t, file, spec.after) : ''
   const borrowed = borrowedLines(lines, p, earlier)
   const base = lines.map((line, i) =>
@@ -362,10 +363,13 @@ export async function judge(t, spec) {
     new RegExp(`\\bfunction\\s+${name}\\s*\\(\\s*\\)\\s*\\{\\s*\\}`).test(sectionCode)
   )
   if (empty) {
+    const twice = sectionCode.split(new RegExp(`\\bfunction\\s+${empty}\\b`)).length > 2
     return [
       fail(
         `${empty} is written`,
-        `${empty} is still empty. Under // ${label}, give it its parameters, its types and its body.`
+        twice
+          ? `There are two functions called ${empty} under // ${label}, and one of them is the empty one of the starter. Remove the empty one and keep yours.`
+          : `${empty} is still empty. Under // ${label}, give it its parameters, its types and its body.`
       )
     ]
   }
@@ -438,7 +442,7 @@ export async function judge(t, spec) {
     details.push(
       fail(
         'The shared lines are as the starter gave them',
-        `The lines above // Task 1 are not as the starter gave them. Every task uses them, Check puts values of its own in some of them, and the tasks are about the lines under each // Task comment. Undo your change to the shared lines.`
+        `The lines above // Task ${firstTask} are not as the starter gave them. Every task uses them, Check puts values of its own in some of them, and the tasks are about the lines under each // Task comment. Undo your change to the shared lines.`
       )
     )
   }
@@ -481,7 +485,10 @@ export async function judge(t, spec) {
     )
   }
 
-  const own = errors.filter((e) => e.path === file)
+  // An error past the learner's last line is in what stands in for other tasks: a { left open here.
+  const inFile = errors.filter((e) => e.path === file)
+  const within = inFile.filter((e) => e.line <= lines.length)
+  const own = within.length ? within : inFile.map((e) => ({ ...e, line: lines.length })).slice(0, 1)
   const shared = own.filter((e) => e.line - 1 < p.first)
   const mine = own.filter((e) => e.line - 1 >= p.first)
   if (crashed) {
@@ -492,7 +499,7 @@ export async function judge(t, spec) {
     details.push(
       fail(
         `The shared lines compile`,
-        `The compiler refuses a line above // Task 1. Every task uses those lines and they were right in the starter, so put them back as they were.`,
+        `The compiler refuses a line above // Task ${firstTask}. Every task uses those lines and they were right in the starter, so put them back as they were.`,
         explainOwn(shared, lines)
       )
     )
@@ -934,16 +941,26 @@ async function solved(t, file, tasks) {
   return `\n${text.join('\n')}`
 }
 
+/** Whether `code` makes its own value called `word`: a variable, a function or a parameter. */
+function ownName(code, word) {
+  const arrow = `(?:\\([^()]*\\b${word}\\b[^()]*\\)\\s*(?::[^=()]*)?|\\b${word}\\s*)=>`
+  const apart = `\\b(?:const|let|var)\\s*[[{][^=;]*\\b${word}\\b[^=;]*[\\]}]`
+  const named = `\\b(?:const|let|var|function)\\s+${word}\\b|[(,]\\s*${word}\\s*\\??:`
+  return new RegExp(`${arrow}|${apart}|${named}`).test(code)
+}
+
 /**
- * The lines of each type and function written under another task that this task's code uses by
+ * The lines of each type and value written under another task that this task's code uses by
  * name, and what those use in turn: a PriceRule from Task 2 as the result type in Task 4, or a
  * helper of the learner's own. The learner's npm run types sees them, so Check keeps them too. What
  * the solution stands in for (`after`) is left out, and so is an empty function of the starter.
  */
 function borrowedLines(lines, p, supplied = '') {
-  const code = codeOnly(lines.join('\n')).split('\n')
+  const code = checkedCode(lines.join('\n')).split('\n')
+  const section = code.slice(p.start, p.end).join('\n')
+  // At the left edge only: a name inside another function is not one this task can use.
   const DECLARED =
-    /^\s*(?:export\s+)?(?:(type|interface)\s+|(?:async\s+)?function\s*\*?\s*|const\s+(?=[\w$]+\s*(?::[^=]*)?=\s*(?:async\s*)?(?:<[^=]*>\s*)?\([^)]*\)[^=]*=>))([A-Za-z_$][\w$]*)/
+    /^(?:export\s+)?(?:(type|interface)|(?:async\s+)?function|const|let|class)\s+([A-Za-z_$][\w$]*)/
   const found = []
   for (let i = p.first; i < lines.length; i++) {
     if (i >= p.start && i < p.end) continue
@@ -952,6 +969,8 @@ function borrowedLines(lines, p, supplied = '') {
     const [, isType, name] = m
     const word = name.replaceAll('$', '\\$')
     if (new RegExp(`(?:type|interface|function)\\s+${word}\\b`).test(supplied)) continue
+    // The task has its own value of that name.
+    if (ownName(section, word)) continue
     const end = isType ? typeEnd(code, i) : functionEnd(code, i)
     const text = code.slice(i, end + 1).join('\n')
     if (/\(\s*\)\s*\{\s*\}\s*$/.test(text)) continue
@@ -961,13 +980,14 @@ function borrowedLines(lines, p, supplied = '') {
   const search = (text) => {
     for (const d of found) {
       if (kept.has(d.start)) continue
-      const used = d.isType ? `(?:^|[^\\w$.])${d.name}\\b` : `(?:^|[^\\w$.])${d.name}\\b(?!\\s*:)`
-      if (!new RegExp(used).test(text)) continue
+      const used = `(?:^|[^\\w$.])${d.name}\\b`
+      const value = `${used}(?!\\s*:)|\\?\\s*${d.name}\\s*:`
+      if (!new RegExp(d.isType ? used : value).test(text)) continue
       for (let j = d.start; j <= d.end; j++) kept.add(j)
       search(d.text)
     }
   }
-  search(code.slice(p.start, p.end).join('\n'))
+  search(section)
   return kept
 }
 
@@ -979,7 +999,9 @@ function functionEnd(code, at) {
       if ('([{'.includes(ch)) depth++
       if (')]}'.includes(ch)) depth--
     }
-    if (depth <= 0 && !/(?:=>|[,:|&=])\s*$/.test(code[i])) return i
+    if (depth > 0 || /(?:=>|[,:|&=?])\s*$/.test(code[i])) continue
+    const next = code.slice(i + 1).find((l) => l.trim() !== '')
+    if (next === undefined || !/^\s*[.?:|&+*/{-]/.test(next)) return i
   }
   return code.length - 1
 }

@@ -42,7 +42,7 @@
       "id": "find-row",
       "title": "A row, or nothing",
       "file": "src/habits.ts",
-      "description": "Bring over two functions. `findRow(rows, name)` gives back the place of a name in the list, counting from 0, or `undefined` when it is not there. `rowSign(rows, name)` calls it and gives back the sign, counting from 1. For a name without a row, the sign says `Ask at the desk`.\n\n```ts\nrowSign(['Ada Fenn', 'Ivo Marsh'], 'Ivo Marsh') // 'Row 2'\nrowSign(['Ada Fenn', 'Ivo Marsh'], 'Bram Oake') // 'Ask at the desk'\n```\n\nCheck tries every place in a list, and names that are not there.",
+      "description": "Bring over two functions. `findRow(rows, name)` gives back the place of a name in the list, counting from 0, or `undefined` when it is not there. `rowSign(rows, name)` gives back the sign for that name, counting from 1. For a name without a row, the sign says `Ask at the desk`.\n\n```ts\nrowSign(['Ada Fenn', 'Ivo Marsh'], 'Ivo Marsh') // 'Row 2'\nrowSign(['Ada Fenn', 'Ivo Marsh'], 'Bram Oake') // 'Ask at the desk'\n```\n\nCheck tries every place in a list, and names that are not there.",
       "nextSteps": [
         "Run `node src/habits.js` and look at the sign for Bram Oake, who has no row.",
         "Write `findRow` with a result type that says there may be no row.",

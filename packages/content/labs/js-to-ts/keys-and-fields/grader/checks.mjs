@@ -7,7 +7,8 @@ const base = (task, number) => ({
   task: number,
   runner: 'grader/run.mjs',
   uses: `grader/types/${task}.uses.ts`,
-  misuse: `grader/types/${task}.misuse.ts`
+  misuse: `grader/types/${task}.misuse.ts`,
+  casts: true
 })
 
 /** A case that calls the learner's `fn` from run.mjs and wants what it was given left alone. */
@@ -58,13 +59,13 @@ export const checks = {
           'sortBy',
           [[brass, barrel, gull], 'apertureMm'],
           [gull, brass, barrel],
-          'Sorted by a field that holds numbers, the lowest number should come first. If 1000 comes before 90, the numbers were compared as text.'
+          'Sorted by a field that holds numbers, the lowest number should come first. If 1000 comes first, the numbers were compared as text, or the wrong way round.'
         ),
         call(
           'sortBy',
-          [[barrel, brass, gull], 'name'],
+          [[brass, barrel, gull], 'name'],
           [gull, brass, barrel],
-          'Sorted by a field that holds text, the list should go from A to Z. Taking one text from another gives NaN, which tells sort nothing.'
+          'Sorted by a field that holds text, the list should go from A to Z. If the order did not change at all, look at what your comparison gives for two texts: one text minus another is NaN, which tells sort nothing.'
         ),
         call(
           'sortBy',
@@ -88,7 +89,6 @@ export const checks = {
     return judge(t, {
       ...base('pick-fields', 3),
       results: ['pickFields'],
-      casts: true,
       messages: {
         uses: "Check's own code picks fields and reads them, and the compiler refuses it. Each picked field should be there with the type it has in the item. The output says which use.",
         misuse:
@@ -124,7 +124,6 @@ export const checks = {
     return judge(t, {
       ...base('omit-fields', 4),
       results: ['omitFields'],
-      casts: true,
       messages: {
         uses: "Check's own code leaves fields out and reads the ones that are left, and the compiler refuses it. A field that was not left out should be there with the type it has in the item. The output says which use.",
         misuse:

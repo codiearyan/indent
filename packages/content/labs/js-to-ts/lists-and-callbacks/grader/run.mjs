@@ -14,10 +14,15 @@ const log = () => [
 ]
 
 export const lowest = (brightest) => brightest(log())?.object
+export const faint = (brightest) =>
+  brightest([
+    sighting('S-201', 'Whirlpool Galaxy', 'galaxy', 'Wystan', 55, 8.4),
+    sighting('S-204', 'Uranus', 'planet', 'Tove', 30, 5.7)
+  ])?.object
 export const tie = (brightest) =>
   brightest([
-    sighting('S-211', 'Uranus', 'planet', 'Tove', 30, 5.7),
-    sighting('S-212', 'Triangulum', 'galaxy', 'Odalys', 45, 5.7)
+    sighting('S-211', 'Venus', 'planet', 'Tove', 30, -4.1),
+    sighting('S-212', 'Venus', 'planet', 'Odalys', 45, -4.1)
   ])?.id
 export const nothingSeen = (brightest) => String(brightest([]))
 export const order = (brightest) => {

@@ -2,7 +2,7 @@ import { memoize } from '../src/wrap.ts'
 
 const lengthOf = memoize((name: string) => name.length)
 
-// @ts-expect-error: the function takes text, so a number is refused
+// @ts-expect-error: the function takes text, and this is a number
 lengthOf(4)
 // @ts-expect-error: the function needs its value
 lengthOf()

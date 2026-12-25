@@ -7,8 +7,8 @@
 // 3. The tilt of a telescope
 // 4. Whether the dome opens
 //
-// Each function below is empty. Bring its body over from src/text.js, give it its types, and deal
-// with what the compiler finds. Until you do, it refuses the lines that call the function.
+// Each function below is empty. Put the one from src/text.js in its place, give it its types, and
+// deal with what the compiler finds. Until you do, it refuses the lines that call the function.
 
 // Task 1: How long a night takes
 // Hours and minutes, like: 1 h 25 min. Leave out the part that is 0: 45 min, 2 h.

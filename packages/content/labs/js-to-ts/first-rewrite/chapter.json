@@ -52,7 +52,7 @@
       "id": "slug",
       "title": "Turn a title into an address",
       "file": "src/text.ts",
-      "description": "Write `slugify(title)`, for the web address of a night. It gives back the title in small letters, with one hyphen between two words. Any sign that is not a letter or a digit is gone.\n\n```ts\nslugify('Saturn, up close') // 'saturn-up-close'\nslugify('Comets & cocoa')   // 'comets-cocoa'\n```\n\nCheck tries titles with capitals, digits, signs and loose spaces.",
+      "description": "Write `slugify(title)`, for the web address of a night. It gives back the title in small letters, with one hyphen between two words. Any sign that is not a letter or a digit is simply gone, so `Wystan's` becomes `wystans`.\n\n```ts\nslugify('Saturn, up close') // 'saturn-up-close'\nslugify('Comets & cocoa')   // 'comets-cocoa'\n```\n\nCheck tries titles with capitals, digits, signs and loose spaces.",
       "nextSteps": [
         "Bring the body over and type the edges.",
         "Run `npm run types`. Fix the first error before you read the second.",
@@ -99,7 +99,7 @@
       ],
       "hints": [
         "All three parameters are the same kind of thing. Decide that first, then listen to the compiler.",
-        "`parseInt` reads text, and it stops at the point. Once the types refuse text, nothing is left for it to read.",
+        "`parseInt` reads text, and it stops at the decimal point. Once the types refuse text, nothing is left for it to read.",
         "Without the `parseInt` line, the body only compares `value` with the two ends, as in `if (value < low) return low`."
       ],
       "docs": [

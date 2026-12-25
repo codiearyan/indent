@@ -7,8 +7,9 @@
 // 3. The average of any number of readings
 // 4. A ticket line with options
 //
-// Each function below is empty. The calls under it leave things out, and that is the point: say in
-// the types what may be missing, and in the body what happens then.
+// Put each function from src/signs.js in the place of the empty one. The calls under it leave
+// things out, and that is the point: say in the types what may be missing, and in the body what
+// happens then.
 
 // Task 1: A title that fits the sign
 // The sign is 24 characters wide unless a call says otherwise. The three dots count too.

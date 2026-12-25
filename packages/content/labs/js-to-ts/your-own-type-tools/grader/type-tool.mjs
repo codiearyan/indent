@@ -40,7 +40,7 @@ export async function judgeTool(t, id, { tools, builtIn = [], ...spec }) {
       const { name } = used[0]
       return fail(
         `${tools[0]} is your own`,
-        `${name} is TypeScript's own type for this very job, so the work is still done by somebody else. This task is about building it: write what ${tools[0]} does yourself, without ${name}.`,
+        `${name} is one of TypeScript's ready-made types, so the work is still done by somebody else. This task is about building it: write what ${tools[0]} does yourself, without ${name}.`,
         used.map((u) => `line ${u.line}: ${u.name}`).join('\n')
       )
     }

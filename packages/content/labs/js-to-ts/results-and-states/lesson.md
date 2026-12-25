@@ -48,7 +48,7 @@ function readLap(data: unknown): number | null {
 }
 ```
 
-Each step teaches the compiler something. `typeof` says it is an object, but `typeof null` is `'object'` too, so ask for `null` as well, or you will read `'data' is possibly 'null'`. `in` says the property is there. Only then may you look at what it is. The compiler remembers this for `data.seconds`, not for the whole object, so build a new object from the parts you checked.
+Each step teaches the compiler something. `typeof` says it is an object, but `typeof null` is `'object'` too, so ask for `null` as well, or you will read `'data' is possibly 'null'`. `in` says the property is there. Only then may you look at what it is. The compiler remembers this for `data.seconds`, not for the whole object, so build a new object from the parts you checked. Helpers such as `Number.isInteger` answer you but teach the compiler nothing, so ask `typeof` first.
 
 ## States, and what happens to them
 

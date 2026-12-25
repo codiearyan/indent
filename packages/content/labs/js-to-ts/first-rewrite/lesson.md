@@ -2,7 +2,7 @@
 
 ## What you will be able to do
 
-Merrowdale Observatory sits on a hill and sells tickets to star nights. Odalys runs it. Nerys is at the front desk and prints the signs. Wystan keeps the telescopes, and over nine years he has written every bit of JavaScript the place runs on, in one folder they call the helpers. You are here to bring that folder over to TypeScript, one file at a time. By the end of this issue you will be able to:
+Merrowdale Observatory sits on a hill and sells tickets to star nights. Odalys runs it. Nerys is at the front desk and prints the signs. Wystan keeps the telescopes, and over nine years he has written every bit of JavaScript the place runs on, in one folder they call the helpers. You bring that folder over to TypeScript, one file at a time. By the end of this issue you will be able to:
 
 - bring a JavaScript function over to TypeScript
 - say which types it needs, and which ones you can leave to the compiler
@@ -46,6 +46,8 @@ What does it buy you? A call such as `riderTag('Bo Lind', '7')` is now refused b
 src/race.ts:5:21 - error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
 ```
 
+Line 5, column 21, then the reason.
+
 ## What the compiler finds in old code
 
 Once the edges have types, the compiler reads the body, and it often objects. Not every complaint is a bug.
@@ -80,15 +82,15 @@ One error can cause the next, so fix the first and run it again.
 
 `node src/text.ts` runs the file. Node skips over the types as if they were not there, and does **not** check them. A file full of type errors may run anyway, and a file without any may still print nonsense.
 
-So use both. And you have a luxury: the old version. Run `node src/text.js` too and compare, line by line. Where the two differ, one of them is wrong, and it is not always yours.
+And you have a luxury: the old version. Run `node src/text.js` too and compare, line by line. Where the two differ, one of them is wrong, and it is not always yours.
 
 ## Your work in this issue
 
 Open `src/text.ts`, with `src/text.js` next to it. For each task:
 
-1. copy the body over
+1. copy the function over the empty one
 2. give the edges their types
 3. run `npm run types` and settle what it finds
 4. run both files and compare
 
-In each of the four, the compiler has something to say about Wystan's body. Decide whether it found a habit or a bug. When Wystan's code and the task disagree, the task is right. Leave `src/text.js` as it is. Wystan checks. Keep the names and the `export` in front of each function: that is how Check finds them.
+Errors about functions you have not brought over yet can wait. The compiler has something to say about all four bodies: decide whether it found a habit or a bug. When Wystan's code and the task disagree, the task is right. Leave `src/text.js` as it is. Wystan checks. Keep each name and its `export`: that is how Check finds them.
