@@ -11,6 +11,10 @@ const TOO_MANY =
   'The answer is right, but the database sent more pitches than you asked for and your code threw the others away. Let the query say which ones you mean.'
 
 const pitch = (id, name, kind, nightPence, power) => ({ id, name, kind, nightPence, power })
+const noList = (fn, value) =>
+  value === undefined
+    ? `${fn} gives nothing back. What it read has to be returned.`
+    : `${fn} should give back a list of pitches. A query is only sent by the method at its end: does yours have one, and does it ask for every row that fits?`
 const passedAll = async (t, results) =>
   results.every((r) => r.passed) ? [...results, await types(t, PITCHES)] : results
 
@@ -92,6 +96,8 @@ export const checks = {
         pitch(20, 'Bay 500', 'van', 2100, false)
       ]
     }
+    const signs =
+      'This sign means something in a pattern, and here it still does. It should only find the names that have the sign itself in them.'
     const find = (name, text, expected, hint) => ({
       name,
       file: PITCHES,
@@ -101,15 +107,17 @@ export const checks = {
       ok: (value) => same(names(value), expected),
       hint: (res) =>
         !Array.isArray(res.value)
-          ? 'searchPitches should give back a list of pitches. A query is only sent by the method at its end: does yours have one?'
+          ? noList('searchPitches', res.value)
           : same(names(res.value).sort(), [...expected].sort())
             ? 'The right pitches came back, but they are not sorted by name.'
-            : hint,
-      onError: () =>
-        `The search for ${text} ended in an error. A person may type any sign, and the pattern has to survive it.`
+            : hint === signs && !expected.every((n) => names(res.value).includes(n))
+              ? 'A name has exactly this text in it and did not come back. The text may be anywhere in a name, and a sign in it stands for itself.'
+              : hint,
+      onError: (error) =>
+        /pattern/i.test(error)
+          ? `The search for ${text} ended in an error. A person may type any sign, and the pattern has to survive it.`
+          : undefined
     })
-    const signs =
-      'This sign means something in a pattern, and here it still does. It should only find the names that have the sign itself in them.'
     const results = await judge(t, {
       cases: [
         find(
@@ -131,7 +139,11 @@ export const checks = {
           ...find('The database does the searching', 'row', ['Row B', 'Row_A']),
           ok: (value, res) => value.length === 2 && about(res).length > 0 && !everything(res),
           hint: ({ value }) =>
-            value?.length === 2 ? TOO_MANY : 'Two names have this text in them.',
+            !Array.isArray(value)
+              ? noList('searchPitches', value)
+              : value.length === 2
+                ? TOO_MANY
+                : 'Two names have this text in them.',
           output: withSql
         }
       ]
@@ -158,15 +170,19 @@ export const checks = {
         same(names(value), expected) && value.every((row) => all.some((p) => same(p, row))),
       hint: (res) =>
         !Array.isArray(res.value)
-          ? 'findPitches should give back a list of pitches. A query is only sent by the method at its end: does yours have one?'
+          ? noList('findPitches', res.value)
           : same(names(res.value).sort(), [...expected].sort())
             ? same(
                 res.value.map((p) => p.nightPence),
                 expected.map((n) => all.find((p) => p.name === n).nightPence)
               )
-              ? 'The prices are in order, but pitches with the same price are not sorted by name. Or a pitch came back without all its fields.'
+              ? same(names(res.value), expected)
+                ? 'The right pitches came back in the right order, but not with all their fields.'
+                : 'The prices are in order, but pitches with the same price are not sorted by name.'
               : 'The right pitches came back, but the cheapest is not first.'
-            : hint
+            : typeof hint === 'function'
+              ? hint(names(res.value))
+              : hint
     })
     const results = await judge(t, {
       cases: [
@@ -192,7 +208,10 @@ export const checks = {
           'A price of 0 is a real filter',
           { maxNightPence: 0 },
           ['Dune'],
-          'The caller asked for pitches that cost nothing, and the filter was not used as one. Look at how you decide whether a value was given.'
+          (got) =>
+            got.length
+              ? 'The caller asked for pitches that cost nothing, and the filter was not used as one. Look at how you decide whether a value was given.'
+              : 'One pitch costs nothing, and it did not come back. A pitch at exactly the highest price fits.'
         ),
         find(
           'Without power is a real filter',

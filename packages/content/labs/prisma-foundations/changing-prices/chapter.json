@@ -17,7 +17,7 @@
       "id": "set-price",
       "title": "Change one price",
       "file": "src/pitches.ts",
-      "description": "Implement `setPrice(id, nightPence)` in `src/pitches.ts`. It gives the pitch with that `id` a new price and returns the pitch as it is afterwards, with all its fields. When no pitch has that `id`, it returns `null` and nothing changes.\n\nA price of `0` is allowed: that pitch is free.\n\nThe check changes prices in a table of its own, and compares what you return and every row that is left.",
+      "description": "Implement `setPrice(id, nightPence)` in `src/pitches.ts`. It gives the pitch with that `id` a new price and returns the pitch as it is afterwards, with all its fields. When no pitch has that `id`, it returns `null` and nothing changes.\n\nA price of `0` is allowed: that pitch costs nothing.\n\nThe check changes prices in a table of its own, and compares what you return and every row that is left.",
       "nextSteps": [
         "Say which pitch you mean.",
         "Choose the method that changes one row and gives it back.",

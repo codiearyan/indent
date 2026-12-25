@@ -56,6 +56,8 @@ export const checks = {
           )
         )
           return 'Another pitch than the one you were asked for is changed or gone.'
+        if (res.value === undefined)
+          return 'setPrice gives nothing back. Wait for the change, and return the pitch it answers with.'
         if (
           !same(
             rows.find((p) => p.id === now.id),
@@ -63,8 +65,8 @@ export const checks = {
           )
         )
           return 'The table does not have the new price for this pitch, or something else about it changed too.'
-        if (res.value === undefined || res.value === null)
-          return 'The price is right in the table, but setPrice gives nothing back.'
+        if (res.value === null)
+          return 'The price is right in the table, but setPrice gives null back.'
         if (Array.isArray(res.value))
           return 'The price is right in the table, but a list came back. setPrice is about one pitch.'
         if (typeof res.value === 'number')
@@ -82,7 +84,7 @@ export const checks = {
         },
         {
           ...mine,
-          name: 'A pitch can become free',
+          name: 'A pitch may cost nothing',
           args: [heath.id, 0],
           ...changed({ ...heath, nightPence: 0 })
         },
@@ -159,7 +161,7 @@ export const checks = {
           hint: (res) =>
             !pricesRight(res, 'van', 40)
               ? 'Not every pitch of this kind has its old price plus the amount.'
-              : about(res).some((sql) => /^\s*select/i.test(sql))
+              : about(res).some((sql) => /^\s*select.*nightPence/is.test(sql))
                 ? 'Your code reads the prices before it writes them. If a price changes between the two, your sum is out of date. Send the sum, not its result.'
                 : 'The pitches were changed one after the other. One statement can change all of them.',
           output: (res) =>

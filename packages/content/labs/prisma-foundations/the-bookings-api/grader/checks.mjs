@@ -73,8 +73,11 @@ function general(request, res) {
   if (res.logged.some((text) => /Not implemented/.test(text)) || /Not implemented/.test(res.text)) {
     return "Something this route runs still throws 'Not implemented'."
   }
+  if (res.text === '{}') {
+    return 'The answer is an empty object. That is what a promise looks like as JSON: the route sent it before it had brought anything.'
+  }
   if (res.status === 404 && /Cannot (GET|POST|DELETE)/.test(res.text)) {
-    return `No route answers ${request.method ?? 'GET'} ${request.path.split('?')[0]}. Look at the method and the path of your routes.`
+    return `No route answers ${request.method ?? 'GET'} ${request.path.split('?')[0]}. Look at the method and the address of your routes.`
   }
 }
 
@@ -227,9 +230,12 @@ export const checks = {
       refuses('No guest at all', { guestId: undefined }, 'guestId'),
       refuses('A guest that is a text', { guestId: 'Tobias' }, 'guestId'),
       refuses('A pitch that is half a number', { pitchId: 4.5 }, 'pitchId'),
+      refuses('A pitch with the number 0', { pitchId: 0 }, 'pitchId'),
       refuses('A day that is not in the calendar', { arrives: '2027-06-31' }, 'arrives'),
       refuses('A day in words', { arrives: 'Saturday' }, 'arrives'),
       refuses('A stay without a night', { nights: 0 }, 'nights'),
+      refuses('A stay that does not say how long', { nights: undefined }, 'nights'),
+      refuses('A stay of two and a half nights', { nights: 2.5 }, 'nights'),
       refuses('A stay that is longer than four weeks', { nights: 29 }, 'nights'),
       {
         name: 'Four weeks are fine',
@@ -283,7 +289,10 @@ export const checks = {
         name: 'The second time there is nothing to cancel',
         requests: [remove(41), remove(41)],
         ok: (res, all) => all[0].status < 300 && missing(res),
-        hint: 'The stay was cancelled by the request before, so this one asks for something that is not there.'
+        hint: (_, all) =>
+          all[0].status < 300
+            ? 'The stay was cancelled by the request before, so this one asks for something that is not there.'
+            : 'The first of these two requests did not cancel the stay. Look at that one first.'
       },
       {
         name: 'An id that is no number',

@@ -20,7 +20,7 @@ She adds one thing on the way out: two years ago there were two pitches called O
 
 Your code has objects and the database has rows. An **ORM** sits between the two: you call methods, it writes the SQL, and the rows come back as objects.
 
-Prisma starts from one file that describes your data, `src/prisma/contract.prisma`. Prisma calls it the **contract**. Everything else comes from it: the tables in the database, and the types your editor and compiler use.
+Prisma starts from one file that describes your data, `src/prisma/contract.prisma`. Prisma calls it the **contract**. Everything else comes from it: the tables in the database, and the types TypeScript checks your code with.
 
 ## A model
 
@@ -89,4 +89,4 @@ const quiet = await db.orm.public.Boat
 2. In `src/pitches.ts`, write `allPitches`. Run `npm run demo`.
 3. In the same file, write `priceList`, and look at the board it prints.
 
-`npm run types` checks the types of the whole workspace. It complains until all three tasks are done, so read the lines about the file you are in.
+`npm run types` checks the types of the whole workspace. When it prints no complaint, everything fits.

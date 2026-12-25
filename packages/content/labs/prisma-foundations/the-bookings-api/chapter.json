@@ -14,7 +14,7 @@
       "description": "Add two routes under `// Task 1` in `src/app.ts`.\n\n`GET /pitches` answers with the pitches from `findPitches`. The address may carry any of three filters:\n\n- `kind`: `tent`, `van` or `cabin`\n- `maxNightPence`: a whole number, 0 or more\n- `power`: `true` or `false`\n\nA filter with any other value, or with nothing in it, gets status 400 and `{ \"error\": { \"code\": \"invalid\", \"field\": \"kind\" } }`, with the name of the filter that is wrong.\n\n`GET /pitches/:id` answers with one pitch from `pitchById`. When there is no such pitch, whatever stands in the address, the answer is 404 and `{ \"error\": { \"code\": \"not_found\" } }`.\n\nThe check asks for right and wrong filters, one by one and together, and for pitches that exist and pitches that cannot.",
       "nextSteps": [
         "Write `GET /pitches` without filters, and run `npm run demo` to see the list.",
-        "Take the filters from the address one at a time, and refuse what is not right.",
+        "Take the filters from the address one at a time, into an object of the type `PitchFilters`, and refuse what is not right.",
         "Read `src/values.ts`: it has a function for numbers that arrive as text.",
         "Write `GET /pitches/:id`, and ask for pitch `40` and pitch `oak`."
       ],
@@ -36,14 +36,14 @@
       "description": "Add `POST /bookings` under `// Task 2` in `src/app.ts`. The body is JSON with `guestId`, `pitchId`, `arrives` and `nights`. The route gives them to `book` from the last issue and answers:\n\n- 201 and the new stay, when it is booked\n- 409 and `{ \"error\": { \"code\": \"taken\" } }`, when the pitch is taken\n- 404 and `{ \"error\": { \"code\": \"not_found\" } }`, when the guest or the pitch does not exist\n- 400 and `{ \"error\": { \"code\": \"invalid\", \"field\": \"nights\" } }`, with the name of the wrong field, when a field is missing or wrong\n\nBoth ids are whole numbers from 1 up, `arrives` is a day such as `2026-08-14`, and `nights` is a whole number from 1 to 28. A request without a body is a 400 as well. An error that is none of these is not yours to answer here: let it go on.\n\nThe check sends good and bad bookings, looks at what is in the database after each, and makes the database fail once.",
       "nextSteps": [
         "Check the four fields before anything goes to the database. `src/values.ts` helps.",
-        "Call `book`, and look at the two shapes it can return.",
+        "Call `book`, and look at the two shapes it can return. `'problem' in answer` says which of them you have.",
         "Ask for pitch `40` in the demo and see which error `book` lets through.",
         "Run `npm run demo` and compare each status with the list above."
       ],
       "hints": [
         "Four questions come before the booking, one for each field. `isWhole` and `isDate` in `src/values.ts` answer most of them.",
         "`book` already tells you about a pitch that is taken. A guest who is not there arrives as an error with a `sqlState`: the lesson of the last issue says which code means that a row points at nothing.",
-        "`const { guestId, pitchId, arrives, nights } = req.body ?? {}` also works without a body. After the checks: `try { const answer = await book({ ... }) ... } catch (error) { ... }`. Use `'problem' in answer` to tell the two shapes apart, answer 404 when `sqlState` is `23503`, and `throw error` for everything else."
+        "`const { guestId, pitchId, arrives, nights } = req.body ?? {}` also works without a body. After the checks: `try { const answer = await book({ ... }) ... } catch (error) { ... }`. Answer 404 when `sqlState` is `23503`, and `throw error` for everything else."
       ],
       "docs": [
         { "title": "What each HTTP status means", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status" },

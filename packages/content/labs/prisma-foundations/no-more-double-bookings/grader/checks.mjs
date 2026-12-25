@@ -39,16 +39,19 @@ const left = (res) =>
   ].join('\n')
 
 const onError = (error) =>
-  /TRANSACTION_TIMEOUT/.test(error)
-    ? 'The transaction waited until its time was up. A query inside the callback that goes around the transaction waits for it to end, and the transaction waits for that query. Look at what each query in the callback starts with.'
-    : /23505|duplicate key/.test(error)
-      ? 'The database refused a night that is already taken, which is right, and the error came out of your function. The one who asked should hear that it is taken.'
-      : 'Your function threw an error. Its last line says what the database or Prisma refused.'
+  /NO_ROWS/.test(error)
+    ? 'There is no such row, and the error of Prisma came out of your function. The task has an answer for that.'
+    : /TRANSACTION_TIMEOUT/.test(error)
+      ? 'The transaction waited until its time was up. A query inside the callback that goes around the transaction waits for it to end, and the transaction waits for that query. Look at what each query in the callback starts with.'
+      : /23505|duplicate key/.test(error)
+        ? 'The database refused a night that is already taken, which is right, and the error came out of your function. The one who asked should hear that it is taken.'
+        : 'Your function threw an error. Read it below.'
 
 /**
  * Somebody else takes the same nights on Cove right between a look and a write: the moment a stay
  * goes to that pitch, the database first books it for Bea. No timing is involved. And a stay of
- * 25 June cannot be deleted, so a booking that failed cannot be tidied up by hand afterwards.
+ * 25 June cannot be deleted, nor one of 10 June go back from Rowan to Sedge, so what failed cannot be
+ * tidied up by hand afterwards.
  */
 const prepare = (t, dir) =>
   query(
@@ -71,6 +74,8 @@ const prepare = (t, dir) =>
         $fn$BEGIN RAISE EXCEPTION 'disk full'; END $fn$$sql$;
       EXECUTE 'CREATE TRIGGER grader_down BEFORE DELETE ON "Stay" FOR EACH ROW
         WHEN (OLD."arrives" = ''2027-06-25'') EXECUTE FUNCTION grader_down()';
+      EXECUTE 'CREATE TRIGGER grader_back BEFORE UPDATE ON "Stay" FOR EACH ROW
+        WHEN (OLD."arrives" = ''2027-06-10'' AND OLD."pitchId" = 9 AND NEW."pitchId" = 4) EXECUTE FUNCTION grader_down()';
     END $do$`
   )
 
@@ -107,6 +112,10 @@ export const checks = {
       `SELECT CASE WHEN i.indisunique THEN 'unique' END AS type, pg_get_indexdef(i.indexrelid) AS rule, NULL AS target,
          (SELECT json_agg(a.attname) FROM pg_attribute a WHERE a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey)) AS columns
        FROM pg_index i WHERE i.indrelid = to_regclass('public."StayNight"') AND i.indisunique AND i.indpred IS NULL
+       UNION ALL
+       SELECT 'index', pg_get_indexdef(i.indexrelid), NULL,
+         (SELECT json_agg(a.attname) FROM pg_attribute a WHERE a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey))
+       FROM pg_index i WHERE i.indrelid = to_regclass('public."StayNight"') AND NOT i.indisunique
        UNION ALL
        SELECT 'points', pg_get_constraintdef(c.oid), c.confrelid::regclass::text,
          (SELECT json_agg(a.attname) FROM pg_attribute a WHERE a.attrelid = c.conrelid AND a.attnum = ANY(c.conkey))
@@ -155,6 +164,7 @@ export const checks = {
       }
     })
     const uniques = rules.filter((r) => r.type === 'unique').map((r) => list(r.columns))
+    const indexes = rules.filter((r) => r.type === 'index').map((r) => list(r.columns))
     const extra = rules
       .filter((r) => r.type === 'unique')
       .find((r) => r.columns.every((c) => ['night', 'pitchId', 'stayId'].includes(c)) && r.columns.length === 1)
@@ -167,7 +177,13 @@ export const checks = {
           : 'The database would take only one night of every stay.'
       : one
         ? undefined
-        : 'The database would accept the same night on the same pitch twice, and that is the double booking. The rule is about two fields together, so it cannot stand behind one of them.'
+        : uniques.includes('night,pitchId,stayId')
+          ? 'With the stay in the rule as well, two different stays can still have the same pitch on the same night.'
+          : uniques.includes('night,stayId')
+            ? 'The rule you wrote is about one stay and its own nights. Two different stays can still have the same pitch on the same night.'
+            : indexes.includes('night,pitchId')
+              ? 'There is an index on these two fields. It finds a row quickly, and it refuses nothing: the same night on the same pitch could go in twice.'
+              : 'The database would accept the same night on the same pitch twice, and that is the double booking. The rule is about two fields together, so it cannot stand behind one of them.'
     return [
       ...fields,
       ...points,
@@ -308,9 +324,11 @@ export const checks = {
         hint: ({ value, tables }) =>
           value?.problem
             ? 'The other pitch is free on these nights, so the stay should move.'
-            : tables.StayNight.some((n) => n.stayId === 41 && n.pitchId === 4)
-              ? 'The stay moved, but its nights are still written down for the old pitch. That pitch would look taken, and the new one free.'
-              : 'move should give back the stay as it is after the move. In the tables the stay and its nights should be on the new pitch, and everything else as it was.'
+            : value?.stay && value.stay.id !== 41
+              ? 'The stay has another id after the move. It is still the same booking, only on another pitch, so it should keep its number.'
+              : tables.StayNight.some((n) => n.stayId === 41 && n.pitchId === 4)
+                ? 'The stay moved, but its nights are still written down for the old pitch. That pitch would look taken, and the new one free.'
+                : 'move should give back the stay as it is after the move. In the tables the stay and its nights should be on the new pitch, and everything else as it was.'
       },
       {
         name: 'When the other pitch is taken, the old booking stands',
@@ -321,7 +339,11 @@ export const checks = {
         hint: (res) =>
           !taken(res.value)
             ? 'The other pitch is taken on one of these nights. The answer should say so, in the shape the task gives.'
-            : 'The answer is right, but the booking is not as it was before. After a refusal the stay and every one of its nights should still be on the old pitch.'
+            : 'The answer is right, but the booking is not as it was before. After a refusal the stay and every one of its nights should still be on the old pitch.',
+        onError: (error) =>
+          /disk full/.test(error)
+            ? 'The other pitch was taken, and your code put the stay back by hand. This time the database failed at that moment, and the stay and its nights are on different pitches now. The database can undo the whole move by itself.'
+            : onError(error)
       },
       {
         name: 'A stay can be moved to the pitch it is on',

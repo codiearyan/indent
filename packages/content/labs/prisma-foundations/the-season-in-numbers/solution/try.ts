@@ -6,5 +6,5 @@ console.log('The whole season:', await totals())
 console.log('\nNights on every pitch:')
 console.table(await nightsPerPitch())
 
-console.log('Guests who came three times or more:')
+console.log('\nGuests who came three times or more:')
 console.table(await regulars(3))

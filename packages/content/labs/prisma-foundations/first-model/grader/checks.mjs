@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { database, judge, query, same, types } from '../../shared/checks-lib.mjs'
 
 const PITCHES = 'src/pitches.ts'
@@ -8,6 +10,11 @@ const ridge = { id: 31, name: 'Ridge', kind: 'van', nightPence: 2450 }
 const all = [birch, mill, ridge]
 
 const HOLDS = { name: ['text', 'text'], kind: ['text', 'one of the three kinds'], nightPence: ['integer', 'a whole number'] }
+
+const noList = (fn, value) =>
+  value === undefined
+    ? `${fn} gives nothing back. What it read has to be returned.`
+    : `${fn} should give back a list. A query is only sent by the method at its end: does yours have one, and does it ask for every row?`
 
 export const checks = {
   async 'pitch-model'(t) {
@@ -47,7 +54,10 @@ export const checks = {
     if (results.some((r) => !r.passed)) return results
     const unique = rules.some((r) => r.type === 'u' && /^UNIQUE \(name\)$/.test(r.rule))
     const kinds = rules.find((r) => r.type === 'c' && /\bkind\b/.test(r.rule))
+    const contract = JSON.parse(await readFile(join(dir, 'src/prisma/contract.json'), 'utf8'))
+    const named = Object.hasOwn(contract.domain.namespaces.public.enum ?? {}, 'PitchKind')
     const listed = [...(kinds?.rule.matchAll(/'([^']*)'/g) ?? [])].map((m) => m[1]).sort()
+    const exact = same(listed, ['cabin', 'tent', 'van'])
     return [
       ...results,
       {
@@ -60,13 +70,15 @@ export const checks = {
       },
       {
         name: 'A kind is one of three',
-        passed: same(listed, ['cabin', 'tent', 'van']),
-        message: same(listed, ['cabin', 'tent', 'van'])
-          ? undefined
+        passed: exact && named,
+        message: exact
+          ? named
+            ? undefined
+            : 'The three kinds are right, but the enum that lists them has another name than the task gives it.'
           : listed.length
             ? 'The kinds the database accepts are not the three of the task. Compare them letter by letter.'
             : 'The database would accept any text as a kind. The task names three, and an enum lists them.',
-        output: same(listed, ['cabin', 'tent', 'van']) ? undefined : show
+        output: exact ? undefined : show
       }
     ]
   },
@@ -82,7 +94,7 @@ export const checks = {
           ok: (value) => same([...value].sort((a, b) => a.id - b.id), all),
           hint: ({ value }) =>
             !Array.isArray(value)
-              ? 'allPitches should give back a list with one object per pitch. A query is only sent by the method at its end: does yours have one?'
+              ? noList('allPitches', value)
               : value.length !== all.length
                 ? 'The table of this check has three pitches, and the list has another number of them.'
                 : 'Each pitch should come with every field of the model.'
@@ -93,7 +105,10 @@ export const checks = {
           fn: 'allPitches',
           rows: {},
           ok: (value, res) => same(value, []) && res.sql.length > 0,
-          hint: 'With no rows in the table, the list should be empty. It should come from the database, not from the diary.'
+          hint: ({ value }) =>
+            Array.isArray(value)
+              ? 'With no rows in the table, the list should be empty. It should come from the database, not from the diary.'
+              : noList('allPitches', value)
         }
       ]
     })
@@ -109,13 +124,16 @@ export const checks = {
           file: PITCHES,
           fn: 'priceList',
           rows: { Pitch: [mill, ridge, birch] },
-          ok: (value) => same(value.map(line), [birch, ridge, mill].map(line)),
+          ok: (value, res) =>
+            same(value.map(line), [birch, ridge, mill].map(line)) && res.sql.some((sql) => /order by/i.test(sql)),
           hint: ({ value }) =>
             !Array.isArray(value)
-              ? 'priceList should give back a list. A query is only sent by the method at its end: does yours have one?'
+              ? noList('priceList', value)
               : value.length !== all.length
                 ? 'Every pitch belongs on the board, and this list has another number of them.'
-                : 'The list is not in order of price, from low to high.'
+                : same(value.map(line), [birch, ridge, mill].map(line))
+                  ? 'The order is right, but the database sent the pitches in no order and your code sorted them. Let the database do that.'
+                  : 'The list is not in order of price, from low to high.'
         },
         {
           name: 'Only the name and the price travel',

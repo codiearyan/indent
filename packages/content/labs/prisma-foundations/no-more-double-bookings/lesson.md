@@ -2,7 +2,7 @@
 
 ## What you will be able to do
 
-Everything Skylark needs is in the database, and it is quick. One thing from the paper days is still with you: two families, one pitch. In this issue you end it. By the end you will be able to:
+One thing from the paper days is still with Skylark: two families, one pitch. In this issue you end it. By the end you will be able to:
 
 - say why looking first is not enough when two people act at once
 - write a rule about two fields together, and let the database keep it
@@ -26,9 +26,9 @@ This is what happened, minute by minute:
 
 Both looked, both were right, and both booked. Code that asks "is it free?" and then writes has the same gap between the two steps, only shorter. Most days nobody falls into it. On the first Saturday in August somebody does.
 
-Doing both steps in a transaction does not close the gap. A real server runs many transactions side by side, and one cannot see what another has not finished yet.
+Doing both steps in one transaction, as below, does not close the gap. A server runs many transactions side by side, and one cannot see what another has not finished yet. In this repo it would only seem to work: the PostgreSQL inside Node runs one transaction at a time.
 
-Only one place sees every booking: the database. So the rule belongs there.
+Only one place meets every booking: the database. So the rule belongs there.
 
 ## A rule about two fields
 
@@ -47,7 +47,7 @@ model Vote {
 }
 ```
 
-When two votes of one skipper arrive in the same moment, the database lets one in and refuses the other. No code has to look first.
+When two votes of one skipper arrive in the same moment, the second has to wait until the first is finished, and is then refused. That also holds between two transactions. No code has to look first.
 
 For the campsite, a stay is a start and a number of nights, and "do these two overlap?" is not a rule you can write with `@@unique`. Think smaller: what is taken is a pitch for one night. With a row for every night, the rule is as simple as the one above. A guest leaves in the morning, so three nights from the 14th are the 14th, the 15th and the 16th, and somebody else can arrive on the 17th.
 
@@ -60,13 +60,13 @@ const card = await db.transaction(async (tx) => {
   await tx.orm.public.Card.where({ id: friendId })
     .updateAndCount((card, { fns }) => ({ hours: fns.add(card.hours, 2) }))
   return tx.orm.public.Card.where({ id: ownId })
-    .updateFirst((card, { fns }) => ({ hours: fns.add(card.hours, -2) }))
+    .updateFirst((card, { fns }) => ({ hours: fns.subtract(card.hours, 2) }))
 })
 ```
 
 When the function returns, the transaction **commits**: both changes are kept, and `card` is what you returned. When anything inside it throws, it **rolls back**: the database is as it was before, and the error comes out of `db.transaction`.
 
-Every query inside goes through `tx`. A query on `db` takes another connection, outside the transaction, and is not undone. The PostgreSQL inside Node does one transaction at a time, so here such a query waits for its own transaction to end. After two seconds Prisma gives up with `Transaction callback exceeded its timeout`. If you see that, look for a `db` that should be a `tx`.
+Every query inside goes through `tx`. A query on `db` runs outside the transaction and is not undone. Here it even waits for the transaction around it to end, and after two seconds Prisma gives up with `Transaction callback exceeded its timeout`. If you see that, look for a `db` that should be a `tx`.
 
 ## A refusal is an answer
 

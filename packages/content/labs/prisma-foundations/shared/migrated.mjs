@@ -5,8 +5,18 @@ import { fail, prisma, sandbox } from './checks-lib.mjs'
 
 export async function migrated(t) {
   const dir = await sandbox(t)
-  const before = JSON.parse(await readFile(t.chapterPath('starter/src/prisma/contract.json'), 'utf8'))
-  const reached = await prisma(t, dir, 'db', 'migrate', '--to', before.storage.storageHash, '--quiet')
+  const before = JSON.parse(
+    await readFile(t.chapterPath('starter/src/prisma/contract.json'), 'utf8')
+  )
+  const reached = await prisma(
+    t,
+    dir,
+    'db',
+    'migrate',
+    '--to',
+    before.storage.storageHash,
+    '--quiet'
+  )
   if (!reached.ok) {
     return {
       problem: fail(

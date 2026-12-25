@@ -45,7 +45,7 @@ const singer = await db.orm.public.Singer.create({ name: 'Ines', badge: 14 })
 
 You pass the fields you know, straight into `create`. What comes back is the row as the database has it, and that is more than you sent: the `id`, the `null` for the voice, the moment. So return this row, not the object you started from. Nobody can book a pitch for a guest whose `id` you threw away.
 
-Give a second singer badge 14 and the promise throws:
+Give a second singer badge 14 and `create` throws:
 
 ```text
 SqlQueryError: duplicate key value violates unique constraint "Singer_badge_key"

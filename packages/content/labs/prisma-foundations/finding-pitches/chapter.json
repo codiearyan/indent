@@ -78,7 +78,7 @@
       "id": "find-pitches",
       "title": "Find what a caller asks for",
       "file": "src/pitches.ts",
-      "description": "Implement `findPitches(filters)` in `src/pitches.ts`. The filters are `kind`, `maxNightPence` and `power`, and each of them may be missing.\n\n- A filter that is missing does not count. With none at all, every pitch comes back.\n- `maxNightPence` is the most a night may cost, so a pitch at exactly that price fits.\n- `maxNightPence: 0` asks for the pitches that are free, and `power: false` for those without power.\n- The cheapest pitch is first. Pitches with the same price are sorted by name.\n\nThe database does all of it. The check tries filters one by one and together, and looks at the SQL.",
+      "description": "Implement `findPitches(filters)` in `src/pitches.ts`. The filters are `kind`, `maxNightPence` and `power`, and each of them may be missing.\n\n- A filter that is missing does not count. With none at all, every pitch comes back.\n- `maxNightPence` is the most a night may cost, so a pitch at exactly that price fits.\n- `maxNightPence: 0` asks for the pitches that cost nothing, and `power: false` for those without power.\n- The cheapest pitch is first. Pitches with the same price are sorted by name.\n\nThe database does all of it. The check tries filters one by one and together, and looks at the SQL.",
       "nextSteps": [
         "Take the three values out of `filters`.",
         "Start from the model and add one filter, only when its value was given.",

@@ -14,7 +14,8 @@ let own
 const send = pg.Client.prototype.query
 pg.Client.prototype.query = function (query, ...rest) {
   if (this !== own) {
-    const sql = typeof query === 'string' ? query : (query?.text ?? query?._text ?? query?.cursor?.text)
+    const sql =
+      typeof query === 'string' ? query : (query?.text ?? query?._text ?? query?.cursor?.text)
     if (sql) log.push(sql)
   }
   return send.call(this, query, ...rest)
@@ -24,9 +25,9 @@ own = new pg.Client({ connectionString: await localDatabase() })
 await own.connect()
 const quote = (name) => `"${name.replaceAll('"', '""')}"`
 const names = async () =>
-  (await own.query("SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY 1")).rows.map(
-    (row) => row.tablename
-  )
+  (
+    await own.query("SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY 1")
+  ).rows.map((row) => row.tablename)
 
 async function fill(rows) {
   const tables = await names()
@@ -75,13 +76,20 @@ async function failing(event, on) {
 
 const problem = (e) => {
   const error = e instanceof Error ? e : new Error(String(e))
-  return [`${error.name}: ${error.message}`, error.code && `code ${error.code}`, error.why, error.fix]
+  return [
+    `${error.name}: ${error.message}`,
+    error.code && `code ${error.code}`,
+    error.why,
+    error.fix
+  ]
     .filter(Boolean)
     .join('\n')
 }
 // JSON has no undefined, and a check has to tell it from null.
 const pack = (value) =>
-  value === undefined ? { kind: 'undefined' } : { kind: 'value', value: JSON.parse(JSON.stringify(value) ?? 'null') }
+  value === undefined
+    ? { kind: 'undefined' }
+    : { kind: 'value', value: JSON.parse(JSON.stringify(value) ?? 'null') }
 
 // A query nobody waited for may fail after its case; the other cases should still run.
 process.on('unhandledRejection', () => {})

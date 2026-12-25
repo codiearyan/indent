@@ -203,10 +203,13 @@ export const checks = {
         }
       ]
     })
+    // The other cards say something wrong about the cause when the first one has another shape.
+    if (!results[0].passed) return results.slice(0, 1)
     return results.every((r) => r.passed) ? [...results, await types(t, GUESTS)] : results
   },
 
   async 'first-stay'(t) {
+    const cleaned = (res) => res.sql.some((sql) => /^\s*delete/i.test(sql))
     const nothing = (res) => same(names(res), ['Idris Bell', 'Noor Haddad', 'Tove Falk']) && res.tables.Stay.length === booked.length
     const results = await judge(t, {
       cases: [
@@ -271,11 +274,13 @@ export const checks = {
           rows,
           failOn: 'INSERT ON Stay',
           throws: true,
-          ok: (_, res) => nothing(res),
+          ok: (_, res) => nothing(res) && !cleaned(res),
           hint: (res) =>
-            res.error
-              ? 'The database could not write the stay this time, and the guest stayed behind without one. Looking at the pitch first does not help here: both rows should go in together, or neither.'
-              : 'The database could not write the stay, and the call went through as if it had.',
+            cleaned(res)
+              ? 'When the stay was refused, your code took the guest out again with a statement of its own. If the program stops before that line, the guest stays. The database can keep the two together by itself.'
+              : res.error
+                ? 'The database could not write the stay this time, and the guest stayed behind without one. Looking at the pitch first does not help here: both rows should go in together, or neither.'
+                : 'The database could not write the stay, and the call went through as if it had.',
           output: left
         }
       ]

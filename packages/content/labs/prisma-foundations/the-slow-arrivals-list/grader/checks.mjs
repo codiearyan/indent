@@ -18,6 +18,9 @@ const named = (list, id) => list.find((row) => row.id === id).name
 const stay = (id, arrives, nights, guestId, pitchId) => ({ id, arrives, nights, guestId, pitchId })
 
 const asked = (res) => reads(res).filter((sql) => /"(Stay|Guest|Pitch)"/.test(sql))
+// What Prisma sends for an include has a WHERE of its own, so a statement about stays needs the date in it.
+const ofTheDay = (sql) =>
+  /\bStay\b/.test(sql) ? /\bwhere\b[\s("\w.]*\barrives\b/i.test(sql) : /\bwhere\b/i.test(sql)
 const sent = (res) =>
   asked(res).length === 1 ? '1 statement' : `${asked(res).length} statements`
 const withSql = (res) =>
@@ -106,7 +109,7 @@ export const checks = {
           fn: 'arrivalsOn',
           args: ['2027-05-29'],
           rows,
-          ok: (_, res) => asked(res).every((sql) => /\bwhere\b/i.test(sql)),
+          ok: (_, res) => asked(res).every(ofTheDay),
           hint: 'One of the statements asks for a whole table, and your code throws most of it away. That table grows every summer. Ask only for what belongs to this day.',
           output: withSql
         }

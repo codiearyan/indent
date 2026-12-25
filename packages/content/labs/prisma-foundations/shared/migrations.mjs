@@ -9,8 +9,7 @@ const runner = fileURLToPath(new URL('./migrate.mjs', import.meta.url))
 const FOLDER = 'migrations/app'
 const EMITTED = 'src/prisma/contract.json'
 
-const json = (path) =>
-  readFile(path, 'utf8').then(JSON.parse, () => null)
+const json = (path) => readFile(path, 'utf8').then(JSON.parse, () => null)
 export const columns = (contract, table) =>
   contract?.storage.namespaces.public?.entries.table?.[table]?.columns ?? {}
 
@@ -67,7 +66,8 @@ async function uncompiled(t, name) {
   const ops = join(dir, FOLDER, name, 'ops.json')
   const before = await readFile(ops, 'utf8').catch(() => '')
   const r = await t.node(dir, [`${FOLDER}/${name}/migration.ts`], { timeoutMs: 20000 })
-  if (/UNFILLED_PLACEHOLDER|unfilled placeholder/i.test(r.stderr + r.stdout)) return { why: 'placeholder' }
+  if (/UNFILLED_PLACEHOLDER|unfilled placeholder/i.test(r.stderr + r.stdout))
+    return { why: 'placeholder' }
   if (r.code !== 0) return { why: 'broken', output: r.stderr.replaceAll(`${dir}/`, '') }
   return before === (await readFile(ops, 'utf8')) ? null : { why: 'stale' }
 }

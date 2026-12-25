@@ -12,7 +12,7 @@ So far you read whole tables. A campsite with seven pitches survives that, but t
 
 The phone rings while she talks to you.
 
-> **Rosalind:** A family with a van. "A pitch with power, under thirty pounds." So I run my finger down the page. The next one says "the one with the meadow in its name", and the one after that only wants to know what is free. Every caller asks for something else, and I want one place to type it in.
+> **Rosalind:** A family with a van. "A pitch with power, under thirty pounds." So I run my finger down the page. The next one says "the one with the meadow in its name", and the one after that only wants to hear about the cabins. Every caller asks for something else, and I want one place to type it in.
 
 Tomasz has gone along the hedge and noted which pitches have a socket. That is the new field `power` in the contract. It is there already, so run `npm run setup` once and you can start.
 
@@ -59,7 +59,7 @@ Between `[` and `]` are the signs to look for, and `$&` is the one that was foun
 
 ## Filters that may be missing
 
-A query is a value until you send it, so you can keep adding to it. `with` hands you the query so far, and you either give it back with something added, or give back `false` or `undefined` to leave it alone:
+A query is a value until you send it, so you can keep adding to it. Every method gives you a new query and leaves the old one as it was, so go on with the one you got. `with` hands you the query so far, and you either give it back with something added, or give back `false` or `undefined` to leave it alone:
 
 ```ts
 const books = await db.orm.public.Book.with(

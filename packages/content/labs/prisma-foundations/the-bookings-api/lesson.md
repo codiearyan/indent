@@ -2,7 +2,7 @@
 
 ## What you will be able to do
 
-The diary is right, quick, and safe from double bookings, but only a script on this computer can use it. In this issue you open a door to it. By the end you will be able to:
+The diary is quick and safe from double bookings, but only a script on this computer can use it. In this issue you open a door to it. By the end you will be able to:
 
 - write routes that read from the address and from a body
 - check what strangers send before it reaches the database
@@ -15,7 +15,7 @@ The diary is right, quick, and safe from double bookings, but only a script on t
 
 ## A route is a question and its answer
 
-An API is a program that waits for requests. Express is a library for writing one. A **route** says which method and which address it answers, and with what. This is the boat hire at the lake:
+An API is a program that waits for requests, and Express is a library for writing one. A **route** says which method and address it answers, and with what. This is the boat hire:
 
 ```ts
 app.get('/boats', async (req, res) => {
@@ -27,11 +27,13 @@ app.get('/boats/:id', async (req, res) => {
 })
 ```
 
+The route gets the request in `req` and answers with `res`. `app.post` and `app.delete` are written the same way, for the methods POST and DELETE.
+
 `res.json` sends a value as JSON, with status 200. What stands in the place of `:id` is in `req.params.id`. What comes after a question mark is in `req.query`: for `/boats?seats=4&sail=false` it holds `seats` and `sail`.
 
 ## Everything in an address is text
 
-`seats` above is not 4, it is `'4'`. And `sail` is `'false'`, a text with five letters, which counts as true in an `if`. So every value needs two steps: is it one you allow, and what is it as a real number or boolean?
+`seats` above is not 4, it is `'4'`. And `sail` is `'false'`, a text with five letters, which counts as true in an `if`. So ask two things of every value: is it one you allow, and what is it as a real number or boolean?
 
 ```ts
 const { sail } = req.query
@@ -41,11 +43,11 @@ if (sail !== undefined && sail !== 'true' && sail !== 'false') {
 }
 ```
 
-`undefined` means nobody asked, which is not the same as a wrong answer. `status` sets the number before `json` sends the rest. And `return` ends the route: without it the code goes on, and tries to answer a second time.
+`undefined` means nobody asked, and that is fine. `status` sets the number before `json` sends the rest. And `return` ends the route: without it the code goes on, and tries to answer a second time.
 
-If you refuse in many places, write a small function for it that takes `res: Response`, a type from `express`.
+A body needs the same care. `express.json()` at the top of the app reads the JSON of a request into `req.body`, and TypeScript cannot know what is in it. Without a body, `req.body` is `undefined`.
 
-The same goes for a body. `express.json()` at the top of the app reads the JSON of a request into `req.body`. TypeScript cannot know what is in it, because it comes from outside. Without a body, `req.body` is `undefined`.
+If you refuse in many places, write a small function that takes `res: Response`. Import that type from `express`, next to `type Express`. Node has a `Response` of its own, and with that one TypeScript says that `res.status` is not callable.
 
 ## The status is the short answer
 
@@ -63,15 +65,15 @@ A program reads the status first, and often nothing else:
 
 `res.status(204).end()` sends an answer without a body.
 
-The difference between 400 and 409 is what a person does next. After a 400 the website marks a field in red. After a 409 it offers another weekend.
+After a 400 the website marks a field in red. After a 409 it offers another weekend.
 
 A stay of no nights is wrong whatever is in the diary, so you can say so at once. Other answers only the database knows, and it tells you as in the last issue, with a `sqlState`.
 
 ## When something breaks
 
-One day the database will fail in the middle of a request. An error that leaves a route goes to Express, also from an `async` one. Unless it is told that it runs in production, Express answers with a page that shows the error and the files it came from. That tells strangers how your program is built, and a website cannot read it.
+One day the database will fail in the middle of a request. An error that leaves a route goes to Express, also from an `async` one. Unless it is told that it runs in production, Express answers with a page that shows the error and the files it came from. That tells strangers how your program is built.
 
-An **error handler** takes its place. It is a function with four parameters, and Express knows it by that number, so all four stay even if you do not use them:
+An **error handler** takes its place. Express knows it by its four parameters, so all four stay even if you do not use them:
 
 ```ts
 app.use((error: unknown, req: Request, res: Response, next: NextFunction) => {
@@ -80,9 +82,9 @@ app.use((error: unknown, req: Request, res: Response, next: NextFunction) => {
 })
 ```
 
-It hears of errors from everything **above** it, so it goes last. The terminal gets the whole error, and the person who asked gets one plain sentence.
+It hears of errors from everything **above** it, so it goes last. The terminal gets the whole error. The person who asked gets one plain sentence.
 
-Not every error that arrives there is yours. When a body is not JSON, `express.json()` throws an error with a `status` of 400. That one is a mistake of the sender.
+One error there is not yours. When a body is not JSON, `express.json()` throws one with a `status` of 400: a mistake of the sender.
 
 ## Your work in this issue
 
@@ -90,6 +92,6 @@ Not every error that arrives there is yours. When a body is not JSON, `express.j
 2. In the same file, write `POST /bookings`, on top of the `book` you know.
 3. In `src/bookings.ts`, write `cancel`. Then add its route and the error handler to `src/app.ts`.
 
-`npm run demo` sends requests to your API and prints every answer. `npm start` keeps it on until you press Ctrl+C.
+`npm run demo` sends requests to your API and prints the answers. `npm start` keeps it on until you press Ctrl+C.
 
-The diary has a front door now, but no lock: whoever reaches it can cancel any stay. It listens only on your computer. Before it goes on the internet, people have to show who they are.
+The diary has a front door now, but no lock: whoever reaches it can cancel any stay. Before it goes on the internet, people have to show who they are.

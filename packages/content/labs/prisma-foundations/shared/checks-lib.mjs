@@ -103,9 +103,15 @@ await client.end()
   return JSON.parse(out)
 }
 
+// A query without its last call is a value like any other, and prints as pages of Prisma's insides.
+const unsent = (res) => Boolean(res.value?.ctx?.runtime)
+
 /** Shows a value the way the learner's terminal would. */
-export const show = (res) =>
-  res.kind === 'undefined' ? 'undefined' : JSON.stringify(res.value, null, 2)
+export const show = (res) => {
+  if (res.kind === 'undefined') return 'undefined'
+  if (unsent(res)) return 'A query that was never sent to the database.'
+  return JSON.stringify(res.value, null, 2)
+}
 
 /** Runs the cases in one process of `dir`, each on its own rows. */
 export async function run(t, dir, cases) {
@@ -141,7 +147,11 @@ export async function judge(t, { dir, cases }) {
   }
   const { results, crashed } = await run(t, at, cases)
   if (crashed) {
-    return fail('Your code runs', 'The check could not run your code. Read the error below.', crashed)
+    return fail(
+      'Your code runs',
+      'The check could not run your code. Read the error below.',
+      crashed
+    )
   }
   const unready = results.find((res) => res.unready)
   if (unready) {
@@ -163,6 +173,14 @@ export async function judge(t, { dir, cases }) {
       `Something ${fn} runs in ${file} still throws 'Not implemented'. Replace that line with your code.`
     )
   }
+  const unread = results.findIndex((res) => /^(SyntaxError|ParseError)/.test(res.error ?? ''))
+  if (unread >= 0) {
+    return fail(
+      'Node can read your file',
+      `Node stopped while it read ${cases[unread].file} or a file it imports. Look for a bracket, a quote or a comma that is missing, or run it in your terminal to see the line.`,
+      results[unread].error
+    )
+  }
   return cases.map((c, i) => {
     const res = results[i]
     const expected = c.throws ? Boolean(res.error) : !res.error
@@ -179,9 +197,13 @@ export async function judge(t, { dir, cases }) {
       message: passed
         ? undefined
         : res.error && !c.throws
-          ? (c.onError?.(res.error) ?? 'Your function threw an error. Its last line says what the database or Prisma refused.')
-          : hint,
-      output: passed ? undefined : clip(`${called(c)}\n${res.error ?? c.output?.(res) ?? show(res)}`)
+          ? (c.onError?.(res.error) ?? 'Your function threw an error. Read it below.')
+          : unsent(res)
+            ? `${c.fn} gives back a query, not what the query finds. Nothing has gone to the database yet.`
+            : hint,
+      output: passed
+        ? undefined
+        : clip(`${called(c)}\n${res.error ?? c.output?.(res) ?? show(res)}`)
     }
   })
 }
@@ -209,14 +231,20 @@ export async function types(t, file, extra = {}) {
         : extra[first.path].message
       : undefined,
     output: first
-      ? errors.filter((e) => e.path === file).slice(0, 3).map((e) => `${e.path}:${e.line} ${e.text}`).join('\n') || undefined
+      ? errors
+          .filter((e) => e.path === file)
+          .slice(0, 3)
+          .map((e) => `${e.path}:${e.line} ${e.text}`)
+          .join('\n') || undefined
       : undefined
   }
 }
 
 async function compile(t, extra) {
   const dir = await t.sandbox(
-    Object.fromEntries(Object.entries(extra).map(([path, { source }]) => [path, t.chapterPath(source)]))
+    Object.fromEntries(
+      Object.entries(extra).map(([path, { source }]) => [path, t.chapterPath(source)])
+    )
   )
   await writeFile(
     join(dir, 'tsconfig.check.json'),
@@ -235,9 +263,13 @@ async function compile(t, extra) {
       include: ['*.ts', 'src', ...Object.keys(extra)]
     })
   )
-  const r = await t.node(dir, [bin(dir, 'typescript', 'bin/tsc'), '-p', 'tsconfig.check.json', '--pretty', 'false'], {
-    timeoutMs: 40000
-  })
+  const r = await t.node(
+    dir,
+    [bin(dir, 'typescript', 'bin/tsc'), '-p', 'tsconfig.check.json', '--pretty', 'false'],
+    {
+      timeoutMs: 40000
+    }
+  )
   return r.stdout.split(/\r?\n/).flatMap((line) => {
     const m = /^(.+?)\((\d+),\d+\): error TS\d+: (.*)$/.exec(line)
     return m ? [{ path: m[1].replaceAll('\\', '/'), line: Number(m[2]), text: m[3] }] : []

@@ -11,7 +11,8 @@ const prisma = fileURLToPath(new URL('./cli.mjs', import.meta.resolve('prisma/pa
 function run(...args: string[]) {
   const { status, stderr } = spawnSync(process.execPath, args, { encoding: 'utf8' })
   if (status === 0) return
-  console.error(stderr)
+  const why = stderr.split('\n').filter((line) => /^✘ \[|^\s+why:/.test(line))
+  console.error(`Stopped at ${args.at(-1)}:\n${why.join('\n') || stderr}`)
   process.exit(1)
 }
 

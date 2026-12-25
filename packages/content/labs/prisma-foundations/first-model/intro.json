@@ -20,11 +20,11 @@
     {
       "title": "Board at the gate",
       "rows": [
+        ["Oak", "tent"],
         ["Orchard", "van"],
-        ["Fern", "cabin"],
-        ["Oak", "tent"]
+        ["Fern", "cabin"]
       ],
-      "mark": 0
+      "mark": 1
     }
   ],
   "ticket": {

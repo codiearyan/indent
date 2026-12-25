@@ -68,12 +68,14 @@ const listHint = (want, field, order) => ({ value }) =>
         : value.some((row) => row[field] === null)
           ? 'A sum over no rows is not a number yet. What should the list say for a pitch nobody booked?'
           : value.length < want.length
-            ? 'Somebody or something is missing from the list.'
+            ? `A ${field === 'nights' ? 'pitch' : 'guest'} is missing from the list.`
             : value.length > want.length
-              ? 'The list has more lines than it should.'
+              ? field === 'nights'
+                ? 'The list has more lines than there are pitches.'
+                : 'Somebody is on the list who did not come that often.'
               : same(sorted(value), sorted(want))
                 ? order
-                : `The names are right, but ${field} does not match the stays in the database.`
+                : `The list is as long as it should be, but ${field} does not match the stays in the database on every line.`
 
 export const checks = {
   async 'season-totals'(t) {
@@ -232,7 +234,7 @@ export const checks = {
           ok: (_, res) =>
             asked(res).length <= 2 &&
             counts(res, /\bcount\(/i) &&
-            asked(res).some((sql) => /\bhaving\b|\bcount\([^)]*\)\s*(as \w+\s*)?\)?\s*(>|=)|\bwhere\s+"?\w+"?\s*>/i.test(sql)),
+            asked(res).some((sql) => /\bhaving\b|\bcount\([^)]*\)(::\w+)?\s*(as \w+\s*)?\)?\s*(>|=)|\bwhere\s+[\w".]+\s*>/i.test(sql)),
           hint: (res) =>
             asked(res).length > 2
               ? `The database was asked ${asked(res).length} times. That grows with the number of guests, and two questions are enough.`
