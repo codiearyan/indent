@@ -1,0 +1,84 @@
+{
+  "id": "the-last-drill",
+  "title": "The last drill",
+  "files": ["src/schema.ts", "src/members.ts", "src/loans.ts", "src/errors.ts", "try.ts", "saturday.ts", "src/seed.ts"],
+  "terminal": {
+    "description": "A shell in your workspace. The demo migrates an empty database and plays a busy day at the desk.",
+    "suggestedCommand": "npm run demo"
+  },
+  "tasks": [
+    {
+      "id": "join",
+      "title": "One member per e-mail",
+      "file": "src/members.ts",
+      "description": "Two members must never have the same e-mail, whichever computer adds them.\n\n- In `src/schema.ts`, add that rule to `members`, and make a migration for it with drizzle-kit. Leave the older migrations as they are.\n- In `src/members.ts`, implement `join(member)`. It adds the member and gives back `{ member }` with the whole new row, or `{ problem: 'email_taken' }` when the database refuses the e-mail. Any other error goes on to whoever called.\n\nThe check runs your migrations on a library that already has members and loans. Then it calls `join`, once while another computer adds the same e-mail just before you.",
+      "nextSteps": [
+        "Describe the rule in the third argument of the `members` table.",
+        "Run `npx drizzle-kit generate --name members_email` and read the SQL it wrote.",
+        "Write the insert, and give back the row.",
+        "Decide which one error becomes an answer, and what happens to the rest."
+      ],
+      "hints": [
+        "If the migration makes a new members table and drops the old one, run `npm run undo`. The lesson has another way to write the rule, which only adds something beside the table.",
+        "You do not need to look for the e-mail first. Try the insert, and let the database tell you.",
+        "`(table) => [uniqueIndex('members_email').on(...)]` in the schema. In `join`, a `try` around the insert, and in the `catch` one `if` with `brokenRule(error)` and `UNIQUE`, then `throw error`."
+      ],
+      "docs": [
+        { "title": "Indexes and constraints in Drizzle", "url": "https://orm.drizzle.team/docs/indexes-constraints" },
+        { "title": "Drizzle insert", "url": "https://orm.drizzle.team/docs/insert" },
+        { "title": "The result codes of SQLite", "url": "https://sqlite.org/rescode.html" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "lend",
+      "title": "Lend a tool only once",
+      "file": "src/loans.ts",
+      "description": "A tool can be lent many times, but it can only be out once.\n\n- In `src/schema.ts`, add a rule to `loans` that a tool has at most one loan with no `returnedOn`, and make its migration.\n- In `src/loans.ts`, implement `lend({ toolId, memberId, on, dueOn })`. It adds the loan, with `on` as the day it was lent, and gives back one of:\n  - `{ loan }`, the whole new row\n  - `{ problem: 'out' }` when the tool is out\n  - `{ problem: 'broken' }` when the tool does not work\n\nA tool or a member that is not there is none of these. The database refuses such a loan, and that error goes on.\n\nThe check lends tools of its own, once while another computer lends the same tool just after your code has looked.",
+      "nextSteps": [
+        "Run `npm run saturday` and see how both get the drill. Then write the rule as an index on the loans, and say which loans it is about.",
+        "Generate the migration and read it.",
+        "Which of the two problems can the loans table know about? The other one needs a look at another table.",
+        "Run `npm run saturday` and `npm run demo` again: Ines and Tom ask for the same drill at the same moment."
+      ],
+      "hints": [
+        "The rule is like the one about main plots in the lesson: unique, but only among some of the rows. Which loans count here?",
+        "`out` comes from the database, the way `email_taken` did. `broken` is a column of `tools`, so read that tool first, and remember that there may be no such tool.",
+        "`uniqueIndex('one_open_loan').on(table.toolId).where(isNull(...))` for the rule. In `lend`: read the tool, `if (tool && !tool.working)`, then the insert in a `try` as in Task 1."
+      ],
+      "docs": [
+        { "title": "Indexes and constraints in Drizzle", "url": "https://orm.drizzle.team/docs/indexes-constraints" },
+        { "title": "Unique partial indexes in SQLite", "url": "https://sqlite.org/partialindex.html" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "lend-all",
+      "title": "The whole list or nothing",
+      "file": "src/loans.ts",
+      "description": "Implement `lendAll({ memberId, toolIds, on, dueOn })` in `src/loans.ts`. It lends every tool of the list to one member, or none of them.\n\n- `{ loans }` when all could be lent: the new rows, in the order of the list\n- `{ problem, toolId }` when one could not: the same problems as `lend`, and the id of the first tool in the list that has one. No loan of this list stays in the table.\n- a tool that is in the list twice is out the second time\n- when the database fails halfway, nothing stays and the error goes on\n\nThe check looks at the answer and at the loans that are left. It also makes the database fail at the second tool.",
+      "nextSteps": [
+        "Start a transaction and go through the list inside it.",
+        "Send every query through the transaction, and run each one at once.",
+        "On the first tool that cannot be lent, leave in a way that undoes the ones before it.",
+        "Turn that into the answer outside the transaction, and let every other error go on."
+      ],
+      "hints": [
+        "`lend` is async, so it cannot be called in there. You can move its inside to a function that is not async and gets `db` or `tx` as its first argument.",
+        "A `return` in the middle of a transaction keeps what was written. Only an error undoes it. But the caller wants an answer, so something has to remember which tool it was.",
+        "`let refused: { problem: Problem; toolId: number } | undefined` before a `try`. Inside the transaction, fill it and throw. In the `catch`: `if (refused) return refused`, then `throw error`."
+      ],
+      "docs": [
+        { "title": "Transactions in Drizzle", "url": "https://orm.drizzle.team/docs/transactions" },
+        { "title": "Transactions in SQLite", "url": "https://sqlite.org/lang_transaction.html" }
+      ],
+      "videos": [
+        {
+          "title": "What a database transaction is",
+          "url": "https://www.youtube.com/watch?v=P80Js_qClUE"
+        }
+      ],
+      "points": 10
+    }
+  ]
+}

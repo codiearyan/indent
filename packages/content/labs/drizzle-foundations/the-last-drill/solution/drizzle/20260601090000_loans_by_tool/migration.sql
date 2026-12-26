@@ -1,0 +1,1 @@
+CREATE INDEX `loans_by_tool` ON `loans` (`toolId`);

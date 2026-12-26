@@ -1,0 +1,43 @@
+{
+  "stations": [
+    {
+      "title": "Hedda",
+      "say": "What number is the leaf blower?",
+      "note": "She writes it on the sticker."
+    },
+    {
+      "title": "Box of cards",
+      "text": "Three new tools, and the cards are short.",
+      "note": "Most say nothing about the state."
+    },
+    {
+      "title": "Your code",
+      "file": "tools.ts",
+      "mine": true,
+      "gap": "Nothing adds a tool",
+      "tasks": ["Three new columns", "Add one tool", "Add the whole box"]
+    },
+    {
+      "title": "library.db",
+      "rows": [
+        ["Circular saw", "5"],
+        ["Leaf blower", "6"],
+        ["Bench vice", "7"]
+      ],
+      "mark": 1
+    }
+  ],
+  "ticket": {
+    "label": "Leaf blower",
+    "wrong": "no number",
+    "why": "Still boxed",
+    "right": "number 6"
+  },
+  "captions": [
+    "A box of new tools came in, and Hedda wants a number for the leaf blower's sticker.",
+    "The cards leave out what everybody knows, and no code can put them in the database.",
+    "You add the missing columns, then write what adds one tool and what adds a list.",
+    "The leaf blower is a whole row now, with the parts nobody typed filled in.",
+    "Hedda reads the number off the new row, and the rest of the box follows in one go."
+  ]
+}

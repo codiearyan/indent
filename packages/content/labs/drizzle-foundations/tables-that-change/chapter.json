@@ -1,0 +1,80 @@
+{
+  "id": "tables-that-change",
+  "title": "The table has to change",
+  "files": ["src/schema.ts", "drizzle.config.ts", "try.ts", "src/cards.ts"],
+  "terminal": {
+    "description": "A shell in your workspace. The demo runs your migrations one at a time on a library that is in use, and prints the tools after each one.",
+    "suggestedCommand": "npm run demo"
+  },
+  "tasks": [
+    {
+      "id": "first-migration",
+      "title": "Write down the table as it is",
+      "file": "src/schema.ts",
+      "description": "Until now `push` made the tools table, and nobody wrote down how. Have drizzle-kit make the first migration from `src/schema.ts` **as it is**, before anything changes, and call it `start`.\n\nYou end up with one folder in `drizzle/`, named after the moment you made it and the word `start`, with two files in it: `migration.sql` and `snapshot.json`. Open the SQL and read it: it is the table you know, in the database's own words.\n\nThe check runs your migration on an empty database, looks at the table it makes, and asks drizzle-kit whether anything is left to do.",
+      "nextSteps": [
+        "You write no code for this one: it is a command in the terminal. The lesson shows it for another table.",
+        "Look at the new folder in the file list and open `migration.sql`.",
+        "Run `npm run demo`. It runs the migration on an empty file and puts the cards in."
+      ],
+      "hints": [
+        "drizzle-kit has one command that writes a migration down and another that runs what is written down. This task needs the first of the two.",
+        "The command compares your schema with the migrations that are already there. There are none yet, so it writes everything. The name goes behind an option.",
+        "`npx drizzle-kit generate --name ...`, with the name from the task."
+      ],
+      "docs": [
+        { "title": "Migrations with Drizzle", "url": "https://orm.drizzle.team/docs/migrations" },
+        { "title": "drizzle-kit generate", "url": "https://orm.drizzle.team/docs/drizzle-kit-generate" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "shelf",
+      "title": "Add the shelf and keep the cards",
+      "file": "src/schema.ts",
+      "description": "Every tool gets a `shelf`: a text that is never empty. The tools that are already in the library, and any tool that is added without one, stand on `'unsorted'`.\n\nAdd the column to `tools` in `src/schema.ts`, and make a second migration for it, called `shelf`. The first migration stays exactly as it is.\n\nThe check runs your first migration, puts tools of its own in the table, and then runs the next one. Every tool must still be there, with a shelf.",
+      "nextSteps": [
+        "Describe the column first. Think about the tools that are already in the table: what do they get?",
+        "Have drizzle-kit write the change down, and read the SQL it made.",
+        "Run it on the library the demo left behind: `npx drizzle-kit migrate`.",
+        "Run `npm run demo` to see the tools before and after."
+      ],
+      "hints": [
+        "Two rules belong to this column: it can never be empty, and there is a word for tools nobody gave a shelf. You have seen both on `working`.",
+        "The rows from before are filled in by the database, not by your code. A rule that only your code knows about does not reach them.",
+        "`shelf: text().notNull().default(...)`, then `npx drizzle-kit generate --name shelf`. If you already made a migration that failed, run `npm run undo` first."
+      ],
+      "docs": [
+        { "title": "Defaults of a column", "url": "https://orm.drizzle.team/docs/sqlite/column-types" },
+        { "title": "drizzle-kit migrate", "url": "https://orm.drizzle.team/docs/drizzle-kit-migrate" },
+        { "title": "SQLite ALTER TABLE", "url": "https://www.sqlite.org/lang_altertable.html" }
+      ],
+      "videos": [
+        { "title": "What database migrations are", "url": "https://www.youtube.com/watch?v=hqF-OExJNfQ" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "fill-shelves",
+      "title": "Put the tools on their shelves",
+      "file": "src/schema.ts",
+      "description": "Hugo has decided where things go: garden tools on shelf `'G'`, power tools on shelf `'P'`. Hand tools stay where they are.\n\nMake a third migration called `fill_shelves` that holds SQL of your own, and write the move in its `migration.sql`. Only tools that are still `'unsorted'` may move: some have been put away by hand since the last migration, and those stay where somebody put them.\n\nThe check runs your migrations up to the shelf, puts some tools away itself, runs the rest and compares every tool with how it was.",
+      "nextSteps": [
+        "Ask drizzle-kit for an empty migration: the schema does not change this time.",
+        "Open its `migration.sql` and write the SQL on a new line, below the comment.",
+        "Read your `WHERE` once more for the tools that already have a place.",
+        "Run `npm run demo`. Where does the Belt sander end up?"
+      ],
+      "hints": [
+        "This is plain SQL that changes rows which are already there. Which statement does that, and which part of it picks the rows?",
+        "Each kind has two conditions: what kind of tool it is, and where it stands now. If you write two statements, the line from the lesson goes between them.",
+        "`npx drizzle-kit generate --custom --name fill_shelves`, then a line like `UPDATE tools SET shelf = ... WHERE kind = ... AND shelf = ...;` for each of the two kinds."
+      ],
+      "docs": [
+        { "title": "Custom migrations", "url": "https://orm.drizzle.team/docs/kit-custom-migrations" },
+        { "title": "SQLite UPDATE", "url": "https://www.sqlite.org/lang_update.html" }
+      ],
+      "points": 10
+    }
+  ]
+}

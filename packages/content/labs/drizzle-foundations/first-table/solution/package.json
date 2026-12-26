@@ -1,0 +1,10 @@
+{
+  "name": "larkrise-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "push": "drizzle-kit push",
+    "demo": "node src/empty.ts && drizzle-kit push && node src/seed.ts && node try.ts",
+    "types": "tsc"
+  }
+}

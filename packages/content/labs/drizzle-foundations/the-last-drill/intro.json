@@ -1,0 +1,42 @@
+{
+  "stations": [
+    {
+      "title": "Hedda",
+      "say": "We both lent the last drill.",
+      "note": "One desk, two computers."
+    },
+    {
+      "title": "The desk screens",
+      "text": "Each looks first, and both see a drill.",
+      "note": "Nobody sees the other one write."
+    },
+    {
+      "title": "Your code",
+      "file": "loans.ts",
+      "mine": true,
+      "gap": "Two loans, one drill",
+      "tasks": ["One per e-mail", "Lend a tool once", "The list or nothing"]
+    },
+    {
+      "title": "Loans",
+      "rows": [
+        ["Step ladder", "Tom"],
+        ["Cordless drill", "Ines"]
+      ],
+      "mark": 1
+    }
+  ],
+  "ticket": {
+    "label": "Last drill",
+    "wrong": "lent twice",
+    "why": "Same moment",
+    "right": "lent once"
+  },
+  "captions": [
+    "On a busy Saturday the last drill went to Ines and to Tom, at the same moment.",
+    "Both screens looked whether the drill was in, and both were right when they looked.",
+    "You put the rule in the database, and turn its refusal into an answer.",
+    "Ines has the drill, and the other screen says that it is out.",
+    "However many computers there are, a tool is lent once, and a list goes out whole."
+  ]
+}

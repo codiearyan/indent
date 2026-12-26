@@ -1,0 +1,43 @@
+{
+  "stations": [
+    {
+      "title": "Hedda",
+      "say": "The board takes for ever now.",
+      "note": "200 tools hang at Larkrise."
+    },
+    {
+      "title": "The board",
+      "text": "Asks the database again for each tool.",
+      "note": "Right, but slower every month."
+    },
+    {
+      "title": "Your code",
+      "file": "board.ts",
+      "mine": true,
+      "gap": "A question per tool",
+      "tasks": ["Ask only once", "Let SQL add up", "Add an index"]
+    },
+    {
+      "title": "Desk screen",
+      "rows": [
+        ["Belt sander 02", "in"],
+        ["Belt sander 03", "Ines Dell"],
+        ["Belt sander 04", "in"]
+      ],
+      "mark": 1
+    }
+  ],
+  "ticket": {
+    "label": "The board",
+    "wrong": "still busy",
+    "why": "Too chatty",
+    "right": "at once"
+  },
+  "captions": [
+    "Larkrise has 200 tools now, and Hedda waits for the board above the desk.",
+    "Nothing on it is wrong, but it goes back to the database for every single tool.",
+    "You ask once, let the database add up who is late, and give it an index.",
+    "The board is there at once, and belt sander 03 is still with Ines Dell.",
+    "The same answers as before, and more tools no longer mean more waiting."
+  ]
+}

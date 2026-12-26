@@ -1,0 +1,1 @@
+ALTER TABLE `tools` ADD `shelf` text DEFAULT 'unsorted' NOT NULL;

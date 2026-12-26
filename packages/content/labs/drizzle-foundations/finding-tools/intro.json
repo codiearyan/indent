@@ -1,0 +1,39 @@
+{
+  "stations": [
+    {
+      "title": "Wren",
+      "say": "Something to cut a hedge, please?",
+      "note": "And under thirty pounds."
+    },
+    {
+      "title": "Tools table",
+      "text": "It can only be read from top to bottom.",
+      "note": "Three people are waiting."
+    },
+    {
+      "title": "Your code",
+      "file": "tools.ts",
+      "mine": true,
+      "gap": "No way to ask for less",
+      "tasks": ["Find by number", "Search by name", "Filter the tools", "Newest, in pages"]
+    },
+    {
+      "title": "Hedda",
+      "say": "The hedge trimmer, here you are.",
+      "note": "From the desk at Larkrise."
+    }
+  ],
+  "ticket": {
+    "label": "Hedge",
+    "wrong": "still reading",
+    "why": "Whole list",
+    "right": "found"
+  },
+  "captions": [
+    "Wren comes to the desk with a hedge to cut and less than thirty pounds to leave.",
+    "The table can only hand over everything, so Hedda reads the whole list out loud.",
+    "You write four questions: by number, by name, by what somebody needs, and by age.",
+    "The database looks for itself, and only the tools that fit come back.",
+    "Wren goes home with the hedge trimmer, and the queue at the desk is gone."
+  ]
+}

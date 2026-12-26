@@ -1,0 +1,83 @@
+{
+  "scene": {
+    "nodes": [
+      { "id": "hugo", "label": "Hugo's shelves", "kind": "story" },
+      { "id": "schema", "label": "schema.ts", "kind": "file", "mine": true },
+      { "id": "folder", "label": "drizzle folder", "kind": "file", "mine": true },
+      { "id": "table", "label": "Tools in use", "kind": "data" },
+      { "id": "hedda", "label": "Hedda's desk", "kind": "story" }
+    ],
+    "edges": [
+      { "from": "hugo", "to": "schema", "label": "a new column" },
+      { "from": "hugo", "to": "folder", "label": "what goes where" },
+      { "from": "schema", "to": "folder", "label": "generate" },
+      { "from": "folder", "to": "table", "label": "migrate" },
+      { "from": "table", "to": "hedda", "label": "all her cards" }
+    ],
+    "note": "A change to the table is written down as a migration first, and then runs on the library that is in use without losing a card."
+  },
+  "tasks": {
+    "first-migration": {
+      "steps": [
+        {
+          "active": ["schema"],
+          "note": "The table exists in your schema, and until now nobody wrote down how the database got it."
+        },
+        {
+          "active": ["schema", "schema->folder", "folder"],
+          "value": { "kind": "array", "label": "one migration", "values": ["migration.sql", "snapshot.json"] },
+          "note": "drizzle-kit writes the table down as a folder with the SQL and a picture of the schema."
+        },
+        {
+          "active": ["folder->table", "table"],
+          "note": "Any empty database that runs it gets the same tools table."
+        }
+      ]
+    },
+    "shelf": {
+      "steps": [
+        {
+          "active": ["hugo", "hugo->schema", "schema"],
+          "note": "Hugo wants to see the shelf of every tool, so the table gets one more column."
+        },
+        {
+          "active": ["schema->folder", "folder"],
+          "note": "drizzle-kit compares the schema with the last picture and writes down only what is new."
+        },
+        {
+          "active": ["folder->table", "table"],
+          "note": "The change runs on a table full of tools, and each of them needs a shelf from that moment on."
+        },
+        {
+          "active": ["table->hedda", "hedda"],
+          "note": "Hedda finds all her cards again, with one more thing on each."
+        }
+      ]
+    },
+    "fill-shelves": {
+      "steps": [
+        {
+          "active": ["hugo", "hugo->folder", "folder"],
+          "note": "Hugo says which kind of tool goes where, and you write that down as SQL of your own."
+        },
+        {
+          "active": ["table"],
+          "value": {
+            "kind": "map",
+            "label": "one tool",
+            "entries": [
+              { "key": "name", "value": "Leaf blower" },
+              { "key": "kind", "value": "garden" },
+              { "key": "shelf", "value": "?" }
+            ]
+          },
+          "note": "In the meantime some tools have been put away by hand, and others are still waiting."
+        },
+        {
+          "active": ["folder", "folder->table", "table"],
+          "note": "The migration moves the tools that are waiting and leaves the others alone."
+        }
+      ]
+    }
+  }
+}

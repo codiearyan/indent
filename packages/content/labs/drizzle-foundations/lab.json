@@ -1,0 +1,62 @@
+{
+  "id": "drizzle-foundations",
+  "title": "Drizzle and a typed database",
+  "description": "Larkrise Tool Library lends drills, ladders and saws to its members, and every tool and every loan is on an index card in Hedda's drawer. You move the cards into a SQLite database and reach it from TypeScript with Drizzle: tables you describe in code, queries whose rows have types, migrations that keep the data, relations, transactions, and a small API for the desk at the end. You learn to use an ORM without losing sight of the SQL it writes.",
+  "category": "Databases",
+  "language": "typescript",
+  "tags": [
+    "Drizzle",
+    "SQL"
+  ],
+  "kind": "project",
+  "format": 5,
+  "prerequisites": [
+    {
+      "title": "CREATE TABLE",
+      "lab": "sql-foundations",
+      "chapter": "making-tables"
+    },
+    {
+      "title": "Joins",
+      "lab": "sql-foundations",
+      "chapter": "first-join"
+    },
+    {
+      "title": "Object types",
+      "lab": "typescript-foundations",
+      "chapter": "object-types"
+    },
+    {
+      "title": "HTTP requests",
+      "lab": "how-the-web-works",
+      "chapter": "requests"
+    }
+  ],
+  "parts": [
+    {
+      "title": "One table",
+      "chapters": [
+        "first-table",
+        "adding-tools",
+        "finding-tools",
+        "changing-tools"
+      ]
+    },
+    {
+      "title": "Tables that belong together",
+      "chapters": [
+        "tables-that-change",
+        "who-has-the-ladder",
+        "members-and-their-loans"
+      ]
+    },
+    {
+      "title": "In daily use",
+      "chapters": [
+        "the-slow-board",
+        "the-last-drill",
+        "the-desk-api"
+      ]
+    }
+  ]
+}

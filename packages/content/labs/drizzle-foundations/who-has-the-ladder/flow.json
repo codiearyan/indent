@@ -1,0 +1,82 @@
+{
+  "scene": {
+    "nodes": [
+      { "id": "tools", "label": "Tools", "kind": "data" },
+      { "id": "members", "label": "Members", "kind": "data" },
+      { "id": "loans", "label": "Loans table", "kind": "data", "mine": true },
+      { "id": "out", "label": "toolsOut()", "kind": "function", "mine": true, "fn": "toolsOut" },
+      { "id": "counts", "label": "loanCounts()", "kind": "function", "mine": true, "fn": "loanCounts" },
+      { "id": "desk", "label": "Hedda's desk", "kind": "story" }
+    ],
+    "edges": [
+      { "from": "tools", "to": "loans", "label": "which tool" },
+      { "from": "members", "to": "loans", "label": "to whom" },
+      { "from": "loans", "to": "out", "label": "still out" },
+      { "from": "loans", "to": "counts", "label": "every loan" },
+      { "from": "out", "to": "desk", "label": "who has what" },
+      { "from": "counts", "to": "desk", "label": "how often" }
+    ],
+    "note": "A loan ties one tool to one member, and every question about who has what goes through it."
+  },
+  "tasks": {
+    "loans-table": {
+      "steps": [
+        {
+          "active": ["tools", "members"],
+          "note": "The library knows its tools and its members, and nothing that ties them together."
+        },
+        {
+          "active": ["tools->loans", "members->loans", "loans"],
+          "value": {
+            "kind": "array",
+            "label": "a loan says",
+            "values": ["which tool", "to whom", "from when", "until when", "back on"]
+          },
+          "note": "A loan points at one tool and one member, and carries its dates."
+        },
+        {
+          "active": ["loans"],
+          "note": "From now on the database refuses a loan that points at a tool or a member who is not there."
+        }
+      ]
+    },
+    "tools-out": {
+      "steps": [
+        {
+          "active": ["desk"],
+          "note": "Somebody asks for the step ladder, and Hedda wants to know who has it."
+        },
+        {
+          "active": ["loans", "loans->out", "out"],
+          "note": "The question starts at the loans, because they know what has not come back."
+        },
+        {
+          "active": ["tools", "members", "tools->loans", "members->loans", "out"],
+          "note": "Each open loan leads to the name of its tool and the name of its member."
+        },
+        {
+          "active": ["out", "out->desk", "desk"],
+          "value": { "kind": "array", "label": "one line", "values": ["tool", "member", "dueOn"] },
+          "note": "Hedda reads one line per tool that is out, the most pressing one first."
+        }
+      ]
+    },
+    "loan-counts": {
+      "steps": [
+        {
+          "active": ["tools", "counts"],
+          "note": "This question starts at the tools, because every one of them has to be in the answer."
+        },
+        {
+          "active": ["loans", "loans->counts", "counts"],
+          "note": "The loans of each tool come alongside, and some tools have none."
+        },
+        {
+          "active": ["counts", "counts->desk", "desk"],
+          "value": { "kind": "array", "label": "one line", "values": ["tool", "times"] },
+          "note": "Hedda sees what everybody wants, and at the bottom what only gathers dust."
+        }
+      ]
+    }
+  }
+}

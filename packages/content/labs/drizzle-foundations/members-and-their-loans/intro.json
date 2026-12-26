@@ -1,0 +1,43 @@
+{
+  "stations": [
+    {
+      "title": "Hedda",
+      "say": "Ines is here. What does she have?",
+      "note": "She used to pull one card."
+    },
+    {
+      "title": "Three tables",
+      "text": "Her name here, her loans there, tools apart.",
+      "note": "A join says her name on every row."
+    },
+    {
+      "title": "Your code",
+      "file": "members.ts",
+      "mine": true,
+      "gap": "No card for a member",
+      "tasks": ["What belongs together", "The member card", "Everybody to call"]
+    },
+    {
+      "title": "Card of Ines",
+      "rows": [
+        ["Hedge trimmer", "out"],
+        ["Step ladder", "back"]
+      ],
+      "mark": 0,
+      "note": "One card, with her loans on it."
+    }
+  ],
+  "ticket": {
+    "label": "Card of Ines",
+    "wrong": "in pieces",
+    "why": "Loose rows",
+    "right": "one card"
+  },
+  "captions": [
+    "Ines stands at the desk at Larkrise, and Hedda wants to see her card.",
+    "What was one card in the drawer is spread over three tables in the computer.",
+    "You say how the tables belong together, and then ask for a member as a whole.",
+    "Ines has one card again, with her loans inside and the tool in each of them.",
+    "Hedda sees at a glance what Ines has at home, and who else she has to call."
+  ]
+}

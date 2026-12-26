@@ -1,0 +1,43 @@
+{
+  "stations": [
+    {
+      "title": "Hedda",
+      "say": "Who has the step ladder?",
+      "note": "Somebody is waiting for it."
+    },
+    {
+      "title": "Loan book",
+      "text": "It says \"ladder, Tom\". Which Tom?",
+      "note": "Tools and members, not tied together."
+    },
+    {
+      "title": "Your code",
+      "file": "loans.ts",
+      "mine": true,
+      "gap": "Nothing ties tool to member",
+      "tasks": ["Describe a loan", "Say who has what", "Count the loans"]
+    },
+    {
+      "title": "Out right now",
+      "rows": [
+        ["Cordless drill", "Wren"],
+        ["Step ladder", "Tom"],
+        ["Hedge trimmer", "Ines"]
+      ],
+      "mark": 1
+    }
+  ],
+  "ticket": {
+    "label": "Step ladder",
+    "wrong": "with a Tom",
+    "why": "A guess",
+    "right": "Tom Achebe"
+  },
+  "captions": [
+    "At Larkrise somebody asks for the step ladder, and it is not on its shelf.",
+    "The loan book has a first name in it, and nothing ties it to a member.",
+    "You describe a loan that points at both, and ask your questions across it.",
+    "The step ladder is with Tom Achebe, and the database knows which Tom.",
+    "Hedda can say who has it and when it is due, without leafing through a book."
+  ]
+}

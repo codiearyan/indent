@@ -1,0 +1,76 @@
+{
+  "scene": {
+    "nodes": [
+      { "id": "screen", "label": "Desk screen", "kind": "story" },
+      { "id": "board", "label": "board()", "kind": "function", "mine": true, "fn": "board" },
+      { "id": "late", "label": "overdueByMember()", "kind": "function", "mine": true, "fn": "overdueByMember" },
+      { "id": "db", "label": "library.db", "kind": "data" },
+      { "id": "index", "label": "Loans index", "kind": "data", "mine": true },
+      { "id": "loans", "label": "2,000 loans", "kind": "data" }
+    ],
+    "edges": [
+      { "from": "screen", "to": "board", "label": "who has what" },
+      { "from": "screen", "to": "late", "label": "who is late" },
+      { "from": "board", "to": "db", "label": "one question" },
+      { "from": "late", "to": "db", "label": "one question" },
+      { "from": "db", "to": "index", "label": "which tool" },
+      { "from": "index", "to": "loans", "label": "where to look" }
+    ],
+    "note": "The screen asks for the same lists as before, and the database does more of the work with fewer questions."
+  },
+  "tasks": {
+    "board": {
+      "steps": [
+        {
+          "active": ["screen", "screen->board", "board"],
+          "note": "Hedda opens the board and wants every tool, with who has it."
+        },
+        {
+          "active": ["board", "board->db", "db"],
+          "value": { "kind": "array", "label": "put together", "values": ["tools", "loans", "members"] },
+          "note": "Your code asks for all of it together, instead of coming back for each tool."
+        },
+        {
+          "active": ["db", "board"],
+          "value": { "kind": "array", "label": "one row", "values": ["name", "borrower", "dueOn"] },
+          "note": "One row per tool comes back, and a tool that is in has nothing beside its name."
+        }
+      ]
+    },
+    "overdue": {
+      "steps": [
+        {
+          "active": ["screen", "screen->late", "late"],
+          "value": { "kind": "map", "label": "goes in", "entries": [{ "key": "today", "value": "2026-06-01" }] },
+          "note": "The desk asks who is late today."
+        },
+        {
+          "active": ["late", "late->db", "db"],
+          "note": "The database leaves out what is back or not due yet, and puts the rest in one pile per member."
+        },
+        {
+          "active": ["db", "late"],
+          "value": { "kind": "array", "label": "one row", "values": ["member", "late", "depositPence"] },
+          "note": "Only the finished figures leave the database, one row for each member who is late."
+        }
+      ]
+    },
+    "index": {
+      "steps": [
+        {
+          "active": ["db"],
+          "value": { "kind": "map", "label": "the question", "entries": [{ "key": "tool", "value": "Step ladder 04" }] },
+          "note": "Somebody takes a ladder from the shelf, and the desk asks which loan of it is open."
+        },
+        {
+          "active": ["db", "db->index", "index"],
+          "note": "The database looks the tool up in a sorted list instead of reading every loan."
+        },
+        {
+          "active": ["index", "index->loans", "loans"],
+          "note": "The list points at the few loans of that ladder, and only those are read."
+        }
+      ]
+    }
+  }
+}

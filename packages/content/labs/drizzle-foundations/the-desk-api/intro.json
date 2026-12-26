@@ -1,0 +1,43 @@
+{
+  "stations": [
+    {
+      "title": "A member",
+      "say": "Is the hedge trimmer in?",
+      "note": "On a phone, at the garden gate."
+    },
+    {
+      "title": "Larkrise",
+      "text": "Only the desk can ask the database.",
+      "note": "So Hedda answers the phone."
+    },
+    {
+      "title": "Your code",
+      "file": "app.ts",
+      "mine": true,
+      "gap": "No way in for an app",
+      "tasks": ["Find a tool", "Lend it", "Take it back"]
+    },
+    {
+      "title": "library.db",
+      "rows": [
+        ["Hedge trimmer", "in"],
+        ["Step ladder", "out"],
+        ["Belt sander", "broken"]
+      ],
+      "mark": 0
+    }
+  ],
+  "ticket": {
+    "label": "Hedge trimmer",
+    "wrong": "rings",
+    "why": "Phone call",
+    "right": "it is in"
+  },
+  "captions": [
+    "A member stands at the gate and wants to know whether the hedge trimmer is in.",
+    "The answer is in the database, but only the desk can ask it, so the phone rings.",
+    "You write the routes an app can call, and an answer for everything that goes wrong.",
+    "The question reaches library.db, and the hedge trimmer is on its shelf.",
+    "Members find, lend and return tools by themselves, and Hedda has her hands free."
+  ]
+}
