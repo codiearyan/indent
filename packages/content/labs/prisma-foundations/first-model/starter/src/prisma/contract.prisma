@@ -1,0 +1,11 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+// Task 1: a pitch also has a name, a kind and a nightPence.
+model Pitch {
+  id Int @id @default(autoincrement())
+}

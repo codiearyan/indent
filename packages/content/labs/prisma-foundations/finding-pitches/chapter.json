@@ -1,0 +1,106 @@
+{
+  "id": "finding-pitches",
+  "title": "Finding a pitch",
+  "files": [
+    "src/pitches.ts",
+    "try.ts",
+    "src/prisma/contract.prisma",
+    "src/diary.ts",
+    "src/prisma/db.ts"
+  ],
+  "terminal": {
+    "description": "A shell in your workspace. npm run setup makes the tables once, and npm run demo prints every pitch and then asks your three functions what the desk asks.",
+    "suggestedCommand": "npm run setup"
+  },
+  "tasks": [
+    {
+      "id": "pitch-named",
+      "title": "Find a pitch by its name",
+      "file": "src/pitches.ts",
+      "description": "Implement `pitchNamed(name)` in `src/pitches.ts`. It returns the one pitch with that name, with all its fields, or `null` when no pitch has it. The name counts letter for letter, capitals included.\n\nThe database should do the looking, so only the pitch you asked for travels to your code.\n\nThe check asks for a pitch that is there, for one that is not and for one with other capitals, and looks at the SQL.",
+      "nextSteps": [
+        "Say which pitches you mean, before the method that sends the query.",
+        "Choose the method at the end: do you want a list, or one row?",
+        "Run `npm run demo` and look at the line for Fern and the line for Willow."
+      ],
+      "hints": [
+        "A query has a part that says which rows and a part that says how many you want back. `allPitches` has neither.",
+        "The lesson looks for one book by its title. A filter with a single value can be written as an object with the name of the field.",
+        "`db.orm.public.Pitch.where({ name })`, and after it the method that gives one row or `null`, in place of `.all()`."
+      ],
+      "docs": [
+        {
+          "title": "Fetch many records or one",
+          "url": "https://www.prisma.io/docs/orm/fundamentals/reading-data"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "search-pitches",
+      "title": "Search in the names",
+      "file": "src/pitches.ts",
+      "description": "Implement `searchPitches(text)` in `src/pitches.ts`. It returns every pitch with `text` somewhere in its name, sorted by name.\n\n- Capitals do not matter: `EA` finds Meadow and Stream.\n- What a person types is only text. A `%`, a `_` or a `\\` finds the names that have that sign in them, and nothing else.\n- When nothing fits, the list is empty.\n\nThe check has pitches with odd names, searches for words and for signs, and looks at the order and at the SQL.",
+      "nextSteps": [
+        "Find the operator that compares with a pattern and does not care about capitals.",
+        "Build a pattern that means: anything, then the text, then anything.",
+        "Make the special signs in the text harmless before they go into the pattern.",
+        "Sort by name, run `npm run demo`, and look at what `%` finds."
+      ],
+      "hints": [
+        "Get the plain word working first. Then ask what the pattern looks like when somebody types `%` and nothing else.",
+        "Three signs mean something in a pattern: the two wildcards, and the sign that switches them off. Each of them needs that last sign in front of it, and a single `replace` can do all three.",
+        "`text.replace(/[...]/g, '\\\\$&')`, with the three signs between the square brackets and the backslash written twice there. The result goes between two `%` in `pitch.name.ilike(...)`."
+      ],
+      "docs": [
+        {
+          "title": "Filter operators in Prisma",
+          "url": "https://www.prisma.io/docs/orm/fundamentals/reading-data"
+        },
+        {
+          "title": "LIKE patterns in PostgreSQL",
+          "url": "https://www.postgresql.org/docs/current/functions-matching.html"
+        },
+        {
+          "title": "String.replace() and $&",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/replace"
+        }
+      ],
+      "videos": [
+        {
+          "title": "The wildcards % and _ in SQL",
+          "url": "https://www.youtube.com/watch?v=T11d2ScMtk8"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "find-pitches",
+      "title": "Find what a caller asks for",
+      "file": "src/pitches.ts",
+      "description": "Implement `findPitches(filters)` in `src/pitches.ts`. The filters are `kind`, `maxNightPence` and `power`, and each of them may be missing.\n\n- A filter that is missing does not count. With none at all, every pitch comes back.\n- `maxNightPence` is the most a night may cost, so a pitch at exactly that price fits.\n- `maxNightPence: 0` asks for the pitches that cost nothing, and `power: false` for those without power.\n- The cheapest pitch is first. Pitches with the same price are sorted by name.\n\nThe database does all of it. The check tries filters one by one and together, and looks at the SQL.",
+      "nextSteps": [
+        "Take the three values out of `filters`.",
+        "Start from the model and add one filter, only when its value was given.",
+        "Do the same for the other two. Ask yourself what your test does with `0` and with `false`.",
+        "Add the order, with both rules in it. Then run `npm run demo`."
+      ],
+      "hints": [
+        "A query is built in steps, and nothing is sent until the end. So you can decide at each step whether to add something.",
+        "Ask whether a value was given, not whether it is true. The lesson adds the filter for a shelf in a `with`, and the order at the end takes a list of two rules.",
+        "`.with((query) => power !== undefined && query.where({ power }))` is one of the three. The price needs a function with `lte` inside `where`, and the order is `.orderBy([..., ...])`."
+      ],
+      "docs": [
+        {
+          "title": "Optional filters",
+          "url": "https://www.prisma.io/docs/orm/fundamentals/optional-filters"
+        },
+        {
+          "title": "Sort and paginate",
+          "url": "https://www.prisma.io/docs/orm/fundamentals/reading-data"
+        }
+      ],
+      "points": 10
+    }
+  ]
+}

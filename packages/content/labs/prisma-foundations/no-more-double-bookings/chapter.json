@@ -1,0 +1,83 @@
+{
+  "id": "no-more-double-bookings",
+  "title": "No more double bookings",
+  "files": ["src/prisma/contract.prisma", "src/bookings.ts", "src/nights.ts", "try.ts", "src/prisma/db.ts", "src/seed.ts"],
+  "terminal": {
+    "description": "A shell in your workspace. npm run setup makes an empty database from the migrations. From Task 1 on, npm run demo has two people book the same pitch at once.",
+    "suggestedCommand": "npm run setup"
+  },
+  "tasks": [
+    {
+      "id": "nights-taken",
+      "title": "Write down which nights are taken",
+      "file": "src/prisma/contract.prisma",
+      "description": "Add the model `StayNight` to `src/prisma/contract.prisma`: one row for every night of every stay. It has an `id` like the other models, and:\n\n- `night`: the date of the night, as text\n- `pitchId` and `pitch`: the pitch, which must be one that exists\n- `stayId` and `stay`: the stay the night belongs to, which must exist too\n\nA pitch can be taken only once for the same night. Different pitches on one night are fine, and so are different nights on one pitch.\n\nThen plan a migration that brings the table to Skylark. The check runs your migrations on a database with the tables of today and looks at the table and its rules.",
+      "nextSteps": [
+        "Look at how `Stay` points at a guest and a pitch, and write the two relations of `StayNight` the same way.",
+        "Say what may not happen twice. It is about two fields together.",
+        "Run `npx prisma contract emit`, then plan a migration.",
+        "Run `npm run setup`, then `npm run demo`: the diary goes in, and it stops at Task 2."
+      ],
+      "hints": [
+        "A rule about one field stands behind that field. This rule is about a pitch and a night together, so it gets a line of its own, where the index of the last issue is.",
+        "The lesson has a club where a skipper votes once per race. There the two fields are the race and the skipper. Which two are they here?",
+        "`@@unique([pitchId, night])` as the last line of the model. The commands are `npx prisma contract emit` and `npx prisma migration plan --name stay-nights`."
+      ],
+      "docs": [
+        { "title": "Prisma schema syntax", "url": "https://www.prisma.io/docs/orm/contract-authoring/psl-syntax" },
+        { "title": "Unique constraints in PostgreSQL", "url": "https://www.postgresql.org/docs/current/ddl-constraints.html" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "book-a-stay",
+      "title": "Book, or say that it is taken",
+      "file": "src/bookings.ts",
+      "description": "Implement `book({ guestId, pitchId, arrives, nights })` under `// Task 2` in `src/bookings.ts`. It adds the stay and one `StayNight` for each of its nights, and returns `{ stay }` with the new row. `nightsOf(arrives, nights)` from `src/nights.ts` gives you the dates.\n\nWhen the pitch is taken for any of the nights, it returns `{ problem: 'taken' }`, and nothing of the booking stays in the database. This must also hold when somebody else books in the very same moment, so let the rule of Task 1 decide. Any other error, such as a guest who does not exist, goes on to whoever called `book`.\n\nThe check books free and taken pitches, books twice at once, lets somebody take the pitch right before your stay goes in, and makes the database fail halfway.",
+      "nextSteps": [
+        "Open a transaction, and add the stay and then its nights inside it.",
+        "Return the stay from the transaction, so you have it afterwards.",
+        "Run `npm run demo` and read the error the second booking gets. Which property tells you what kind it is?",
+        "Turn that one kind of error into the answer, and throw every other one again."
+      ],
+      "hints": [
+        "Two things have to go in together, and one of them may be refused. The lesson moves hours between two cards that way.",
+        "Do not look whether the pitch is free. Write, and the database refuses the second one. The refusal arrives as an error outside the transaction, after everything in it was undone.",
+        "`try { const stay = await db.transaction(async (tx) => { ... return stay }); return { stay } } catch (error) { ... }`. Inside, `tx.orm.public.Stay.create(...)`, then `tx.orm.public.StayNight.createAll(...)` with `nightsOf(arrives, nights).map((night) => ({ night, pitchId, stayId: stay.id }))`. The code for a broken unique rule is `23505`."
+      ],
+      "docs": [
+        { "title": "Transactions in Prisma", "url": "https://www.prisma.io/docs/orm/fundamentals/transactions" },
+        { "title": "PostgreSQL error codes", "url": "https://www.postgresql.org/docs/current/errcodes-appendix.html" }
+      ],
+      "videos": [
+        { "title": "Two people reserve the same thing at once", "url": "https://www.youtube.com/watch?v=d0UT6NtpO4o" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "move-a-stay",
+      "title": "Move a stay to another pitch",
+      "file": "src/bookings.ts",
+      "description": "Implement `move(stayId, pitchId)` under `// Task 3` in `src/bookings.ts`. It moves a stay and all its nights to another pitch, for the same dates, and returns one of these:\n\n- `{ stay }`, the stay as it is after the move\n- `{ problem: 'taken' }` when the other pitch is taken for any of the nights. The old booking then stands exactly as it was\n- `{ problem: 'not_found' }` when there is no such stay\n\nMoving a stay to the pitch it is already on is fine and changes nothing. Any other error goes on, as in `book`.\n\nThe check looks at the stays and the nights after every move, moves two stays to the same pitch at once, and makes the database fail halfway.",
+      "nextSteps": [
+        "Write down which rows change when a stay moves. They are in two tables.",
+        "Change them inside one transaction.",
+        "Decide what to return when there was no stay to change.",
+        "Handle the refusal as in `book`, then run `npm run demo` and look at the nights of both pitches."
+      ],
+      "hints": [
+        "The stay knows its pitch, and so does each of its nights. A move that changes only one of the two leaves the diary lying.",
+        "You do not have to look whether the other pitch is free, or to delete and add nights. Changing the pitch of the nights meets the same rule as adding them.",
+        "Inside the transaction: `tx.orm.public.Stay.where({ id: stayId }).updateFirst({ pitchId })` gives the stay or `null`, and `tx.orm.public.StayNight.where({ stayId }).updateAndCount({ pitchId })` moves the nights."
+      ],
+      "docs": [
+        { "title": "Transactions in Prisma", "url": "https://www.prisma.io/docs/orm/fundamentals/transactions" },
+        { "title": "Changing rows with Prisma", "url": "https://www.prisma.io/docs/orm/fundamentals/writing-data" }
+      ],
+      "videos": [
+        { "title": "SQL transactions in five minutes", "url": "https://www.youtube.com/watch?v=Oy2NpxfV9ok" }
+      ],
+      "points": 10
+    }
+  ]
+}

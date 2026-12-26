@@ -1,0 +1,69 @@
+{
+  "scene": {
+    "nodes": [
+      { "id": "diary", "label": "Paper diary", "kind": "story" },
+      { "id": "contract", "label": "contract.prisma", "kind": "file", "mine": true },
+      { "id": "table", "label": "Pitch table", "kind": "data" },
+      { "id": "all", "label": "allPitches()", "kind": "function", "mine": true, "fn": "allPitches" },
+      { "id": "prices", "label": "priceList()", "kind": "function", "mine": true, "fn": "priceList" },
+      { "id": "gate", "label": "Board at the gate", "kind": "story" }
+    ],
+    "edges": [
+      { "from": "diary", "to": "contract", "label": "about a pitch" },
+      { "from": "contract", "to": "table", "label": "setup" },
+      { "from": "table", "to": "all", "label": "rows" },
+      { "from": "table", "to": "prices", "label": "rows in order" },
+      { "from": "prices", "to": "gate", "label": "price list" }
+    ],
+    "note": "The first page of the diary becomes one model, and the table and the typed code to read it both come from that model."
+  },
+  "tasks": {
+    "pitch-model": {
+      "steps": [
+        {
+          "active": ["diary", "diary->contract", "contract"],
+          "value": { "kind": "array", "label": "about every pitch", "values": ["name", "kind", "nightPence"] },
+          "note": "The diary says the same three things about every pitch, and you write them down as fields."
+        },
+        {
+          "active": ["contract"],
+          "note": "Prisma reads the contract and writes the code that knows your fields."
+        },
+        {
+          "active": ["contract", "contract->table", "table"],
+          "note": "Prisma makes the table, with the rules you wrote next to the fields."
+        }
+      ]
+    },
+    "all-pitches": {
+      "steps": [
+        {
+          "active": ["all", "table->all", "table"],
+          "note": "Your function asks the model for all of its rows, and Prisma writes the SQL."
+        },
+        {
+          "active": ["table->all", "all"],
+          "value": { "kind": "array", "label": "one pitch", "values": ["id", "name", "kind", "nightPence"] },
+          "note": "The rows come back as a list of objects, one per pitch."
+        }
+      ]
+    },
+    "price-list": {
+      "steps": [
+        {
+          "active": ["prices", "table->prices", "table"],
+          "note": "This question asks for less: two fields, and an order."
+        },
+        {
+          "active": ["table->prices", "prices"],
+          "value": { "kind": "array", "label": "one line", "values": ["name", "nightPence"] },
+          "note": "The database puts the pitches in order and sends only what the board needs."
+        },
+        {
+          "active": ["prices", "prices->gate", "gate"],
+          "note": "The list goes up on the board at the gate."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "stations": [
+    {
+      "title": "Beatrix",
+      "say": "Can the website send bookings?",
+      "note": "And Silas, from the field."
+    },
+    {
+      "title": "The diary",
+      "text": "Only a script on one computer can reach it.",
+      "note": "Everybody else has to ring."
+    },
+    {
+      "title": "Your code",
+      "file": "app.ts",
+      "mine": true,
+      "gap": "A door to the diary",
+      "tasks": ["Ask for pitches", "Take a booking", "Cancel, and errors"]
+    },
+    {
+      "title": "The website",
+      "rows": [
+        ["A free pitch", "booked"],
+        ["A taken one", "try another"]
+      ],
+      "mark": 0
+    }
+  ],
+  "ticket": {
+    "label": "Booking",
+    "wrong": "no way in",
+    "why": "No door yet",
+    "right": "in the diary"
+  },
+  "captions": [
+    "Skylark's website wants to send bookings, and Silas wants to cancel from the field.",
+    "The diary is ready for them, but only a script on this computer can reach it.",
+    "You write the door: it takes requests, checks them, and answers every one.",
+    "A booking from the website lands in the diary, and a taken pitch gets a clear no.",
+    "The whole campsite works from one diary now, from the desk, the field and the sofa."
+  ]
+}

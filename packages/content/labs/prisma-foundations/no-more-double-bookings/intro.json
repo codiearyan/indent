@@ -1,0 +1,42 @@
+{
+  "stations": [
+    {
+      "title": "Beatrix",
+      "say": "Two families at Orchard. How?",
+      "note": "Saturday, both had a confirmation."
+    },
+    {
+      "title": "Two bookings",
+      "text": "Both looked, both saw a free pitch.",
+      "note": "One on the phone, one at the gate."
+    },
+    {
+      "title": "Your code",
+      "file": "bookings.ts",
+      "mine": true,
+      "gap": "A rule nobody can get past",
+      "tasks": ["Nights that are taken", "Book or say no", "Move a stay"]
+    },
+    {
+      "title": "Orchard, Saturday",
+      "rows": [
+        ["First call", "has it"],
+        ["Second call", "hears no"]
+      ],
+      "mark": 0
+    }
+  ],
+  "ticket": {
+    "label": "Orchard",
+    "wrong": "twice",
+    "why": "Same minute",
+    "right": "one family"
+  },
+  "captions": [
+    "At Skylark, two families stand at Orchard on Saturday, both with a confirmation.",
+    "Beatrix and Silas looked in the same minute, and it was free for both of them.",
+    "You give every night its own row, and let the database refuse the second booking.",
+    "One family has Orchard, and the other hears it before they pack the car.",
+    "Two people can book in the same moment now, and a pitch still has one guest a night."
+  ]
+}

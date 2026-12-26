@@ -1,0 +1,92 @@
+{
+  "id": "the-slow-arrivals-list",
+  "title": "The slow arrivals list",
+  "files": ["src/arrivals.ts", "src/prisma/contract.prisma", "try.ts", "src/statements.ts", "src/seed.ts", "src/diary.ts"],
+  "terminal": {
+    "description": "A shell in your workspace. npm run setup makes an empty database from the migrations, and npm run demo fills it, prints the lists and counts the statements.",
+    "suggestedCommand": "npm run setup"
+  },
+  "tasks": [
+    {
+      "id": "one-question",
+      "title": "Ask once for the whole day",
+      "file": "src/arrivals.ts",
+      "description": "`arrivalsOn(date)` in `src/arrivals.ts` gives the right list, but it sends two more statements for every stay on it. Rewrite it.\n\nIt still returns the stays that begin on `date` as `{ guest, pitch, nights }`: the name of the guest, the name of the pitch and a number, in order of the name of the pitch. The number of statements must be the same for two arrivals as for twenty, and no statement may read a whole table.\n\nThe check compares the lists of a quiet day, a full day and an empty day, and counts the statements on each.",
+      "nextSteps": [
+        "Run `npm run setup`, then `npm run demo`, and look at the number of statements under the list.",
+        "Find the lines that send a statement, and see which of them are inside the loop.",
+        "Have the first query bring the guest and the pitch along, and take the queries out of the loop.",
+        "Turn the rows into the three fields, and run `npm run demo` again."
+      ],
+      "hints": [
+        "Every `await` inside the loop is a trip to the database. What do those trips fetch that belongs to the stay?",
+        "Prisma can bring related rows with the stays, as you did with the stays of a guest. Then the loop has nothing left to ask, and only puts names in place.",
+        "`.where({ arrives: date }).include('guest').include('pitch')`, sent once with `.all()`. Then a `map` over the rows, with `stay.guest.name` and `stay.pitch.name`."
+      ],
+      "docs": [
+        { "title": "Relations and joins in Prisma", "url": "https://www.prisma.io/docs/orm/fundamentals/relations-and-joins" },
+        { "title": "The Prisma query methods", "url": "https://www.prisma.io/docs/orm/reference/orm-client" }
+      ],
+      "videos": [
+        { "title": "One query for a list, and one more per line", "url": "https://www.youtube.com/watch?v=VQdAPttyToA" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "page-by-page",
+      "title": "Read the list page by page",
+      "file": "src/arrivals.ts",
+      "description": "Implement `arrivalsAfter(after, size)` under `// Task 2`. It returns one page of all the stays, in order of arrival, and in order of `id` for those who arrive on the same day. Each line is `{ id, arrives, guest, pitch, nights }`, with the names of the guest and the pitch.\n\n`after` is the place where the page before ended, `{ arrives, id }`, and the page starts right after it. For the first page it is `null`. `size` is the most lines a page may have; the last page can be shorter or empty.\n\nThe database should send only the lines of the page. The check starts pages in the middle of a day, at the end of the list, and after a stay that was cancelled in the meantime.",
+      "nextSteps": [
+        "Start with the stays and their guest and pitch, and put them in order by two fields.",
+        "Keep that query in a constant, before you send it.",
+        "When there is a place to start after, add it to the query. Then add the size and send it.",
+        "Run `npm run demo` and check that the second page goes on where the first one stopped."
+      ],
+      "hints": [
+        "A place in a list only means something in an order. Which two fields decide the order here, and which two does `after` have?",
+        "The lesson pages through trips with a cursor. Yours has the same two parts, in the other direction, and the first page has no cursor at all.",
+        "With the ordered query in `inOrder`: `(after ? inOrder.cursor(after) : inOrder).limit(size).all()`. The order is `[(stay) => stay.arrives.asc(), (stay) => stay.id.asc()]`."
+      ],
+      "docs": [
+        { "title": "Sorting and cursor pagination", "url": "https://www.prisma.io/docs/orm/fundamentals/reading-data" },
+        { "title": "LIMIT and OFFSET in PostgreSQL", "url": "https://www.postgresql.org/docs/current/queries-limit.html" }
+      ],
+      "videos": [
+        {
+          "title": "Pages by offset and pages by cursor",
+          "url": "https://www.youtube.com/watch?v=mvlzhBgGS4s",
+          "start": 747,
+          "end": 1086
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "arrivals-index",
+      "title": "Give the database an index",
+      "file": "src/prisma/contract.prisma",
+      "description": "\"Who arrives on this date?\" is asked all day, and the database reads every stay there ever was to answer it. Add the index for this question to the model `Stay` in `src/prisma/contract.prisma`, and plan a migration that brings it to the database at Skylark.\n\nThe migrations that are there stay as they are. Yours comes after them.\n\nThe check runs your migrations on a database that has the tables of today, and looks at the indexes it ends up with.",
+      "nextSteps": [
+        "Run `npm run demo` and read how PostgreSQL looks for the day: a `Seq Scan` reads the whole table.",
+        "Add the index at the end of the model, on the field the question is about.",
+        "Run `npx prisma contract emit`, then plan a migration with a name that says what it brings.",
+        "Run `npx prisma db migrate`, then `npm run demo`, and read those lines again."
+      ],
+      "hints": [
+        "An index is a rule about the whole model, so it gets a line of its own, after the fields.",
+        "The question gives the database one thing, a date. The index has to be sorted by that field before anything else.",
+        "`@@index([arrives])` as the last line of `Stay`. Then `npx prisma contract emit`, `npx prisma migration plan --name arrivals-index` and `npx prisma db migrate`."
+      ],
+      "docs": [
+        { "title": "Indexes in the Prisma schema", "url": "https://www.prisma.io/docs/orm/contract-authoring/psl-syntax" },
+        { "title": "What an index does in PostgreSQL", "url": "https://www.postgresql.org/docs/current/indexes-intro.html" },
+        { "title": "Reading EXPLAIN", "url": "https://www.postgresql.org/docs/current/using-explain.html" }
+      ],
+      "videos": [
+        { "title": "What an index does to a query", "url": "https://www.youtube.com/watch?v=BIlFTFrEFOI" }
+      ],
+      "points": 10
+    }
+  ]
+}

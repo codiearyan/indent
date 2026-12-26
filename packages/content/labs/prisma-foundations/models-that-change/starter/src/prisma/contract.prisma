@@ -1,0 +1,31 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+// Task 1: plan the first migration from this contract as it is.
+// Task 2: a pitch has a season.
+// Task 3: a pitch has a ground.
+model Pitch {
+  id         Int       @id @default(autoincrement())
+  name       String    @unique
+  kind       PitchKind
+  nightPence Int
+  power      Boolean   @default(false)
+}
+
+enum PitchKind {
+  tent
+  van
+  cabin
+}
+
+model Guest {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  phone     String?
+  createdAt DateTime @default(now())
+}

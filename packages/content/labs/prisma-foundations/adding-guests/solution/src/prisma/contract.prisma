@@ -1,0 +1,28 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+model Pitch {
+  id         Int       @id @default(autoincrement())
+  name       String    @unique
+  kind       PitchKind
+  nightPence Int
+}
+
+enum PitchKind {
+  tent
+  van
+  cabin
+}
+
+// Task 1: the model Guest
+model Guest {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  phone     String?
+  createdAt DateTime @default(now())
+}

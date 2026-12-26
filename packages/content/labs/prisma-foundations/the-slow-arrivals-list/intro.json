@@ -1,0 +1,43 @@
+{
+  "stations": [
+    {
+      "title": "Silas",
+      "say": "Who arrives today? A car is here.",
+      "note": "In the field, one bar of signal."
+    },
+    {
+      "title": "Field tablet",
+      "text": "Asks the office again for every line.",
+      "note": "It was quick in May."
+    },
+    {
+      "title": "Your code",
+      "file": "arrivals.ts",
+      "mine": true,
+      "gap": "One question for the day",
+      "tasks": ["Ask once", "Page by page", "An index for dates"]
+    },
+    {
+      "title": "Arrivals today",
+      "rows": [
+        ["Fern", "Mina Okoro"],
+        ["Oak", "Asha Rao"],
+        ["Orchard", "Colm Brady"]
+      ],
+      "mark": 0
+    }
+  ],
+  "ticket": {
+    "label": "Today's list",
+    "wrong": "loading",
+    "why": "Many trips",
+    "right": "there"
+  },
+  "captions": [
+    "At Skylark, Silas needs the arrivals list while a car waits at the gate.",
+    "The list asks the database again for every guest, and each question crosses the field.",
+    "You ask once for the whole day, read long lists in pages, and add an index.",
+    "The whole list arrives in one trip, with every guest next to their pitch.",
+    "Mina is on the way to Fern, and the list stays quick however full the day is."
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "id": "models-that-change",
+  "title": "The model has to change",
+  "files": ["src/prisma/contract.prisma", "try.ts", "src/diary.ts", "src/again.ts", "src/seed.ts", "src/prisma/db.ts", "prisma.config.ts"],
+  "terminal": {
+    "description": "A shell in your workspace. npm run demo puts the diary in an empty database and prints the pitches, npm run setup starts the database over and runs your migrations on the diary, and npm run undo throws the newest migration away first.",
+    "suggestedCommand": "npm run demo"
+  },
+  "tasks": [
+    {
+      "id": "first-migration",
+      "title": "Plan the first migration",
+      "file": "src/prisma/contract.prisma",
+      "description": "The contract already describes the pitches and the guests, and the database of this issue is still empty. Leave the contract as it is, plan a migration from it called `first`, read what Prisma prints, and apply it to your database.\n\nAfterwards `npm run demo` puts the diary in and prints seven pitches.\n\nThe check takes an empty database of its own, runs only your migration on it, and looks at the tables. It also looks whether you applied it to yours.",
+      "nextSteps": [
+        "Run `npm run demo` once, to see what an empty database says.",
+        "Plan the migration, and give it its name.",
+        "Open the new folder in `migrations/app` and look at the steps in `migration.ts`.",
+        "Apply it, then run `npm run demo` again."
+      ],
+      "hints": [
+        "There is no code to write in this task. Two commands of the lesson do it, one after the other.",
+        "The first command compares the contract with nothing and writes a folder. The second runs that folder on your database.",
+        "`npx prisma migration plan --name first`, then `npx prisma db migrate`."
+      ],
+      "docs": [
+        { "title": "How migrations work in Prisma", "url": "https://www.prisma.io/docs/orm/migrations/how-migrations-work" },
+        { "title": "Generating a migration", "url": "https://www.prisma.io/docs/orm/migrations/generating-a-migration" }
+      ],
+      "videos": [
+        { "title": "Why a database needs migrations", "url": "https://www.youtube.com/watch?v=Wo0gXUVjy2A", "start": 145, "end": 558 }
+      ],
+      "points": 10
+    },
+    {
+      "id": "season-for-all",
+      "title": "Note when a pitch is open",
+      "file": "src/prisma/contract.prisma",
+      "description": "Give the model `Pitch` a field `season`, a text that says when the pitch is open. Every pitch has one. The pitches that are in the database already get `all year`, and so does a new pitch when nobody says anything else.\n\nBring it to the database with a second migration, called `season`, and apply it. No pitch and no guest may get lost on the way.\n\nThe check fills a database of its own with pitches and guests, runs your migration on it, and looks at the rows. Then it adds a pitch without a season.",
+      "nextSteps": [
+        "Add the field to `Pitch`, with the value it has when nobody gives one.",
+        "Emit the contract, so Prisma reads the new version.",
+        "Plan the migration and read the SQL it prints.",
+        "Apply it, and run `npm run demo`."
+      ],
+      "hints": [
+        "The model has a field that works the same way: a pitch has no power unless somebody says so.",
+        "One word after the type decides what the old rows and the new ones get. The lesson does it with life jackets. After that it is the round of the lesson: emit, plan, apply.",
+        "`season String @default(...)` with the text between double quotes. If a migration came out wrong, `npm run undo` takes it back, and you plan it again."
+      ],
+      "docs": [
+        { "title": "Default values in a Prisma schema", "url": "https://www.prisma.io/docs/orm/contract-authoring/psl-syntax" },
+        { "title": "PostgreSQL: adding a column", "url": "https://www.postgresql.org/docs/current/ddl-alter.html" }
+      ],
+      "points": 10
+    },
+    {
+      "id": "ground-for-each",
+      "title": "Say what each pitch stands on",
+      "file": "src/prisma/contract.prisma",
+      "description": "Give `Pitch` a field `ground`. It is one of `grass`, `gravel` or `wood`, listed in an enum you call `Ground`. Every pitch has one, and it has no default: whoever adds a pitch has to say it.\n\nThe pitches that are there get the ground that goes with their `kind`. A `tent` stands on `grass`, a `van` on `gravel`, a `cabin` on `wood`. Fill them in inside the migration, called `ground`, and apply it.\n\nThe check runs your migration on a database with pitches of its own, under other names, and compares the ground of each. Then it tries to add a pitch without one.",
+      "nextSteps": [
+        "Write the enum and the field, and emit the contract.",
+        "Plan the migration, and tell Prisma that you fill in `Pitch.ground` yourself.",
+        "Open `migration.ts` in the new folder. Add the lines the lesson puts under the imports, then fill the two gaps.",
+        "Run that file with `node`, apply the migration, and run `npm run demo`."
+      ],
+      "hints": [
+        "A default would put the same ground under every pitch. The last long part of the lesson is about a field where each row needs its own value.",
+        "Plan with `--backfill Pitch.ground`. The first gap looks for a pitch that has no ground yet, the second holds one update for each kind. If you planned it without the option before, `npm run undo` takes that one away.",
+        "The first gap is the lesson's query with `Pitch` and `f.ground`. The second is a list with three lines like `() => db.public.Pitch.update({ ground: 'grass' }).where((f, fns) => fns.eq(f.kind, 'tent'))`. Then run `node` with the path of your `migration.ts`, and `npx prisma db migrate`."
+      ],
+      "docs": [
+        { "title": "Editing a migration, with a backfill", "url": "https://www.prisma.io/docs/orm/migrations/editing-a-migration" },
+        { "title": "PostgreSQL: NOT NULL and other rules", "url": "https://www.postgresql.org/docs/current/ddl-constraints.html" }
+      ],
+      "points": 10
+    }
+  ]
+}

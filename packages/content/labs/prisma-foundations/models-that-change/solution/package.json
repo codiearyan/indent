@@ -1,0 +1,12 @@
+{
+  "name": "skylark-campsite",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "emit": "prisma contract emit",
+    "demo": "node src/seed.ts && node try.ts",
+    "setup": "node src/again.ts",
+    "undo": "node src/again.ts --undo",
+    "types": "tsc"
+  }
+}

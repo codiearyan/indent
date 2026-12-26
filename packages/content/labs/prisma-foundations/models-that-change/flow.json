@@ -1,0 +1,74 @@
+{
+  "scene": {
+    "nodes": [
+      { "id": "silas", "label": "Silas's field", "kind": "story" },
+      { "id": "contract", "label": "contract.prisma", "kind": "file", "mine": true },
+      { "id": "migration", "label": "Your migration", "kind": "file", "mine": true },
+      { "id": "db", "label": "Pitches and guests", "kind": "data" },
+      { "id": "demo", "label": "List of pitches", "kind": "story" }
+    ],
+    "edges": [
+      { "from": "silas", "to": "contract", "label": "one more fact" },
+      { "from": "contract", "to": "migration", "label": "plan" },
+      { "from": "migration", "to": "db", "label": "apply" },
+      { "from": "db", "to": "demo", "label": "same rows" }
+    ],
+    "note": "A change to the model now travels to the database as a migration, and the pitches and guests that are in it stay."
+  },
+  "tasks": {
+    "first-migration": {
+      "steps": [
+        {
+          "active": ["contract", "contract->migration", "migration"],
+          "note": "Prisma compares your contract with an empty database and writes down the steps in between."
+        },
+        {
+          "active": ["migration", "migration->db", "db"],
+          "note": "Applying the migration runs those steps, and the tables are there."
+        },
+        {
+          "active": ["db", "db->demo", "demo"],
+          "note": "The diary goes into the new tables, and the list shows its seven pitches."
+        }
+      ]
+    },
+    "season-for-all": {
+      "steps": [
+        {
+          "active": ["silas", "silas->contract", "contract"],
+          "note": "Silas wants to know when a pitch is open, so the model gets one more field."
+        },
+        {
+          "active": ["contract", "contract->migration", "migration"],
+          "note": "The plan only holds the difference: one new column."
+        },
+        {
+          "active": ["migration->db", "db"],
+          "value": { "kind": "array", "label": "one pitch", "values": ["name", "kind", "power", "season"] },
+          "note": "The pitches that are there get the value you chose for all of them, and nothing else about them changes."
+        }
+      ]
+    },
+    "ground-for-each": {
+      "steps": [
+        {
+          "active": ["silas", "silas->contract", "contract"],
+          "note": "The ground is different from pitch to pitch, so no single value is right for all of them."
+        },
+        {
+          "active": ["contract->migration", "migration"],
+          "note": "The plan leaves a gap between adding the field and making it required, and that gap is yours."
+        },
+        {
+          "active": ["migration", "migration->db", "db"],
+          "value": { "kind": "array", "label": "what decides", "values": ["kind", "ground"] },
+          "note": "Your updates look at the kind of each pitch and fill in its ground."
+        },
+        {
+          "active": ["db", "db->demo", "demo"],
+          "note": "Every pitch says what it stands on, and a new one can no longer leave it out."
+        }
+      ]
+    }
+  }
+}
