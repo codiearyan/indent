@@ -5,6 +5,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   readlinkSync,
   symlinkSync,
   writeFileSync
@@ -75,6 +76,23 @@ describe('toolsVersion', () => {
     expect(toolsVersion(lock)).toBe(script)
     expect(toolsVersion(lock.replace(/\n/g, '\r\n'))).toBe(script)
     expect(script).toMatch(/^[0-9a-f]{12}$/)
+  })
+})
+
+describe('prisma.tgz', () => {
+  it('holds the files of kit/prisma as they are', () => {
+    const dir = temp('prisma-')
+    execFileSync('tar', ['-xzf', 'prisma.tgz', '-C', dir], {
+      cwd: join(repoRoot, 'packages/content/runtime')
+    })
+    const read = (folder: string): Record<string, string> =>
+      Object.fromEntries(
+        readdirSync(folder).map((name) => [
+          name,
+          readFileSync(join(folder, name), 'utf8').replace(/\r\n/g, '\n')
+        ])
+      )
+    expect(read(join(dir, 'package'))).toEqual(read(join(repoRoot, 'packages/content/kit/prisma')))
   })
 })
 

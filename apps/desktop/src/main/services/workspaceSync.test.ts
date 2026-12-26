@@ -199,6 +199,39 @@ describe('resetWorkspace', () => {
     await writeFile(join(dir, 'old/2024.txt'), 'new')
   })
 
+  it('drops the database of a Prisma issue', async () => {
+    const { starterDir, dir } = await setup({ 'a.ts': 'a' })
+    await openWorkspace(starterDir, dir, [])
+    await writeTree(dir, { '.indent/database/PG_VERSION': '19', '.indent/database.port': '1 2' })
+
+    await resetWorkspace(starterDir, dir, [])
+
+    expect(existsSync(join(dir, '.indent/database'))).toBe(false)
+    expect(existsSync(join(dir, '.indent/database.port'))).toBe(false)
+    expect(existsSync(join(dir, '.indent/starter.json'))).toBe(true)
+  })
+
+  it('drops migrations the learner made and brings back the ones of the starter', async () => {
+    const { starterDir, dir } = await setup({ 'a.ts': 'a', 'drizzle/1_start/migration.sql': 'one' })
+    await openWorkspace(starterDir, dir, [])
+    await writeTree(dir, {
+      'drizzle/1_start/migration.sql': 'changed',
+      'drizzle/2_mine/migration.sql': 'two',
+      'migrations/app/1/ops.json': '[]',
+      'notes.md': 'mine'
+    })
+
+    const snap = await resetWorkspace(starterDir, dir, [])
+
+    expect(snap.files.map((f) => [f.path, f.content])).toEqual([
+      ['a.ts', 'a'],
+      ['drizzle/1_start/migration.sql', 'one'],
+      ['notes.md', 'mine']
+    ])
+    expect(existsSync(join(dir, 'drizzle/2_mine'))).toBe(false)
+    expect(existsSync(join(dir, 'migrations'))).toBe(false)
+  })
+
   it('rewrites starter files, drops ones the repo removed and keeps learner files', async () => {
     const { starterDir, dir } = await setup({ 'a.ts': 'a', 'gone.ts': 'g' })
     await openWorkspace(starterDir, dir, [])

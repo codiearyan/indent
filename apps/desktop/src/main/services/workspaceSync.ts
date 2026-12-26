@@ -1,6 +1,7 @@
 import { existsSync } from 'fs'
 import { copyFile, mkdir, readFile, rm, rmdir, writeFile } from 'fs/promises'
 import { dirname, join } from 'path'
+import { MIGRATION_FOLDERS } from '@shared/migrations'
 import type { ConflictChoice, WorkspaceSnapshot } from '@shared/types'
 import { planMerge, type Files } from './mergeStarter'
 import {
@@ -152,7 +153,8 @@ export async function openWorkspace(
 
 /**
  * Rewrites every starter file and removes the ones the repo no longer has. Files the learner
- * added stay. A workspace with no remembered starter cannot tell those apart, so it is emptied.
+ * added stay, except migrations. A workspace with no remembered starter cannot tell those apart,
+ * so it is emptied.
  */
 export async function resetWorkspace(
   starterDir: string,
@@ -162,6 +164,14 @@ export async function resetWorkspace(
   const old = await readRemembered(dir)
   const next = await readStarter(starterDir, first)
   await unlock(dir)
+  // The PostgreSQL of a Prisma issue (kit/prisma) and migrations belong to the code that goes away.
+  // The port goes first: a program that has the database open stops when it is gone.
+  for (const made of ['database.port', 'database'].map((name) => join(APP_DIR, name))) {
+    await rm(join(dir, made), { recursive: true, force: true, maxRetries: 10 })
+  }
+  for (const made of MIGRATION_FOLDERS) {
+    await rm(join(dir, made), { recursive: true, force: true, maxRetries: 3 })
+  }
   if (!old) await emptyDir(dir)
   else {
     for (const path of Object.keys(old)) {

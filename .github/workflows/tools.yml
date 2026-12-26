@@ -64,6 +64,9 @@ jobs:
           node -e "require('esbuild').transformSync('const a: number = 1', { loader: 'ts' })"
           node node_modules/typescript/bin/tsc --version
           node node_modules/vitest/vitest.mjs --version
+          npx --no-install drizzle-kit --version
+          npx --no-install prisma contract --help
+          node -e "import('@electric-sql/pglite').then(({ PGlite }) => PGlite.create()).then((db) => db.close())"
       - id: pack
         run: |
           name=$(node -p "'javascript-tools-' + process.platform + '-' + process.arch + '.tar.gz'")
