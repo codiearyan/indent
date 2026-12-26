@@ -1,0 +1,229 @@
+{
+  "scene": {
+    "nodes": [
+      {
+        "id": "group",
+        "label": "Theatre group",
+        "kind": "story"
+      },
+      {
+        "id": "back",
+        "label": "takeBack()",
+        "kind": "function",
+        "mine": true,
+        "fn": "takeBack"
+      },
+      {
+        "id": "status",
+        "label": "Status",
+        "kind": "data",
+        "mine": true
+      },
+      {
+        "id": "ready",
+        "label": "readyToHire()",
+        "kind": "function",
+        "fn": "readyToHire"
+      },
+      {
+        "id": "mend",
+        "label": "mendingList()",
+        "kind": "function",
+        "mine": true,
+        "fn": "mendingList"
+      },
+      {
+        "id": "guard",
+        "label": "guard.ts",
+        "kind": "file",
+        "mine": true
+      },
+      {
+        "id": "lionel",
+        "label": "Lionel",
+        "kind": "story"
+      }
+    ],
+    "edges": [
+      {
+        "from": "group",
+        "to": "back",
+        "label": "a costume"
+      },
+      {
+        "from": "back",
+        "to": "ready",
+        "label": "whole"
+      },
+      {
+        "from": "back",
+        "to": "mend",
+        "label": "torn"
+      },
+      {
+        "from": "status",
+        "to": "back",
+        "label": "allowed words"
+      },
+      {
+        "from": "status",
+        "to": "mend",
+        "label": "allowed words"
+      },
+      {
+        "from": "guard",
+        "to": "status",
+        "label": "holds in place"
+      },
+      {
+        "from": "mend",
+        "to": "lionel",
+        "label": "to mend"
+      }
+    ],
+    "note": "Every function writes or reads the status of a costume, and with any text allowed, nobody noticed that they spell it in different ways."
+  },
+  "tasks": {
+    "three-words": {
+      "steps": [
+        {
+          "active": [
+            "back",
+            "back->ready",
+            "ready"
+          ],
+          "note": "One function writes the status, another one looks for it. Both are sure of the spelling."
+        },
+        {
+          "active": [
+            "status",
+            "status->back",
+            "back"
+          ],
+          "value": {
+            "kind": "array",
+            "label": "the words of the shop",
+            "values": [
+              "on the rail",
+              "out",
+              "mending"
+            ]
+          },
+          "note": "With a type of three words, a status can only be one of them, wherever it is written."
+        },
+        {
+          "active": [
+            "status",
+            "status->mend",
+            "mend"
+          ],
+          "note": "The same type is behind every comparison, so looking for a word nobody uses is an error as well."
+        }
+      ]
+    },
+    "follow-the-errors": {
+      "trace": {
+        "file": "src/costumes.ts",
+        "call": "takeBack",
+        "args": [
+          {
+            "id": "C-24",
+            "name": "Red cloak",
+            "status": "out"
+          },
+          false
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "group",
+            "group->back",
+            "back"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "id",
+                "value": "C-24"
+              },
+              {
+                "key": "name",
+                "value": "Red cloak"
+              },
+              {
+                "key": "status",
+                "value": "out"
+              }
+            ]
+          },
+          "note": "The red cloak comes back from a theatre group, and it is whole."
+        },
+        {
+          "active": [
+            "status",
+            "status->back",
+            "back"
+          ],
+          "note": "The function picks its new status, and the compiler reads the word it picked."
+        },
+        {
+          "active": [
+            "back",
+            "back->ready"
+          ],
+          "note": "The list of what can be hired out looks for the same word, and finds the cloak."
+        },
+        {
+          "active": [
+            "back->mend"
+          ],
+          "note": "A torn costume goes the other way, and shows up on the list Lionel works from."
+        }
+      ]
+    },
+    "guard-the-words": {
+      "steps": [
+        {
+          "active": [
+            "guard",
+            "guard->status",
+            "status"
+          ],
+          "note": "The guard uses the type the way the shop does, and in ways the shop must never do."
+        },
+        {
+          "active": [
+            "status",
+            "guard"
+          ],
+          "note": "Beside the right type the compiler has nothing to say."
+        },
+        {
+          "active": [
+            "status",
+            "guard->status",
+            "guard"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "the guard speaks up",
+            "entries": [
+              {
+                "key": "one word too many",
+                "value": "yes"
+              },
+              {
+                "key": "one word too few",
+                "value": "yes"
+              }
+            ]
+          },
+          "note": "Somebody adds a spelling, drops a word or allows any text, and a line of the guard stops being true."
+        }
+      ]
+    }
+  }
+}

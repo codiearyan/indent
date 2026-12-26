@@ -1,0 +1,42 @@
+{
+  "stations": [
+    {
+      "title": "Petronella",
+      "say": "One wrong number, and no labels!",
+      "note": "C-14 instead of C-41."
+    },
+    {
+      "title": "Label printer",
+      "text": "Stops at the first number nobody knows."
+    },
+    {
+      "title": "Your code",
+      "file": "costumes.ts",
+      "mine": true,
+      "gap": "Swears it is always there",
+      "tasks": ["Admit it", "Answer for it", "Guard the answer"]
+    },
+    {
+      "title": "The sheet",
+      "rows": [
+        ["C-12", "Pirate coat"],
+        ["C-14", "nobody"],
+        ["C-41", "Donkey head"]
+      ],
+      "mark": 1
+    }
+  ],
+  "ticket": {
+    "label": "40 labels",
+    "wrong": "stuck",
+    "why": "One typo",
+    "right": "printed"
+  },
+  "captions": [
+    "Petronella types one wrong number, and the printer stops in the middle of forty labels.",
+    "The compiler warned about this once, and somebody told it to be quiet.",
+    "You let the code admit that a costume may be missing, and answer for it.",
+    "Now the whole sheet comes out, and the wrong number has its own line.",
+    "A typo costs one label, and no longer the whole evening."
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "id": "never-overdue",
+  "title": "Nothing is ever overdue",
+  "files": ["src/hires.ts", "hires.json", "src/demo.ts"],
+  "terminal": {
+    "description": "A shell in your workspace where the demo looks for overdue hires on one day in March.",
+    "suggestedCommand": "npm run demo"
+  },
+  "tasks": [
+    {
+      "id": "name-the-hire",
+      "title": "Give the hires a type",
+      "file": "src/hires.ts",
+      "description": "Export a type `Hire` that fits every entry in `hires.json`. Look at all three, because not everybody leaves the same details.\n\nThen use it in place of every `any` in the file, for what goes into the functions and for what `readHires` gives back.\n\nLeave the insides of the functions alone. The errors you get are the bugs of the ticket.\n\nCheck makes hires of its own and gives them to your functions. It also tries a few things that are no hire at all.",
+      "nextSteps": [
+        "Open `hires.json` and write down each field and its kind.",
+        "Which field is not in every entry? Say so in the type.",
+        "Replace each `any`. Some functions take one hire, others a list.",
+        "Run `npm run types` and count what it finds."
+      ],
+      "hints": [
+        "The fields are in `hires.json`, not in the functions. The functions still use names from before the move.",
+        "One of the hires has one field less than the others. There is a mark for a field that may be missing.",
+        "`export type Hire = { ... }` with five fields, one of them with a `?` before the colon. A list of them is `Hire[]`."
+      ],
+      "docs": [
+        {
+          "title": "The any type",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#any"
+        },
+        {
+          "title": "Type aliases",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#type-aliases"
+        },
+        {
+          "title": "Optional properties",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/objects.html#optional-properties"
+        }
+      ],
+      "videos": [
+        {
+          "title": "any, unknown and never",
+          "url": "https://www.youtube.com/watch?v=YpT0rCWdCaE"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "fix-the-finds",
+      "title": "Fix what the compiler finds",
+      "file": "src/hires.ts",
+      "description": "Run `npm run types` and follow it until it is quiet, without `any` and without `!`.\n\n- `overdue(hires, today)` gives the ids of the hires that were due before `today`. Due today is not late.\n- `reminder(hire)` gives `Dear Elmbridge Players, your pirate coat was due back on 2027-03-06.`\n- `phoneList(hires)` gives the numbers without spaces, of everybody who left one. The others are not in the list.\n\nCheck tries all three with hires of its own.",
+      "nextSteps": [
+        "Take the errors from the top. Which name did each field get?",
+        "Read the last error: what is there when somebody left no number?",
+        "Run `npm run demo` and compare it with `hires.json` by hand."
+      ],
+      "hints": [
+        "Three of the errors are about names that are not in the file any more. Your type knows the new ones.",
+        "For the phone numbers, a hire without one should leave no trace in the list. Ask whether there is a number before you do something with it.",
+        "Go through the hires with a loop and an empty list. `if (phone !== undefined)` lets you use the number inside, and that is the only place you add to the list."
+      ],
+      "docs": [
+        {
+          "title": "Optional properties",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/objects.html#optional-properties"
+        },
+        {
+          "title": "Truthiness narrowing",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#truthiness-narrowing"
+        },
+        {
+          "title": "Less than (<)",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Less_than"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "check-the-file",
+      "title": "Check what comes in",
+      "file": "src/hires.ts",
+      "description": "Your type is a promise about a file. Make `readHires(text)` keep it.\n\n- When everything is right, it gives back the hires as they are. A field you do not know is no problem.\n- When an entry is not a hire, it throws an `Error` whose message says which one, counting from 1: `Hire 2 in the file is not a hire`.\n- When the text holds no list, it throws an `Error` too.\n\nThe other words are up to you. Check reads good files and broken ones: a field that is gone, a field of the wrong kind, an empty entry. It tries every field.",
+      "nextSteps": [
+        "Keep what `JSON.parse` gives you in a constant of type `unknown`.",
+        "Ask first whether it is a list.",
+        "Write a function that answers one question: is this value a hire?",
+        "Go through the list and stop at the first entry that is none."
+      ],
+      "hints": [
+        "What does the type of `data` allow you to do before you have asked anything? Start from there, with the question about the list.",
+        "The lesson has a function with `value is Prop` as its result. Yours does the same for a hire. Do not forget `null`, and a phone number that is there but is not text.",
+        "`if (!isHire(entry)) throw new Error(...)` inside a loop or a `map` over the list. Both know the place of the entry, and they count from 0."
+      ],
+      "docs": [
+        {
+          "title": "The unknown type",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html#unknown"
+        },
+        {
+          "title": "Type predicates",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates"
+        },
+        {
+          "title": "JSON.parse()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Write your own type guards",
+          "url": "https://www.youtube.com/watch?v=FvSaID3TjhI"
+        }
+      ],
+      "points": 10
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "scene": {
+    "nodes": [
+      {
+        "id": "scan",
+        "label": "scan.txt",
+        "kind": "file"
+      },
+      {
+        "id": "read",
+        "label": "readTags()",
+        "kind": "function",
+        "mine": true,
+        "fn": "readTags"
+      },
+      {
+        "id": "count",
+        "label": "countCostumes()",
+        "kind": "function",
+        "mine": true,
+        "fn": "countCostumes"
+      },
+      {
+        "id": "next",
+        "label": "nextTag()",
+        "kind": "function",
+        "mine": true,
+        "fn": "nextTag"
+      },
+      {
+        "id": "saved",
+        "label": "saved.ts",
+        "kind": "file",
+        "mine": true
+      },
+      {
+        "id": "disk",
+        "label": "tags.json",
+        "kind": "file"
+      },
+      {
+        "id": "lionel",
+        "label": "Lionel",
+        "kind": "story"
+      }
+    ],
+    "edges": [
+      {
+        "from": "scan",
+        "to": "read",
+        "label": "lines"
+      },
+      {
+        "from": "read",
+        "to": "count",
+        "label": "tags"
+      },
+      {
+        "from": "read",
+        "to": "next",
+        "label": "tags"
+      },
+      {
+        "from": "count",
+        "to": "lionel",
+        "label": "how many"
+      },
+      {
+        "from": "next",
+        "to": "lionel",
+        "label": "a free tag"
+      },
+      {
+        "from": "read",
+        "to": "saved",
+        "label": "tags"
+      },
+      {
+        "from": "saved",
+        "to": "disk",
+        "label": "JSON"
+      }
+    ],
+    "note": "The tags are longer than an ordinary number can hold, so three different ones became the same before anybody counted."
+  },
+  "tasks": {
+    "every-digit": {
+      "trace": {
+        "file": "src/tags.ts",
+        "call": "readTags",
+        "args": ["100200300400500601\n100200300400500602\n"]
+      },
+      "steps": [
+        {
+          "active": ["scan", "scan->read", "read"],
+          "value": {
+            "kind": "array",
+            "label": "two lines",
+            "values": ["…601", "…602"]
+          },
+          "note": "The scanner writes one tag on each line. The first two differ in their last digit."
+        },
+        {
+          "active": ["read"],
+          "note": "Each line is turned into a whole number. On the way it must never be an ordinary number, not even for a moment."
+        },
+        {
+          "active": ["read", "read->count", "read->next"],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "tags",
+                "value": "a list of whole numbers of any length"
+              }
+            ]
+          },
+          "note": "The tags go on with all their digits, so whoever counts them sees two."
+        }
+      ]
+    },
+    "count-and-next": {
+      "steps": [
+        {
+          "active": ["read", "read->count", "count"],
+          "note": "A list of tags comes in, some of them scanned twice."
+        },
+        {
+          "active": ["count", "count->lionel", "lionel"],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "count",
+                "value": "an ordinary number"
+              }
+            ]
+          },
+          "note": "Different tags are different costumes, and Lionel hears how many there are."
+        },
+        {
+          "active": ["read", "read->next", "next"],
+          "note": "For a new costume, the tags are compared one by one until the highest is left."
+        },
+        {
+          "active": ["next", "next->lionel", "lionel"],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "tag",
+                "value": "a whole number of any length"
+              }
+            ]
+          },
+          "note": "Lionel gets a tag that is not sewn into anything yet."
+        }
+      ]
+    },
+    "through-the-night": {
+      "steps": [
+        {
+          "active": ["read", "read->saved", "saved"],
+          "note": "At closing time, the tags of the day are handed over."
+        },
+        {
+          "active": ["saved", "saved->disk", "disk"],
+          "value": {
+            "kind": "map",
+            "label": "in the file",
+            "entries": [
+              {
+                "key": "tags",
+                "value": "a list of text"
+              }
+            ]
+          },
+          "note": "They go into the file in a form that JSON knows and that keeps every digit."
+        },
+        {
+          "active": ["disk", "saved->disk", "saved"],
+          "note": "In the morning the text comes out as text, and has to be turned into tags again before anybody uses it."
+        }
+      ]
+    }
+  }
+}

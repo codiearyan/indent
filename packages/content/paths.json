@@ -51,7 +51,8 @@
         "labs": [
           "typescript-foundations",
           "js-to-ts",
-          "typescript-essentials"
+          "typescript-essentials",
+          "typescript-bug-hunts"
         ]
       },
       {
@@ -172,7 +173,8 @@
         "labs": [
           "typescript-foundations",
           "js-to-ts",
-          "typescript-essentials"
+          "typescript-essentials",
+          "typescript-bug-hunts"
         ]
       },
       {
@@ -293,6 +295,7 @@
         "title": "Bug stories",
         "labs": [
           "js-bug-hunts",
+          "typescript-bug-hunts",
           "llm-bug-hunts-ts",
           "security-bug-hunts",
           "sql-bug-hunts",

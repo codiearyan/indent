@@ -1,0 +1,22 @@
+[
+  {
+    "id": "TH-104",
+    "customer": "Elmbridge Players",
+    "costume": "pirate coat",
+    "returnBy": "2027-03-06",
+    "phone": "01632 960 114"
+  },
+  {
+    "id": "TH-109",
+    "customer": "Harrowgill School",
+    "costume": "donkey head",
+    "returnBy": "2027-01-30"
+  },
+  {
+    "id": "TH-112",
+    "customer": "The Attic Company",
+    "costume": "ball gown",
+    "returnBy": "2027-03-20",
+    "phone": "01632 960 187"
+  }
+]

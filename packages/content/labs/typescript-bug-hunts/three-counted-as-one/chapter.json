@@ -1,0 +1,111 @@
+{
+  "id": "three-counted-as-one",
+  "title": "Three costumes, counted as one",
+  "files": ["src/tags.ts", "src/saved.ts", "scan.txt", "src/demo.ts"],
+  "terminal": {
+    "description": "A shell in your workspace where the demo reads a scan, counts the costumes and saves their tags.",
+    "suggestedCommand": "npm run demo"
+  },
+  "tasks": [
+    {
+      "id": "every-digit",
+      "title": "Read every digit",
+      "file": "src/tags.ts",
+      "description": "`readTags(text)` takes the text of a scan, with one tag on each line. Make it give back the tags exactly, as a list of `bigint`:\n\n```ts\nreadTags('100200300400500601\\n100200300400500602\\n')\n// [100200300400500601n, 100200300400500602n]\n```\n\nEmpty lines are still left out. Do not touch the other two functions yet.\n\nCheck reads tags that differ only in their last digit, old ones with seventeen digits, and scans with empty lines.",
+      "nextSteps": [
+        "Run `npm run demo` and compare the last digits of a tag before and after.",
+        "Find the word in `readTags` that turns a line into a number.",
+        "Change it, and change what the function says it gives back."
+      ],
+      "hints": [
+        "The lines are right until the last step of the chain. After that step the digits are gone, and nothing brings them back.",
+        "There is a function that reads text into a whole number of any length. It has to get the text itself, not a number made from it.",
+        "The last step becomes `.map((line) => BigInt(line))`, and the result type is a list of `bigint`."
+      ],
+      "docs": [
+        {
+          "title": "Number.MAX_SAFE_INTEGER",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/MAX_SAFE_INTEGER"
+        },
+        {
+          "title": "BigInt() constructor",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt/BigInt"
+        },
+        {
+          "title": "BigInt",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt"
+        }
+      ],
+      "videos": [
+        {
+          "title": "BigInt in five minutes",
+          "url": "https://www.youtube.com/watch?v=OuKcHXvnKR0"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "count-and-next",
+      "title": "Count them, and find the next",
+      "file": "src/tags.ts",
+      "description": "`npm run types` now stops in `src/demo.ts`, because three functions still expect numbers. Two of them are in this file. The third is `saveTags`, and it can wait for the next task.\n\n- `countCostumes(tags)` gives how many different tags there are, as an ordinary number.\n- `nextTag(tags)` gives the highest tag plus one, as a `bigint`. There is always at least one tag.\n\nThe oldest tags are one digit shorter, and lower than all the others.\n\nCheck counts tags that look alike, and asks for the next one after long and short tags in any order.",
+      "nextSteps": [
+        "Change what both functions take, and run `npm run types`.",
+        "Read the new error in `nextTag`. What does `Math.max` accept?",
+        "Find the highest tag in another way, and add one of the right kind.",
+        "Run `npm run demo`. Is the next tag really free?"
+      ],
+      "hints": [
+        "`countCostumes` works with either kind. `nextTag` uses something that is made for ordinary numbers only.",
+        "Going back to an ordinary number would lose the digits again. Two tags can be compared with `>`, so keep the highest one as you go through the list.",
+        "`let highest = 0n`, then a loop with an `if`. One more than that is `highest + 1n`."
+      ],
+      "docs": [
+        {
+          "title": "Comparing BigInt values",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt#comparisons"
+        },
+        {
+          "title": "BigInt in TypeScript",
+          "url": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-2.html#bigint"
+        },
+        {
+          "title": "BigInt",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "through-the-night",
+      "title": "Get them through the night",
+      "file": "src/saved.ts",
+      "description": "At closing time the tags go into a file, and in the morning they come back.\n\n- `saveTags(tags)` takes a list of `bigint` and gives JSON: a list with every tag as text, like `[\"100200300400500601\"]`.\n- `loadTags(text)` takes that JSON and gives back the list of `bigint`. The file is always one that `saveTags` wrote.\n\nBe careful: here the compiler stays quiet about both mistakes you can make. Only running it shows them.\n\nCheck saves tags, reads your JSON the way another program would, and loads tags from a file.",
+      "nextSteps": [
+        "Change both types, run `npm run types`, and then `npm run demo`.",
+        "Give JSON something it knows. Which kind keeps every digit?",
+        "Print what `loadTags` gives back. Is it what its type says?"
+      ],
+      "hints": [
+        "Fix `saveTags` first, and read the error the demo prints. JSON has no way to write a `bigint`.",
+        "Turn every tag into text before it goes into the JSON, and every text into a tag after it comes out. `JSON.parse` does not do the second half for you.",
+        "`tags.map(String)` makes a list of text. On the way back, keep the parsed value in a `const` of type `string[]`, and `map` over it."
+      ],
+      "docs": [
+        {
+          "title": "BigInt within JSON",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt#use_within_json"
+        },
+        {
+          "title": "JSON.stringify()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify"
+        },
+        {
+          "title": "JSON.parse()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse"
+        }
+      ],
+      "points": 10
+    }
+  ]
+}

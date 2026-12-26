@@ -1,0 +1,38 @@
+{
+  "stations": [
+    {
+      "title": "Petronella",
+      "say": "How much is a deposit of £NaN?",
+      "note": "A coat and two masks."
+    },
+    {
+      "title": "The shop code",
+      "text": "Compiles without a single error.",
+      "note": "Moved over in one weekend."
+    },
+    {
+      "title": "Your code",
+      "file": "deposits.ts",
+      "mine": true,
+      "gap": "Nobody asks about masks",
+      "tasks": ["Make it visible", "Teach it about masks", "A note for the bag"]
+    },
+    {
+      "title": "The Attic Company",
+      "text": "Waits at the counter with thirty pounds."
+    }
+  ],
+  "ticket": {
+    "label": "TH-118",
+    "wrong": "£NaN",
+    "why": "No price",
+    "right": "a real deposit"
+  },
+  "captions": [
+    "At Thornwick Costume Hire, the screen asks a theatre group for a deposit of £NaN.",
+    "The shop started with masks, and the code compiled without a word about them.",
+    "You make the compiler see what is missing, and then you fill it in.",
+    "Now the booking has a deposit that Petronella can ask for.",
+    "And the next new kind of costume cannot be forgotten."
+  ]
+}

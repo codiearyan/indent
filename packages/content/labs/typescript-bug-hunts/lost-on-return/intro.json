@@ -1,0 +1,43 @@
+{
+  "stations": [
+    {
+      "title": "Lionel",
+      "say": "Did the computer lose my costumes?",
+      "note": "Eleven came back on Saturday."
+    },
+    {
+      "title": "Costume list",
+      "text": "Any text will do as a status.",
+      "note": "Nobody checks the spelling."
+    },
+    {
+      "title": "Your types",
+      "file": "costumes.ts",
+      "mine": true,
+      "gap": "Two spellings, one place",
+      "tasks": ["Name three words", "Follow the errors", "Write the guard"]
+    },
+    {
+      "title": "The rail",
+      "rows": [
+        ["C-24", "Red cloak"],
+        ["C-25", "Paper crown"],
+        ["C-26", "Boots"]
+      ],
+      "mark": 0
+    }
+  ],
+  "ticket": {
+    "label": "Red cloak",
+    "wrong": "lost",
+    "why": "Misspelt",
+    "right": "to hire"
+  },
+  "captions": [
+    "Lionel hung eleven costumes on the rail, and the computer has none of them.",
+    "The code writes a status in one spelling and looks for it in another.",
+    "You give the status a type with exactly three words, and follow the errors.",
+    "Now the cloak is back on the list, and can go out again tonight.",
+    "A guard makes sure that no other spelling ever gets in."
+  ]
+}
