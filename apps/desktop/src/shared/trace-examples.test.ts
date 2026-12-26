@@ -12,6 +12,19 @@ const content = fileURLToPath(new URL('../../../../packages/content/', import.me
 const openai = fileURLToPath(new URL('../../node_modules/openai', import.meta.url))
 const repos: { labId: string; expected: string[] }[] = [
   {
+    labId: 'typescript-bug-hunts',
+    expected: [
+      'deposit-of-nan/teach-masks',
+      'deposit-of-nan/every-kind',
+      'never-overdue/fix-the-finds',
+      'never-overdue/check-the-file',
+      'lost-on-return/follow-the-errors',
+      'label-for-nobody/admit-it',
+      'label-for-nobody/answer-for-it',
+      'three-counted-as-one/every-digit'
+    ]
+  },
+  {
     labId: 'js-foundations',
     expected: [
       'reusable-rules/label',

@@ -1,0 +1,38 @@
+{
+  "stations": [
+    {
+      "title": "Lionel",
+      "say": "I counted three. It says one.",
+      "note": "He used his finger."
+    },
+    {
+      "title": "Scanner",
+      "text": "Reads three tags of eighteen digits.",
+      "note": "And beeps for each one."
+    },
+    {
+      "title": "Your code",
+      "file": "tags.ts",
+      "mine": true,
+      "gap": "Loses the last digits",
+      "tasks": ["Read every digit", "Count and find next", "Survive the night"]
+    },
+    {
+      "title": "The rail",
+      "text": "Three tunics with nearly the same tag."
+    }
+  ],
+  "ticket": {
+    "label": "Three tunics",
+    "wrong": "one",
+    "why": "Rounded",
+    "right": "all there"
+  },
+  "captions": [
+    "Lionel hangs three tunics on the rail, and the computer counts one.",
+    "Their tags differ in the last digit, and the last digits get lost.",
+    "You read the tags exactly, count them, and save them for the night.",
+    "Now each of the three tunics is there, with a tag of its own.",
+    "Every digit stays, from the scanner to the file and back."
+  ]
+}

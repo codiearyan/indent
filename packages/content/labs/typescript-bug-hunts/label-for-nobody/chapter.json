@@ -1,0 +1,113 @@
+{
+  "id": "label-for-nobody",
+  "title": "The label that crashed the printer",
+  "files": ["src/costumes.ts", "src/guard.ts", "src/demo.ts"],
+  "terminal": {
+    "description": "A shell in your workspace where the demo prints labels and moves costumes, with one wrong number in between.",
+    "suggestedCommand": "npm run demo"
+  },
+  "tasks": [
+    {
+      "id": "admit-it",
+      "title": "Admit that it can be missing",
+      "file": "src/costumes.ts",
+      "description": "`findCostume` swears that the costume is always there. Take the promise back: its result is a costume or `undefined`, and the type says so. No `as`, and nothing put in place of the missing costume.\n\nFive errors appear in the functions below. Leave them for the next task.\n\nCheck looks for a costume that is there and for one that is not. Then it uses the result, once after asking and once without.",
+      "nextSteps": [
+        "Read the comment above `findCostume`. What did the compiler say before?",
+        "Take the `as` away and read the error.",
+        "Change what the function says it gives back.",
+        "Run `npm run types` and see who depended on the promise."
+      ],
+      "hints": [
+        "Hover over `find` in the editor. Its result has two parts, and `as` hides one of them.",
+        "The function does not need another body, only an honest result type. Two types with a `|` between them can say \"this or nothing\".",
+        "`): Costume | undefined {`, and a body that returns what `find` gives, with nothing after it."
+      ],
+      "docs": [
+        {
+          "title": "Type assertions",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#type-assertions"
+        },
+        {
+          "title": "Array.prototype.find()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/find"
+        },
+        {
+          "title": "null and undefined",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#null-and-undefined"
+        }
+      ],
+      "videos": [
+        {
+          "title": "What a type assertion does",
+          "url": "https://www.youtube.com/watch?v=6u-YLhGYeq8"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "answer-for-it",
+      "title": "Answer for what is missing",
+      "file": "src/costumes.ts",
+      "description": "Now follow the errors, without `as`, `any` or `!`. `labelFor(costumes, id)` gives one of these:\n\n```\nC-12 Pirate coat, size M, rail 4\nC-30 Velvet cape, rail 2\nC-99 is not in the list\n```\n\n`printLabels` gives a label for every id, in order, also for a wrong one.\n\n`moveTo(costumes, id, rail)` moves the costume and gives back `true`. When there is no such costume, it changes nothing and gives back `false`.\n\nCheck tries each of these with costumes of its own.",
+      "nextSteps": [
+        "Start in `labelFor`, with the costume that is not there.",
+        "Run `npm run types` again. How many errors are left?",
+        "The compiler does not mention the size. Look for the reason in the line.",
+        "Do the same in `moveTo`, and say how it went."
+      ],
+      "hints": [
+        "One question at the top of `labelFor` answers four errors at once. After a `return` for the missing costume, the rest of the function knows it is there.",
+        "The size has its own mark that keeps the compiler quiet. Take it away. The words before the size, comma included, belong to the label only when there is a size.",
+        "Work out the size part first: `const size = costume.size ? ... : ''`, and put it between the name and the rail."
+      ],
+      "docs": [
+        {
+          "title": "null and undefined",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#null-and-undefined"
+        },
+        {
+          "title": "Non-null assertion operator",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#non-null-assertion-operator-postfix-"
+        },
+        {
+          "title": "Truthiness narrowing",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#truthiness-narrowing"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "guard-the-answer",
+      "title": "Guard the answer",
+      "file": "src/guard.ts",
+      "description": "In `src/guard.ts`, write lines for the compiler that keep `findCostume` and `Costume` honest:\n\n- using what `findCostume` gives back without asking is refused\n- after asking, it can be used like any costume\n- a found costume may still have no size, so using its size without asking is refused\n\nCheck compiles your file beside the right code, where it has to be quiet. Then it tries four wrong versions: the old promise, a result of type `any`, a result nobody can use, and a size that is always required.",
+      "nextSteps": [
+        "Call `findCostume` with an empty list and keep the result in a constant.",
+        "Use its name without asking, with the comment above the line.",
+        "Then ask with an `if`, and use the name inside.",
+        "Do the same for the size. Which side of the `if` does it belong on?"
+      ],
+      "hints": [
+        "You wrote a guard in the last issue. This one is about a function: call it, and then use what it gives you, in a right way and in two wrong ones.",
+        "The size needs its own line inside the `if`. There the costume is there for certain, so the only thing left to complain about is the size.",
+        "Outside: the comment, then `found.name`. Inside `if (found) { ... }`: `found.name` as it is, then the comment, then something that needs the size, like its `toUpperCase()`."
+      ],
+      "docs": [
+        {
+          "title": "// @ts-expect-error comments",
+          "url": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-9.html#-ts-expect-error-comments"
+        },
+        {
+          "title": "Type assertions",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#type-assertions"
+        },
+        {
+          "title": "Optional properties",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/objects.html#optional-properties"
+        }
+      ],
+      "points": 10
+    }
+  ]
+}

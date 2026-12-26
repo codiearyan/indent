@@ -1,0 +1,51 @@
+{
+  "id": "typescript-bug-hunts",
+  "title": "TypeScript bug hunts",
+  "description": "Thornwick Costume Hire dresses amateur theatre groups, and its code was moved to TypeScript in one weekend. It compiles without an error, and it asks for deposits of £NaN, never finds a late costume and loses eleven others. Work through five tickets, each a bug the types should have caught: make the compiler see it, fix what it finds, and make sure it cannot come back.",
+  "category": "Interview bug cases",
+  "language": "typescript",
+  "tags": [
+    "TypeScript",
+    "Interview"
+  ],
+  "kind": "bug-hunt",
+  "prerequisites": [
+    {
+      "title": "Unions of exact words",
+      "lab": "typescript-foundations",
+      "chapter": "unions-and-literals"
+    },
+    {
+      "title": "Narrowing",
+      "lab": "typescript-foundations",
+      "chapter": "narrowing"
+    },
+    {
+      "title": "unknown, any and never",
+      "lab": "typescript-foundations",
+      "chapter": "unknown-any-and-never"
+    }
+  ],
+  "parts": [
+    {
+      "title": "Types that look away",
+      "chapters": [
+        "deposit-of-nan",
+        "never-overdue"
+      ]
+    },
+    {
+      "title": "Types that say too much",
+      "chapters": [
+        "lost-on-return",
+        "label-for-nobody"
+      ]
+    },
+    {
+      "title": "When the value is the bug",
+      "chapters": [
+        "three-counted-as-one"
+      ]
+    }
+  ]
+}

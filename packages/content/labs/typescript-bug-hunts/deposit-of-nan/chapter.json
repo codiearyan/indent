@@ -1,0 +1,119 @@
+{
+  "id": "deposit-of-nan",
+  "title": "A deposit of £NaN",
+  "files": ["src/deposits.ts", "src/notes.ts", "src/kinds.ts", "src/bookings.ts", "src/demo.ts"],
+  "terminal": {
+    "description": "A shell in your workspace where the demo prints three bookings with their deposits.",
+    "suggestedCommand": "npm run demo"
+  },
+  "tasks": [
+    {
+      "id": "see-it",
+      "title": "Make the compiler see it",
+      "file": "src/deposits.ts",
+      "description": "The compiler is quiet, because nobody promised it anything. Make two promises:\n\n- `depositFor` always gives back a number. Say so.\n- `CLEANING_DAYS` has a number of days for every `Kind`, and for nothing else. Give it a type that says that.\n\nDo not fix anything yet. When you are done, `npm run types` shows two errors, and both are about masks. That is what you want.\n\nCheck uses both from outside: it looks up every kind the shop has, and one it does not have.",
+      "nextSteps": [
+        "Run `npm run demo` and find the booking with the odd deposit.",
+        "Look at what `depositFor` says it gives back, and where a mask goes in it.",
+        "Write the result type, then the type of the table.",
+        "Run `npm run types` and read both errors."
+      ],
+      "hints": [
+        "Look at the first line of `depositFor`. It says what goes in. What does it say about what comes out?",
+        "The type of `CLEANING_DAYS` allows any word as a key. There is a ready-made type for a table with one entry for each member of a union.",
+        "The function starts with `export function depositFor(kind: Kind): number {`, and a table with an entry for each key is a `Record<Keys, Values>`."
+      ],
+      "docs": [
+        {
+          "title": "Return type annotations",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#return-type-annotations"
+        },
+        {
+          "title": "Record<Keys, Type>",
+          "url": "https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type"
+        },
+        {
+          "title": "Index signatures",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/objects.html#index-signatures"
+        }
+      ],
+      "videos": [
+        {
+          "title": "The Record type",
+          "url": "https://www.youtube.com/watch?v=TJX7q-ehxQM"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "teach-masks",
+      "title": "Teach the shop about masks",
+      "file": "src/deposits.ts",
+      "description": "Now fix what the compiler found. This is what a mask costs the shop:\n\n| | Deposit | Cleaning |\n| --- | --- | --- |\n| Mask | £12.00 | 1 day |\n\nDeposits are in pence. The other kinds stay as they are.\n\nGive no answer for kinds that nobody has thought of yet: no `default`, and no fallback after the table.\n\nCheck works out a few bookings. Then it adds one more kind to `kinds.ts`, and the compiler has to stop at both places again.",
+      "nextSteps": [
+        "Run `npm run types` and go to the first error.",
+        "Add what is missing in each of the two places.",
+        "Read the comment above `depositTotal`. Is what it did still needed?",
+        "Run `npm run demo` and look at TH-118 again."
+      ],
+      "hints": [
+        "The compiler names both places. Each of them knows three kinds, and the shop has four.",
+        "Treat a mask like the kinds beside it: a case of its own in the switch, an entry of its own in the table.",
+        "The case looks like the others: `case 'mask':` and a `return` with the pence below it. The entry is `mask:` with the days."
+      ],
+      "docs": [
+        {
+          "title": "switch",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/switch"
+        },
+        {
+          "title": "Record<Keys, Type>",
+          "url": "https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type"
+        },
+        {
+          "title": "NaN",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/NaN"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "every-kind",
+      "title": "Write the note for the bag",
+      "file": "src/notes.ts",
+      "description": "Petronella puts a note in the bag with some costumes. Write `noteFor(kind)`:\n\n| Kind | Note |\n| --- | --- |\n| dress | `Hang it up at once` |\n| mask | `Keep it in its box` |\n| coat, hat | none, so `undefined` |\n\nThe next kind the shop adds must not slip past, whether it needs a note or not.\n\nCheck asks for all four. Then it adds a kind to `kinds.ts`, and `notes.ts` must stop compiling.",
+      "nextSteps": [
+        "Write a case for each kind, also for the two without a note.",
+        "Run `npm run types`. It should be quiet.",
+        "Add `'shoes'` to `Kind` in `kinds.ts` and run it again. Is it still quiet?",
+        "Take `'shoes'` out again before you press Check."
+      ],
+      "hints": [
+        "`undefined` is a fair answer here, so the result type cannot warn you about a forgotten kind. Read the lesson's part on `never` once more.",
+        "When every kind has its own case, nothing is left over for the `default`. Hand what is left over to something that takes no value at all.",
+        "In the `default`, write `const forgotten: never = kind` and return it. It only compiles when all four kinds have a case above it."
+      ],
+      "docs": [
+        {
+          "title": "Exhaustiveness checking",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#exhaustiveness-checking"
+        },
+        {
+          "title": "The never type",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html#never"
+        },
+        {
+          "title": "switch",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/switch"
+        }
+      ],
+      "videos": [
+        {
+          "title": "A switch that covers every case",
+          "url": "https://www.youtube.com/watch?v=CG3_Y9T03J4"
+        }
+      ],
+      "points": 10
+    }
+  ]
+}

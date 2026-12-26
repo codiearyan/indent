@@ -1,0 +1,80 @@
+{
+  "scene": {
+    "nodes": [
+      {
+        "id": "groups",
+        "label": "Theatre groups",
+        "kind": "story"
+      },
+      {
+        "id": "counter",
+        "label": "Petronella",
+        "kind": "story"
+      },
+      {
+        "id": "till",
+        "label": "Deposits",
+        "kind": "function"
+      },
+      {
+        "id": "hires",
+        "label": "Hires",
+        "kind": "function"
+      },
+      {
+        "id": "types",
+        "label": "Your types",
+        "kind": "file",
+        "mine": true
+      },
+      {
+        "id": "compiler",
+        "label": "The compiler",
+        "kind": "story"
+      },
+      {
+        "id": "rail",
+        "label": "Lionel and the rails",
+        "kind": "story"
+      }
+    ],
+    "edges": [
+      {
+        "from": "groups",
+        "to": "counter",
+        "label": "bookings"
+      },
+      {
+        "from": "counter",
+        "to": "till",
+        "label": "kinds"
+      },
+      {
+        "from": "counter",
+        "to": "hires",
+        "label": "return days"
+      },
+      {
+        "from": "types",
+        "to": "till",
+        "label": "promises"
+      },
+      {
+        "from": "types",
+        "to": "hires",
+        "label": "promises"
+      },
+      {
+        "from": "types",
+        "to": "rail",
+        "label": "words and tags"
+      },
+      {
+        "from": "compiler",
+        "to": "types",
+        "label": "reads"
+      }
+    ],
+    "note": "The shop runs on code that compiles and is wrong, and you give it types that let the compiler find the bugs before Petronella does."
+  }
+}

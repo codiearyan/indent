@@ -1,0 +1,248 @@
+{
+  "scene": {
+    "nodes": [
+      {
+        "id": "petronella",
+        "label": "Petronella",
+        "kind": "story"
+      },
+      {
+        "id": "label",
+        "label": "labelFor()",
+        "kind": "function",
+        "mine": true,
+        "fn": "labelFor"
+      },
+      {
+        "id": "move",
+        "label": "moveTo()",
+        "kind": "function",
+        "mine": true,
+        "fn": "moveTo"
+      },
+      {
+        "id": "find",
+        "label": "findCostume()",
+        "kind": "function",
+        "mine": true,
+        "fn": "findCostume"
+      },
+      {
+        "id": "list",
+        "label": "Costume list",
+        "kind": "data"
+      },
+      {
+        "id": "guard",
+        "label": "guard.ts",
+        "kind": "file",
+        "mine": true
+      }
+    ],
+    "edges": [
+      {
+        "from": "petronella",
+        "to": "label",
+        "label": "forty ids"
+      },
+      {
+        "from": "petronella",
+        "to": "move",
+        "label": "id and rail"
+      },
+      {
+        "from": "label",
+        "to": "find",
+        "label": "id"
+      },
+      {
+        "from": "move",
+        "to": "find",
+        "label": "id"
+      },
+      {
+        "from": "find",
+        "to": "list",
+        "label": "looks up"
+      },
+      {
+        "from": "guard",
+        "to": "find",
+        "label": "holds in place"
+      }
+    ],
+    "note": "Every label and every move looks up a costume first, and the look-up never mentioned that it may find nothing."
+  },
+  "tasks": {
+    "admit-it": {
+      "trace": {
+        "file": "src/costumes.ts",
+        "call": "findCostume",
+        "args": [
+          [
+            {
+              "id": "C-12",
+              "name": "Pirate coat",
+              "rail": 4,
+              "size": "m"
+            }
+          ],
+          "C-14"
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "petronella",
+            "petronella->label"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "id",
+                "value": "C-14"
+              }
+            ]
+          },
+          "note": "Petronella types C-14, and there is no such costume."
+        },
+        {
+          "active": [
+            "find"
+          ],
+          "note": "The look-up goes through the list and finds nothing."
+        },
+        {
+          "active": [
+            "find",
+            "label->find",
+            "move->find"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "result",
+                "value": "a costume, or nothing"
+              }
+            ]
+          },
+          "note": "When its type says so, the two functions that use it can no longer act as if the costume were there."
+        }
+      ]
+    },
+    "answer-for-it": {
+      "trace": {
+        "file": "src/costumes.ts",
+        "call": "labelFor",
+        "args": [
+          [
+            {
+              "id": "C-41",
+              "name": "Donkey head",
+              "rail": 7,
+              "size": "xl"
+            }
+          ],
+          "C-41"
+        ]
+      },
+      "steps": [
+        {
+          "active": [
+            "petronella",
+            "petronella->label",
+            "label"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "id",
+                "value": "C-41"
+              }
+            ]
+          },
+          "note": "One number of the sheet goes to the label."
+        },
+        {
+          "active": [
+            "label",
+            "label->find",
+            "find"
+          ],
+          "note": "The label looks up its costume, and first asks whether there is one."
+        },
+        {
+          "active": [
+            "label",
+            "petronella->label"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "one label",
+                "value": "one line of text"
+              }
+            ]
+          },
+          "note": "Then it asks about the size, because not every costume has one. A line of text comes back in each case, so the sheet goes on."
+        },
+        {
+          "active": [
+            "petronella",
+            "petronella->move",
+            "move->find"
+          ],
+          "note": "Moving a costume asks the same question, and tells Petronella whether it worked."
+        }
+      ]
+    },
+    "guard-the-answer": {
+      "steps": [
+        {
+          "active": [
+            "guard",
+            "guard->find",
+            "find"
+          ],
+          "note": "The guard calls the look-up the way any function here does."
+        },
+        {
+          "active": [
+            "guard"
+          ],
+          "note": "It uses the result once without asking, which must be refused, and once after asking, which must be fine."
+        },
+        {
+          "active": [
+            "find",
+            "guard->find",
+            "guard"
+          ],
+          "value": {
+            "kind": "map",
+            "label": "the guard speaks up",
+            "entries": [
+              {
+                "key": "the old promise",
+                "value": "yes"
+              },
+              {
+                "key": "a result of no use",
+                "value": "yes"
+              }
+            ]
+          },
+          "note": "When somebody makes the old promise again, a line that must be refused is accepted, and the guard speaks up."
+        }
+      ]
+    }
+  }
+}

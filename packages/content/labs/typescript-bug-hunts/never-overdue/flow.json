@@ -1,0 +1,228 @@
+{
+  "scene": {
+    "nodes": [
+      {
+        "id": "file",
+        "label": "hires.json",
+        "kind": "file"
+      },
+      {
+        "id": "read",
+        "label": "readHires()",
+        "kind": "function",
+        "mine": true,
+        "fn": "readHires"
+      },
+      {
+        "id": "late",
+        "label": "overdue()",
+        "kind": "function",
+        "mine": true,
+        "fn": "overdue"
+      },
+      {
+        "id": "letter",
+        "label": "reminder()",
+        "kind": "function",
+        "mine": true,
+        "fn": "reminder"
+      },
+      {
+        "id": "phones",
+        "label": "phoneList()",
+        "kind": "function",
+        "mine": true,
+        "fn": "phoneList"
+      },
+      {
+        "id": "counter",
+        "label": "Petronella",
+        "kind": "story"
+      }
+    ],
+    "edges": [
+      {
+        "from": "file",
+        "to": "read",
+        "label": "text"
+      },
+      {
+        "from": "read",
+        "to": "late",
+        "label": "hires"
+      },
+      {
+        "from": "read",
+        "to": "letter",
+        "label": "one hire"
+      },
+      {
+        "from": "read",
+        "to": "phones",
+        "label": "hires"
+      },
+      {
+        "from": "late",
+        "to": "counter",
+        "label": "late ids"
+      },
+      {
+        "from": "letter",
+        "to": "counter",
+        "label": "a letter"
+      },
+      {
+        "from": "phones",
+        "to": "counter",
+        "label": "numbers"
+      }
+    ],
+    "note": "The fields of the file changed their names, and the code went on asking for the old ones without an error."
+  },
+  "tasks": {
+    "name-the-hire": {
+      "steps": [
+        {
+          "active": ["file", "file->read", "read"],
+          "value": {
+            "kind": "map",
+            "label": "one hire",
+            "entries": [
+              {
+                "key": "id",
+                "value": "TH-109"
+              },
+              {
+                "key": "customer",
+                "value": "Harrowgill School"
+              },
+              {
+                "key": "costume",
+                "value": "donkey head"
+              },
+              {
+                "key": "returnBy",
+                "value": "2027-01-30"
+              }
+            ]
+          },
+          "note": "The file has a few hires in it. Not every customer left the same details."
+        },
+        {
+          "active": ["read"],
+          "note": "What comes out of the file has no type, so the compiler does not look at anything that is done with it."
+        },
+        {
+          "active": [
+            "read",
+            "read->late",
+            "late",
+            "read->letter",
+            "letter",
+            "read->phones",
+            "phones"
+          ],
+          "note": "With a type for a hire at every door, the compiler reads the insides of the functions for the first time."
+        }
+      ]
+    },
+    "fix-the-finds": {
+      "trace": {
+        "file": "src/hires.ts",
+        "call": "reminder",
+        "args": [
+          {
+            "id": "TH-104",
+            "customer": "Elmbridge Players",
+            "costume": "pirate coat",
+            "returnBy": "2027-03-06",
+            "phone": "01632 960 114"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "active": ["read->letter", "letter"],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "customer",
+                "value": "Elmbridge Players"
+              },
+              {
+                "key": "costume",
+                "value": "pirate coat"
+              },
+              {
+                "key": "returnBy",
+                "value": "2027-03-06"
+              }
+            ]
+          },
+          "note": "Elmbridge Players still have the pirate coat, so their hire goes to the letter."
+        },
+        {
+          "active": ["letter"],
+          "note": "The letter takes the name and the day from the fields the file really has."
+        },
+        {
+          "active": ["letter", "letter->counter", "counter"],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "letter",
+                "value": "one line of text"
+              }
+            ]
+          },
+          "note": "Petronella gets a letter to somebody, about a day."
+        },
+        {
+          "active": ["late->counter", "phones->counter", "counter"],
+          "note": "The list of late hires and the phone numbers come from the same hires, and are right for the same reason."
+        }
+      ]
+    },
+    "check-the-file": {
+      "trace": {
+        "file": "src/hires.ts",
+        "call": "readHires",
+        "args": [
+          "[{\"id\":\"TH-104\",\"customer\":\"Elmbridge Players\",\"costume\":\"pirate coat\",\"returnBy\":\"2027-03-06\"}]"
+        ]
+      },
+      "steps": [
+        {
+          "active": ["file", "file->read", "read"],
+          "note": "The text of the file comes in, and nobody knows yet what is in it."
+        },
+        {
+          "active": ["read"],
+          "note": "First the question whether it is a list, and then the same question for each entry: is this a hire?"
+        },
+        {
+          "active": ["read", "read->late", "read->letter", "read->phones"],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "hires",
+                "value": "a list of hires"
+              }
+            ]
+          },
+          "note": "When every answer is yes, the hires go on, and the type is true."
+        },
+        {
+          "active": ["read", "file->read", "file"],
+          "note": "When one is no, it stops there and says which entry somebody has to look at."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "scene": {
+    "nodes": [
+      {
+        "id": "kinds",
+        "label": "kinds.ts",
+        "kind": "file"
+      },
+      {
+        "id": "bookings",
+        "label": "Bookings",
+        "kind": "data"
+      },
+      {
+        "id": "total",
+        "label": "depositTotal()",
+        "kind": "function",
+        "fn": "depositTotal"
+      },
+      {
+        "id": "deposit",
+        "label": "depositFor()",
+        "kind": "function",
+        "mine": true,
+        "fn": "depositFor"
+      },
+      {
+        "id": "days",
+        "label": "CLEANING_DAYS",
+        "kind": "data",
+        "mine": true
+      },
+      {
+        "id": "note",
+        "label": "noteFor()",
+        "kind": "function",
+        "mine": true,
+        "fn": "noteFor"
+      },
+      {
+        "id": "counter",
+        "label": "Petronella",
+        "kind": "story"
+      }
+    ],
+    "edges": [
+      {
+        "from": "bookings",
+        "to": "total",
+        "label": "kinds"
+      },
+      {
+        "from": "total",
+        "to": "deposit",
+        "label": "one kind"
+      },
+      {
+        "from": "kinds",
+        "to": "deposit",
+        "label": "every kind"
+      },
+      {
+        "from": "kinds",
+        "to": "days",
+        "label": "every kind"
+      },
+      {
+        "from": "kinds",
+        "to": "note",
+        "label": "every kind"
+      },
+      {
+        "from": "total",
+        "to": "counter",
+        "label": "pence"
+      },
+      {
+        "from": "note",
+        "to": "counter",
+        "label": "a note"
+      }
+    ],
+    "note": "Masks were added in one file, and nobody told the three places that need to know about every kind."
+  },
+  "tasks": {
+    "see-it": {
+      "steps": [
+        {
+          "active": ["bookings", "bookings->total", "total"],
+          "value": {
+            "kind": "array",
+            "label": "TH-118",
+            "values": ["coat", "mask", "mask"]
+          },
+          "note": "The Attic Company books a coat and two masks, and the total goes through them one by one."
+        },
+        {
+          "active": ["total->deposit", "deposit"],
+          "note": "For a mask, no case fits. The function promised nothing about its result, so nobody complains."
+        },
+        {
+          "active": ["kinds", "kinds->deposit", "deposit", "kinds->days", "days"],
+          "value": {
+            "kind": "map",
+            "label": "what is promised",
+            "entries": [
+              {
+                "key": "depositFor",
+                "value": "a number, always"
+              },
+              {
+                "key": "CLEANING DAYS",
+                "value": "days for every kind"
+              }
+            ]
+          },
+          "note": "Once both say what they promise, the compiler holds them against the list of kinds."
+        },
+        {
+          "active": ["deposit", "days"],
+          "note": "Now it stops at both places and names what is missing. The bug is still there, but it is no longer hidden."
+        }
+      ]
+    },
+    "teach-masks": {
+      "trace": {
+        "file": "src/deposits.ts",
+        "call": "depositTotal",
+        "args": [["hat", "mask"]]
+      },
+      "steps": [
+        {
+          "active": ["bookings", "bookings->total", "total"],
+          "value": {
+            "kind": "array",
+            "label": "what goes in",
+            "values": ["hat", "mask"]
+          },
+          "note": "A small booking comes in: a hat and a mask."
+        },
+        {
+          "active": ["total", "total->deposit", "deposit"],
+          "note": "The total asks for the deposit of each costume, and now there is one for the mask too."
+        },
+        {
+          "active": ["total", "total->counter", "counter"],
+          "value": {
+            "kind": "map",
+            "label": "what comes back",
+            "entries": [
+              {
+                "key": "total",
+                "value": "a number of pence"
+              }
+            ]
+          },
+          "note": "The deposits are added up, and Petronella sees an amount she can ask for."
+        },
+        {
+          "active": ["kinds", "kinds->deposit", "deposit", "kinds->days", "days"],
+          "note": "The day another kind is added, both places ask for it again, because nothing answers in its name."
+        }
+      ]
+    },
+    "every-kind": {
+      "trace": {
+        "file": "src/notes.ts",
+        "call": "noteFor",
+        "args": ["coat"]
+      },
+      "steps": [
+        {
+          "active": ["counter", "note->counter", "note"],
+          "value": {
+            "kind": "map",
+            "label": "what goes in",
+            "entries": [
+              {
+                "key": "kind",
+                "value": "coat"
+              }
+            ]
+          },
+          "note": "Petronella packs a coat and wants to know whether a note goes with it."
+        },
+        {
+          "active": ["note"],
+          "note": "A coat needs no note. The function says so in as many words, as it does for every kind."
+        },
+        {
+          "active": ["kinds", "kinds->note", "note"],
+          "note": "When a new kind has no line of its own here, the compiler stops, so somebody has to decide."
+        }
+      ]
+    }
+  }
+}

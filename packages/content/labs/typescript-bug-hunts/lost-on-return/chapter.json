@@ -1,0 +1,118 @@
+{
+  "id": "lost-on-return",
+  "title": "Returned, but not on the rail",
+  "files": ["src/costumes.ts", "src/guard.ts", "src/demo.ts"],
+  "terminal": {
+    "description": "A shell in your workspace where the demo takes two costumes back and lists what can be hired out.",
+    "suggestedCommand": "npm run demo"
+  },
+  "tasks": [
+    {
+      "id": "three-words",
+      "title": "Name the three words",
+      "file": "src/costumes.ts",
+      "description": "A costume in the shop is in one of three places, and these are the words for them:\n\n- `on the rail`: it can be hired out\n- `out`: a group has it\n- `mending`: Lionel has it\n\nExport a type `Status` that is one of these three and nothing else, and use it in `Costume`.\n\nErrors appear further down. Leave them for the next task.\n\nCheck makes costumes with these three words, and with others.",
+      "nextSteps": [
+        "Find the type of `status` in `Costume`. What does it allow?",
+        "Write the type `Status` above it.",
+        "Use it in `Costume`, then run `npm run types`."
+      ],
+      "hints": [
+        "Text allows every word there is. The lesson has a type for a light that can be only three things.",
+        "A word in quotes can be a type of its own, and a `|` puts several of them together.",
+        "`export type Status = 'on the rail' | ...` with the other two after it. Then `status: Status` in `Costume`."
+      ],
+      "docs": [
+        {
+          "title": "Literal types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#literal-types"
+        },
+        {
+          "title": "Union types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#union-types"
+        },
+        {
+          "title": "Type aliases",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#type-aliases"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "follow-the-errors",
+      "title": "Follow the compiler to the bug",
+      "file": "src/costumes.ts",
+      "description": "The compiler stops in three places. Not all of them are spelling mistakes: sometimes it only forgot which word it had.\n\nMake the file compile without `as Status`, `any` or `!`. Afterwards:\n\n- `takeBack` hangs a whole costume on the rail, and sends a torn one to mending\n- `readyToHire` and `mendingList` find what is there\n- a new costume still goes to mending first\n\nCheck sends costumes through all five functions.",
+      "nextSteps": [
+        "Run `npm run types` and read what each error calls the value: `string`, or a word.",
+        "Where it says `string`, go to the line where the value is made.",
+        "Give the value its type there, and see whether a new error appears.",
+        "Run `npm run demo`. The cloak should be ready to hire."
+      ],
+      "hints": [
+        "The value `next` starts with a word, and `blank` has one in it. Why does the compiler call both of them `string`? The lesson calls it widening.",
+        "Say the type where the value is made, not where it is used. Then the compiler reads the word itself, letter by letter.",
+        "`let next: Status = ...` and `const blank: Costume = ...`. After that, each word has to be one of the three, in `takeBack` and in `mendingList` too."
+      ],
+      "docs": [
+        {
+          "title": "Literal inference",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#literal-inference"
+        },
+        {
+          "title": "Literal types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#literal-types"
+        },
+        {
+          "title": "Union types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#union-types"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Literal types, let and const",
+          "url": "https://www.youtube.com/watch?v=jxSh-RZTCws"
+        }
+      ],
+      "points": 10
+    },
+    {
+      "id": "guard-the-words",
+      "title": "Write the guard",
+      "file": "src/guard.ts",
+      "description": "In `src/guard.ts`, write lines for the compiler that hold `Status` in place:\n\n- each of the three words can be used\n- `'on rail'`, the spelling that lost eleven costumes, is refused\n- so is any other word\n\nFor a line that must be refused, put `// @ts-expect-error` above it, with the reason.\n\nCheck compiles your guard beside the right type, where it must be quiet, and beside five wrong ones, where it must not.",
+      "nextSteps": [
+        "Import `Status` as well, and write a constant that uses all three words.",
+        "Write one with the old spelling, and run `npm run types` to see the error.",
+        "Put the comment above that line and run it again.",
+        "Change `Status` for a moment, watch the guard complain, and change it back."
+      ],
+      "hints": [
+        "The guard has two halves: what must compile, and what must not. A type with one word missing is only noticed by the first half.",
+        "You do not need a long list of wrong words. `'on rail'` is a word the shop does not use, so one line with it covers both of the last two points.",
+        "A list such as `const words: Status[] = [...]` uses all three. The other half is the comment, and under it a constant of type `Status` with the old spelling."
+      ],
+      "docs": [
+        {
+          "title": "// @ts-expect-error comments",
+          "url": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-9.html#-ts-expect-error-comments"
+        },
+        {
+          "title": "Literal types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#literal-types"
+        },
+        {
+          "title": "Union types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#union-types"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Expecting an error from the compiler",
+          "url": "https://www.youtube.com/watch?v=S22enuQII-w"
+        }
+      ],
+      "points": 10
+    }
+  ]
+}

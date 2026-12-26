@@ -1,0 +1,41 @@
+{
+  "stations": [
+    {
+      "title": "Petronella",
+      "say": "Nobody is ever late now. Really?",
+      "note": "The donkey head left in January."
+    },
+    {
+      "title": "hires.json",
+      "rows": [
+        ["Elmbridge", "pirate coat"],
+        ["Harrowgill", "donkey head"],
+        ["The Attic Co.", "ball gown"]
+      ]
+    },
+    {
+      "title": "Your code",
+      "file": "hires.ts",
+      "mine": true,
+      "gap": "Asks for fields that left",
+      "tasks": ["Give hires a type", "Fix what it finds", "Check the file"]
+    },
+    {
+      "title": "Overdue list",
+      "text": "What Petronella reads each morning."
+    }
+  ],
+  "ticket": {
+    "label": "Donkey head",
+    "wrong": "not late",
+    "why": "Never asked",
+    "right": "overdue"
+  },
+  "captions": [
+    "Petronella has not seen an overdue costume since the shop changed its system.",
+    "The fields in the file have new names, and the code asks for the old ones.",
+    "You give the hires a type, fix what it finds, and check the file.",
+    "Now the donkey head is on the list, where it belongs.",
+    "When the file changes again, the code says so on the first day."
+  ]
+}
