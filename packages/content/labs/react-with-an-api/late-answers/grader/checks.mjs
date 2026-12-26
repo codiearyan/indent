@@ -211,6 +211,16 @@ export const checks = {
     const { page, choose, forDay, api } = opened
     await choose('tue')
     await choose('thu')
+    if (api.requests.some(({ signal }) => signal && !signal.addEventListener)) {
+      return [
+        detail(
+          'fetch gets a signal it can use',
+          false,
+          'Something reached fetch as its signal that is not a signal, and fetch refuses it. Look at what the effect hands to getWorkshops.',
+          requestList(api.requests)
+        )
+      ]
+    }
     const [tuesday] = forDay('tue')
     const [thursday] = forDay('thu')
     if (!tuesday || !thursday) {

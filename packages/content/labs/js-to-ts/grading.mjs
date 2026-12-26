@@ -131,17 +131,21 @@ function part(lines, task) {
   }
 }
 
+const NODE_IMPORT = /^\s*import\b.*\bfrom\s*['"]node:/
+
 /**
  * The code above the first task, to compare with the starter's. Spaces, semicolons, trailing
  * commas, quotes and the `|` before the first member of a union are left out, so a file an editor
- * formatted still counts as unchanged. A string stays as '', so the comma after the last of a
- * list of strings is still the one an editor added.
+ * formatted still counts as unchanged. So does an import from Node, which an editor puts at the
+ * top. A string stays as '', so the comma after the last of a list of strings is still the one an
+ * editor added.
  */
 function sharedCode(lines) {
   const starts = [...parts(lines).values()]
   const first = starts.length ? Math.min(...starts) : lines.length
   return lines
     .slice(0, first)
+    .filter((line) => !NODE_IMPORT.test(line))
     .join('\n')
     .replace(NOT_CODE, (m) => (m.startsWith('/') ? ' ' : "''"))
     .replace(/\s+|;/g, '')

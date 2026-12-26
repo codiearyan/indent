@@ -135,6 +135,7 @@ export const checks = {
     await page.click(button)
     await page.settle(20)
     const sentTimes = api.bookings().length
+    const sentList = requestList(api.bookings())
     waiting.answer(...booked())
     await page.settle(50)
     const after = bookButton(page)
@@ -168,7 +169,7 @@ export const checks = {
         offWhileSending
           ? 'The button looked off, but a second press still sent the booking again.'
           : 'Pressing the button twice sent the booking twice. Someone on a slow connection would book two places.',
-        requestList(api.bookings())
+        sentList
       ),
       detail(
         'The button works again once the answer is in',
@@ -190,6 +191,18 @@ export const checks = {
     await page.click(bookButton(page))
     await page.settle(50)
     if (!api.bookings().length) return [noBooking(api, page)]
+    if (page.errors.length) {
+      return [
+        detail(
+          "Shows the server's reason in an alert",
+          false,
+          /not valid as a React child/.test(page.errors[0])
+            ? 'After the refusal the whole page went blank: an object was put on the screen, and React only draws text. What catch receives is an Error, and the sentence is only a part of it.'
+            : 'After the refusal the page stopped with an error. Read its first line below.',
+          page.errors.join('\n')
+        )
+      ]
+    }
 
     const reasons = roleTexts(page, 'alert').join(' ')
     const keptName = page.$('#booking-name')?.value === NAME

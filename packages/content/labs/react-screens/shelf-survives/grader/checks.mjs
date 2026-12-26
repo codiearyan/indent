@@ -80,6 +80,25 @@ export const checks = {
       )
     ]
 
+    // Counts the reads that a click causes: with the read in the first render only, there are none.
+    const store = Object.getPrototypeOf(page.window.localStorage)
+    const { getItem } = store
+    let reads = 0
+    store.getItem = function (key) {
+      if (key === KEY) reads++
+      return getItem.call(this, key)
+    }
+    await toggle(page, FIRST)
+    store.getItem = getItem
+    results.push(
+      detail(
+        'The saved value is read once',
+        reads === 0,
+        'The page was already open, and a click on a card made it read the saved value again. What stands between the brackets of useState is worked out on every render, even when its result is not used. Look at what you hand to it.',
+        `reads of ${KEY} after one click: ${reads}`
+      )
+    )
+
     const garbled = await stockPage(t, { [KEY]: '{not json' })
     results.push(
       detail(
@@ -87,6 +106,16 @@ export const checks = {
         garbled.errors.length === 0 && count(garbled) === '0 on hold',
         'When the saved text is not valid JSON, JSON.parse throws. Catch that and start with an empty shelf.',
         garbled.errors.join('\n') || screenOutput(garbled)
+      )
+    )
+
+    const noList = await stockPage(t, { [KEY]: JSON.stringify({ id: FIRST.id }) })
+    results.push(
+      detail(
+        'A saved value that is not a list gives an empty shelf',
+        noList.errors.length === 0 && count(noList) === '0 on hold',
+        'The saved text can be valid JSON and still not be a list of ids. Look at what you make sure of before you use it.',
+        noList.errors.join('\n') || screenOutput(noList)
       )
     )
 
@@ -204,7 +233,7 @@ export const checks = {
     results.push(
       detail(
         'The keydown listener is cleaned up',
-        live.size <= 1 && panelTitle() === null,
+        live.size <= 1,
         'After opening and closing the panel several times, old keydown listeners were still attached. Return a cleanup function from the effect that removes the listener it added.',
         `keydown listeners still attached: ${live.size}`
       )

@@ -1,4 +1,6 @@
 // Each export takes the learner's function and uses it the way Check's own code would.
+import { syncBuiltinESMExports } from 'node:module'
+import timerModule from 'node:timers'
 
 // undefined in a list would come back to Check as null.
 const said = (answers) => answers.map((a) => (a === undefined ? 'undefined' : a))
@@ -116,6 +118,10 @@ async function withClock(use) {
   }
   globalThis.clearTimeout = (timer) => void timers.delete(timer)
   Date.now = () => start + now
+  // For a debounce that imports its timers from node:timers.
+  const imported = { setTimeout: timerModule.setTimeout, clearTimeout: timerModule.clearTimeout }
+  Object.assign(timerModule, { setTimeout, clearTimeout })
+  syncBuiltinESMExports()
   // A timer may finish a promise, so what waits for it gets its turn before the clock moves on.
   const settle = () => new Promise((resolve) => setImmediate(resolve))
   const wait = async (ms) => {
@@ -139,6 +145,8 @@ async function withClock(use) {
     globalThis.setTimeout = real.setTimeout
     globalThis.clearTimeout = real.clearTimeout
     Date.now = real.now
+    Object.assign(timerModule, imported)
+    syncBuiltinESMExports()
   }
 }
 

@@ -40,6 +40,12 @@ const lines = (page) =>
     qty: clean(li.querySelector('.qty')?.textContent).replace(/[^\d]/g, ''),
     price: clean(li.querySelector('.price')?.textContent)
   }))
+/** The `line` a list item was drawn with, read from React; undefined when it cannot be found. */
+function lineOf(li) {
+  let part = li[Object.keys(li).find((key) => key.startsWith('__reactFiber$'))]
+  while (part && !part.memoizedProps?.line) part = part.return
+  return part?.memoizedProps.line
+}
 const total = (page) => clean(page.$('#root .total')?.textContent)
 const basketText = (page) =>
   lines(page)
@@ -271,8 +277,12 @@ export const checks = {
     const logsBefore = page.logs.length
     const before = page.errors.length
     const log = []
+    let inPlace = false
     for (const it of [RULER, BELL, RULER, RULER]) {
+      const held = lines(page).map(({ li }) => lineOf(li))
+      const was = JSON.stringify(held)
       await addItem(page, it)
+      inPlace ||= JSON.stringify(held) !== was
       log.push(`added ${it.name}: ${basketText(page)}`)
     }
     if (thrown(page, before)) return [stopped(thrown(page, before))]
@@ -289,7 +299,9 @@ export const checks = {
       message = 'Adding an item twice gave it a second line. When the item is already in the basket, change its line instead.'
     else if (got.length === 2 && got.find((line) => line.name === RULER.name)?.qty === '1')
       message =
-        "The quantity did not change on the screen. If the line was changed in place, React was handed the same basket and did not draw again. Hand it a new array, with a new line in the changed one's place."
+        inPlace
+          ? "The quantity did not change on the screen. The line was changed in place, so React was handed what it already had and did not draw again. Hand it a new array, with a new line in the changed one's place."
+          : 'The quantity did not change on the screen. The line React drew still has its old qty. Look at which field gets the new number, and at whether the setter gets the new array.'
     else if (got.length === 2 && got[1].name === RULER.name)
       message = 'The line moved to the end of the basket. A changed line stays in its place.'
     return [
@@ -298,7 +310,17 @@ export const checks = {
         shows(page, want),
         message,
         `${log.join('\n')}\nshown total: ${total(page) || '(none)'}${doubled.length ? `\n${shorten(doubled[0])}` : ''}`
-      )
+      ),
+      ...(inPlace && shows(page, want)
+        ? [
+            detail(
+              'The old line stays as it was',
+              false,
+              'The screen is right, but a line was changed in place: the line React already had got the new quantity too. State is never changed, only replaced. Put a new line in the place of the changed one.',
+              log.join('\n')
+            )
+          ]
+        : [])
     ]
   },
 

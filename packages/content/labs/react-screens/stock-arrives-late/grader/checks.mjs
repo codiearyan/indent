@@ -33,7 +33,7 @@ function server(mode = 'ok') {
   s.fetch = async (input) => {
     s.calls.push(String(input?.url ?? input))
     if (s.mode === 'offline') throw new TypeError('Failed to fetch')
-    if (s.mode === 'error') return new Response('Server error', { status: 500 })
+    if (s.mode === 'error') return new Response('[]', { status: 500 })
     if (s.mode === 'slow') await new Promise((done) => (release = done))
     return new Response(JSON.stringify(stock), { headers: { 'content-type': 'application/json' } })
   }
@@ -225,12 +225,20 @@ export const checks = {
     )
 
     const app = await readFile(join(t.workspace, 'src/App.jsx'), 'utf8')
+    const screen = await t.page('index.html', { fetch: server('ok').fetch })
+    await screen.settle(50)
     results.push(
       detail(
         'App gets the stock from useStock',
         /\buseStock\s*\(/.test(app) && !/\bfetch\s*\(/.test(app),
         'App.jsx should call useStock() and leave the fetching to the hook.',
         `App.jsx calls useStock: ${/\buseStock\s*\(/.test(app)}\nApp.jsx calls fetch: ${/\bfetch\s*\(/.test(app)}`
+      ),
+      detail(
+        'The screen still shows the stock',
+        !screen.errors.length && JSON.stringify(titles(screen)) === JSON.stringify(TITLES),
+        'The check opened the whole page, and it does not show the records of the hook. Look at what App takes from useStock() and where it uses it.',
+        screen.errors.join('\n') || screenOutput(screen)
       )
     )
     return results

@@ -55,7 +55,7 @@ Does the key's type need a name? Only when it ties two places together, such as 
 
 ## Keys that may be missing
 
-When the keys are a few words you know, a plain object is fine, and `Record` describes it:
+Words that people type in belong in a `Map`, because one of them could be `constructor`. When the keys are a few words you know, a plain object is fine, and `Record` describes it:
 
 ```ts
 type Jersey = 'yellow' | 'green' | 'white'
