@@ -62,6 +62,16 @@ export const checks = {
     const moth = ['Mothlight Parade', 'The Moth Variations']
 
     await page.type('#search', 'moth')
+    if (page.errors.length) {
+      return [
+        detail(
+          'Typing in the search box works',
+          false,
+          'The page stopped with an error as soon as the check typed in the search box. Read its first line below, then look at what onChange hands to the setter.',
+          page.errors.join('\n')
+        )
+      ]
+    }
     const results = [
       listDetail(
         page,

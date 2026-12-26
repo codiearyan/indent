@@ -56,6 +56,7 @@ const visitsOf = (page, id) => desk(page).visits.findLast((r) => r.id === id)
  */
 async function typeOn(page, letters, pause = false) {
   for (const letter of letters) {
+    if (!box(page)) return
     const now = box(page).value
     await page.type(box(page), letter === '<' ? now.slice(0, -1) : now + letter)
     if (pause) await wait(page, 1000)
@@ -96,6 +97,7 @@ async function searches(page) {
   for (const round of rounds) {
     if (round.clear || round.fresh) await page.type(box(page), '')
     await typeOn(page, round.type, true)
+    if (ownError(page, before)) return [stopped(ownError(page, before))]
     if (round.clear) await page.type(box(page), '')
     const kept = round.clear && results(page).length > 0
     const asked = round.answer.map((text) => search(page, text))
@@ -142,6 +144,7 @@ export const checks = {
     if (error) return [stopped(error)]
     if (!box(page)) return [detail('The search box is there', false, 'The search box is gone. Keep the input with the class search-box.')]
     await typeOn(page, 'a', true)
+    if (ownError(page, before)) return [stopped(ownError(page, before))]
     const asked = search(page, 'a')
     if (!asked) return [notAsked(page, 'a', [])]
     asked.answer()
@@ -158,7 +161,9 @@ export const checks = {
     ]
     for (const round of rounds) {
       for (const name of round.pick) {
-        if (!(await pickName(name))) {
+        const picked = await pickName(name)
+        if (ownError(page, before)) return [stopped(ownError(page, before))]
+        if (!picked) {
           return [detail('Each result is a button', false, 'The results have no button with the class result to pick a member with. Keep them.', log.join('\n'))]
         }
       }
@@ -215,6 +220,7 @@ export const checks = {
     const log = []
 
     await typeOn(page, 'Qu')
+    if (ownError(page, before)) return [stopped(ownError(page, before))]
     const locked = box(page).disabled || box(page).readOnly
     log.push(`typed Q, u: box "${box(page).value}"${locked ? ', locked' : ''}`)
     if (locked || box(page).value !== 'Qu') {

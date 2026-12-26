@@ -61,7 +61,7 @@
       "id": "use-stock-hook",
       "title": "Move it into a hook",
       "file": "src/useStock.js",
-      "description": "`App` now mixes drawing the screen with talking to the server. Move the loading into the custom hook `useStock` in `src/useStock.js` (keep the named export).\n\n`useStock()` takes no arguments and returns `{ records, status, retry }`:\n\n- `records`: the stock, an empty array until it arrives\n- `status`: `'loading'`, `'ready'` or `'failed'`\n- `retry`: a function that asks the server again\n\n`App` calls `useStock()` and no longer calls `fetch` itself. The check calls `useStock()` from a component of its own, with a slow and a failing server.",
+      "description": "`App` now mixes drawing the screen with talking to the server. Move the loading into the custom hook `useStock` in `src/useStock.js` (keep the named export).\n\n`useStock()` takes no arguments and returns `{ records, status, retry }`:\n\n- `records`: the stock, an empty array until it arrives\n- `status`: `'loading'`, `'ready'` or `'failed'`\n- `retry`: a function that asks the server again\n\n`App` calls `useStock()` and no longer calls `fetch` itself. The check calls `useStock()` from a component of its own, with a slow and a failing server, and then opens the whole page.",
       "nextSteps": [
         "Move the records state, the status state and the effect into `useStock`.",
         "Return the three values as one object.",

@@ -17,7 +17,7 @@
       "id": "read-saved-shelf",
       "title": "Start from the saved shelf",
       "file": "src/App.jsx",
-      "description": "When the screen opens, the hold shelf starts with the ids saved in `localStorage` under the key `sidewinder.hold`, a JSON array of record ids such as `[\"sw-104\",\"sw-107\"]`.\n\n- Read the saved value once, when the held state is created: pass `useState` a function that reads it.\n- If nothing is saved, or the saved text is not valid JSON, or it is not an array, start with an empty shelf. The page must not crash.\n\nThe check opens the page with values it saves first and reads the shelf, the count and the buttons.",
+      "description": "When the screen opens, the hold shelf starts with the ids saved in `localStorage` under the key `sidewinder.hold`, a JSON array of record ids such as `[\"sw-104\",\"sw-107\"]`.\n\n- Read the saved value once, when the held state is created: pass `useState` a function that reads it.\n- If nothing is saved, or the saved text is not valid JSON, or it is not an array, start with an empty shelf. The page must not crash.\n\nThe check opens the page with values it saves first and reads the shelf, the count and the buttons. It also looks at whether a later click reads the saved value again.",
       "nextSteps": [
         "Write a small function outside `App` that reads and parses the saved value.",
         "Return an empty array when there is nothing usable.",

@@ -64,7 +64,7 @@
       "id": "more",
       "title": "Raise the quantity of an item already in the basket",
       "file": "src/Till.jsx",
-      "description": "When Add is pressed for an item that is already in the basket, its line's `qty` goes up by one instead of a second line appearing. The line stays where it is, and the other lines are left as they were. An item that is not in the basket yet still gets a new line at the end.\n\nThe check adds one item, then a second, then the first twice more, and reads the lines and the total.",
+      "description": "When Add is pressed for an item that is already in the basket, its line's `qty` goes up by one instead of a second line appearing. A new line object takes the place of the old one, which is not changed itself, and the other lines are left as they were. An item that is not in the basket yet still gets a new line at the end.\n\nThe check adds one item, then a second, then the first twice more, and reads the lines and the total.",
       "nextSteps": [
         "Read the end of \"Lists in state\" in the lesson.",
         "In `add`, find out first whether the item has a line already.",

@@ -21,7 +21,7 @@
       "hints": [
         "An effect runs again when one of the values in its array changes. The list now depends on two things.",
         "`?day=thu` at the end of the address is how the API is told the day. `'all'` keeps the address without it.",
-        "`getWorkshops(day)` with `day === 'all' ? '/api/workshops' : `/api/workshops?day=${day}``, the effect's array `[day, attempt]`, and `setStatus('loading')` in `chooseDay`."
+        "`getWorkshops(day)` with ``day === 'all' ? '/api/workshops' : `/api/workshops?day=${day}` ``, the effect's array `[day, attempt]`, and `setStatus('loading')` in `chooseDay`."
       ],
       "docs": [
         {
