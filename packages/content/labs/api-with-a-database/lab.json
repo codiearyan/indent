@@ -5,6 +5,7 @@
   "category": "JavaScript and TypeScript",
   "language": "javascript",
   "tags": ["Node.js", "SQL"],
+  "libraries": ["Node.js", "Express", "SQLite"],
   "kind": "project",
   "prerequisites": [
     { "title": "Choosing rows", "lab": "sql-foundations", "chapter": "choosing-rows" },

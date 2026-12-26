@@ -5,6 +5,7 @@
   "category": "JavaScript and TypeScript",
   "language": "javascript",
   "tags": ["Node.js", "Security"],
+  "libraries": ["Node.js", "Express"],
   "kind": "project",
   "prerequisites": [
     { "title": "A first Express app", "lab": "express-crud-api", "chapter": "first-app" },

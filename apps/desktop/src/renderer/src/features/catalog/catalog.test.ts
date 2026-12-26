@@ -157,6 +157,14 @@ describe('matchesFilters', () => {
     expect(matchesFilters(lab, 'not-started', { ...picked, status: 'completed' })).toBe(false)
   })
 
+  it('keeps the repos that use any of the picked tools and libraries', () => {
+    const prisma = { ...lab, libraries: ['Prisma', 'PostgreSQL'] }
+    const picked = { ...NO_FILTERS, libraries: ['Prisma', 'Drizzle'] }
+    expect(matchesFilters(prisma, 'not-started', picked)).toBe(true)
+    expect(matchesFilters(lab, 'not-started', picked)).toBe(false)
+    expect(matchesFilters(prisma, 'not-started', { ...NO_FILTERS, query: 'postgres' })).toBe(true)
+  })
+
   it('searches the title, shelf and tags without minding case', () => {
     expect(matchesFilters(lab, 'not-started', { ...NO_FILTERS, query: ' ENGINEER ' })).toBe(true)
     expect(matchesFilters(lab, 'not-started', { ...NO_FILTERS, query: 'python' })).toBe(false)

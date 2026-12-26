@@ -5,6 +5,7 @@
   "category": "Interview bug cases",
   "language": "sql",
   "tags": ["SQL", "Debugging"],
+  "libraries": ["SQLite"],
   "kind": "bug-hunt",
   "prerequisites": [
     { "title": "Missing values", "lab": "sql-foundations", "chapter": "missing-values" },

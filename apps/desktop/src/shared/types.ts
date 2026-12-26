@@ -35,6 +35,8 @@ export interface LabMeta {
   languages?: CodeLanguage[]
   /** Short labels on the card, e.g. ["TypeScript", "Interview"]. */
   tags: string[]
+  /** What the repo teaches or works with besides its language, as people write it, e.g. ["Prisma"]. */
+  libraries?: string[]
   /** Missing in a pack written before kinds; it then counts as a project. */
   kind?: Kind
   /** What this repo needs from the app, compared with PACK_FORMAT; 1 when missing. */

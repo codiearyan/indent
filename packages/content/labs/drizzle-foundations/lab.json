@@ -8,6 +8,7 @@
     "Drizzle",
     "SQL"
   ],
+  "libraries": ["Drizzle", "SQLite"],
   "kind": "project",
   "format": 5,
   "prerequisites": [

@@ -5,6 +5,7 @@
   "category": "JavaScript and TypeScript",
   "language": "javascript",
   "tags": ["Node.js", "Express"],
+  "libraries": ["Node.js", "Express"],
   "kind": "project",
   "prerequisites": [
     { "title": "HTTP requests", "lab": "how-the-web-works", "chapter": "requests" },

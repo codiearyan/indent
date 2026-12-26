@@ -5,6 +5,7 @@
   "category": "Interview bug cases",
   "language": "javascript",
   "tags": ["JavaScript", "Security"],
+  "libraries": ["Vitest"],
   "kind": "bug-hunt",
   "prerequisites": [
     { "title": "HTTP requests", "lab": "how-the-web-works", "chapter": "requests" },

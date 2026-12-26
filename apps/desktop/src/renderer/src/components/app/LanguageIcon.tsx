@@ -1,22 +1,31 @@
 import type { IconType } from '@icons-pack/react-simple-icons'
 import SiCplusplus from '@icons-pack/react-simple-icons/icons/SiCplusplus'
+import SiDrizzle from '@icons-pack/react-simple-icons/icons/SiDrizzle'
+import SiExpress from '@icons-pack/react-simple-icons/icons/SiExpress'
+import SiGit from '@icons-pack/react-simple-icons/icons/SiGit'
 import SiGnubash from '@icons-pack/react-simple-icons/icons/SiGnubash'
 import SiGo from '@icons-pack/react-simple-icons/icons/SiGo'
 import SiHtml5 from '@icons-pack/react-simple-icons/icons/SiHtml5'
 import SiJavascript from '@icons-pack/react-simple-icons/icons/SiJavascript'
+import SiNodedotjs from '@icons-pack/react-simple-icons/icons/SiNodedotjs'
+import SiPostgresql from '@icons-pack/react-simple-icons/icons/SiPostgresql'
+import SiPrisma from '@icons-pack/react-simple-icons/icons/SiPrisma'
 import SiPython from '@icons-pack/react-simple-icons/icons/SiPython'
 import SiReact from '@icons-pack/react-simple-icons/icons/SiReact'
 import SiRust from '@icons-pack/react-simple-icons/icons/SiRust'
 import SiSqlite from '@icons-pack/react-simple-icons/icons/SiSqlite'
 import SiTypescript from '@icons-pack/react-simple-icons/icons/SiTypescript'
+import SiVitest from '@icons-pack/react-simple-icons/icons/SiVitest'
+import { ProviderIcon } from '@/components/app/ProviderIcon'
 import { languageName } from '@/lib/languages'
 import { cn } from '@/lib/utils'
 
 /**
- * The logo of each language. A logo keeps its own colour, the one place the interface shows a
- * hue that is not ours; `plain` logos are near black, so they take the text colour instead.
- * `color` replaces a brand colour too dark to see on the dark theme with a lighter one of the same
- * logo. Java's cup is not in the set (it was taken down over its trademark), so it is drawn here.
+ * The logo of each language, and of each tool or library by its name in a repo's `libraries`. A
+ * logo keeps its own colour, the one place the interface shows a hue that is not ours; `plain`
+ * logos are near black, so they take the text colour instead. `color` replaces a brand colour that
+ * one of the two themes would hide with another shade of it. Java's cup is not in the set (it was
+ * taken down over its trademark), so it is drawn here.
  */
 const LOGOS: Record<string, { icon: IconType; plain?: boolean; color?: string }> = {
   typescript: { icon: SiTypescript },
@@ -29,7 +38,20 @@ const LOGOS: Record<string, { icon: IconType; plain?: boolean; color?: string }>
   go: { icon: SiGo },
   rust: { icon: SiRust, plain: true },
   java: { icon: JavaLogo as IconType },
-  cpp: { icon: SiCplusplus }
+  cpp: { icon: SiCplusplus },
+  Drizzle: { icon: SiDrizzle, color: '#8FBF1F' },
+  Express: { icon: SiExpress, plain: true },
+  Git: { icon: SiGit },
+  'Node.js': { icon: SiNodedotjs },
+  'OpenAI SDK': { icon: OpenAiLogo as IconType, plain: true },
+  PostgreSQL: { icon: SiPostgresql },
+  Prisma: { icon: SiPrisma, plain: true },
+  SQLite: { icon: SiSqlite, color: '#0F80CC' },
+  Vitest: { icon: SiVitest, color: '#00B853' }
+}
+
+function OpenAiLogo({ className }: { className?: string }): React.JSX.Element {
+  return <ProviderIcon id="openai" className={className} />
 }
 
 function JavaLogo({

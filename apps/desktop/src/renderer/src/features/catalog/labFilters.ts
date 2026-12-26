@@ -9,13 +9,16 @@ export interface LabFilters {
   fields: string[]
   /** Language ids to keep; none means every language. */
   languages: string[]
+  /** Tools and libraries to keep; none means every repo. */
+  libraries: string[]
 }
 
 export const NO_FILTERS: LabFilters = {
   query: '',
   status: 'all',
   fields: [],
-  languages: []
+  languages: [],
+  libraries: []
 }
 
 const KINDS: Kind[] = ['foundations', 'project', 'bug-hunt']
@@ -32,9 +35,11 @@ export function matchesFilters(lab: LabSummary, status: Status, filters: LabFilt
     (filters.status === 'all' || filters.status === status) &&
     (filters.fields.length === 0 || filters.fields.includes(lab.category)) &&
     (filters.languages.length === 0 || filters.languages.includes(lab.language)) &&
+    (filters.libraries.length === 0 ||
+      filters.libraries.some((library) => lab.libraries?.includes(library))) &&
     (!needle ||
-      [lab.title, lab.description, lab.category, ...lab.tags].some((text) =>
-        text.toLowerCase().includes(needle)
+      [lab.title, lab.description, lab.category, ...lab.tags, ...(lab.libraries ?? [])].some(
+        (text) => text.toLowerCase().includes(needle)
       ))
   )
 }
