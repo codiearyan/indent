@@ -7,6 +7,7 @@
   "tags": [
     "Node.js"
   ],
+  "libraries": ["Node.js"],
   "kind": "foundations",
   "parts": [
     {

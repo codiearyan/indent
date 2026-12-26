@@ -168,6 +168,10 @@ for (const lab of labs) {
   if (!Array.isArray(tools) || tools.some((tool) => !TOOL_IDS.includes(tool))) {
     problems.push(`${lab.id}: tools must be a list of ${TOOL_IDS.join(', ')}`)
   }
+  const libraries = lab.libraries ?? []
+  if (!Array.isArray(libraries) || libraries.some((name) => typeof name !== 'string')) {
+    problems.push(`${lab.id}: libraries must be a list of names`)
+  }
   const languages = lab.languages ?? ['javascript']
   if (
     !Array.isArray(languages) ||

@@ -8,6 +8,7 @@
     "JavaScript",
     "Debugging"
   ],
+  "libraries": ["Vitest"],
   "kind": "bug-hunt",
   "prerequisites": [
     { "title": "Numbers and prices", "lab": "js-foundations", "chapter": "numbers-and-prices" },

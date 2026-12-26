@@ -62,6 +62,10 @@ export function LabsPage(): React.JSX.Element {
       ),
     [rows]
   )
+  const libraries = useMemo(
+    () => [...new Set(rows.flatMap((r) => r.lab.libraries ?? []))].sort(),
+    [rows]
+  )
 
   const count = (status: LabFilters['status']): number =>
     status === 'all' ? rows.length : rows.filter((r) => r.progress.status === status).length
@@ -70,7 +74,8 @@ export function LabsPage(): React.JSX.Element {
     filters.query !== '' ||
     filters.status !== 'all' ||
     filters.fields.length > 0 ||
-    filters.languages.length > 0
+    filters.languages.length > 0 ||
+    filters.libraries.length > 0
 
   const loading = !labs || !progress
 
@@ -136,7 +141,7 @@ export function LabsPage(): React.JSX.Element {
           )}
         </div>
 
-        <div className="grid grid-cols-[5rem_1fr] items-start gap-x-3 gap-y-2.5">
+        <div className="grid grid-cols-[7.5rem_1fr] items-start gap-x-3 gap-y-2.5">
           <Facet
             label="Field"
             options={fields.map((field) => ({ value: field, label: field }))}
@@ -152,6 +157,16 @@ export function LabsPage(): React.JSX.Element {
             }))}
             value={filters.languages}
             onChange={(next) => set({ languages: next })}
+          />
+          <Facet
+            label="Tools and libraries"
+            options={libraries.map((name) => ({
+              value: name,
+              label: name,
+              icon: <LanguageIcon language={name} className="size-3.5 text-[7px]" />
+            }))}
+            value={filters.libraries}
+            onChange={(next) => set({ libraries: next })}
           />
         </div>
       </div>

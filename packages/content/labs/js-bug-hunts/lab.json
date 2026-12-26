@@ -5,6 +5,7 @@
   "category": "Interview bug cases",
   "language": "javascript",
   "tags": ["JavaScript", "Interview"],
+  "libraries": ["Vitest"],
   "kind": "bug-hunt",
   "prerequisites": [
     { "title": "Numbers and prices", "lab": "js-foundations", "chapter": "numbers-and-prices" },

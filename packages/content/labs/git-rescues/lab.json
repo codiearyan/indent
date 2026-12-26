@@ -5,6 +5,7 @@
   "category": "DevOps and tools",
   "language": "shell",
   "tags": ["Git"],
+  "libraries": ["Git"],
   "kind": "project",
   "prerequisites": [
     { "title": "Reading the history", "lab": "git-foundations", "chapter": "reading-history" },

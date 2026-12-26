@@ -32,6 +32,9 @@ commands.
    - `language`: the lowercase id that picks the icon and the editor language (`typescript`,
      `javascript`, `react`, `html`, `sql`, `shell`).
    - `tags`: one or two short labels for the card.
+   - `libraries`: the tools and libraries the learner works with, which the Repos page filters by.
+     Write a name exactly as the other repos do (`grep -h '"libraries"' packages/content/labs/*/lab.json`);
+     a new one gets its logo in `components/app/LanguageIcon`. Leave it out when there is none.
    - `kind`: `foundations` teaches a language from the start, one topic and one file per issue;
      `project` builds one thing over a few issues; `bug-hunt` is a set of tickets, each a bug to
      reproduce, fix and cover with a test.

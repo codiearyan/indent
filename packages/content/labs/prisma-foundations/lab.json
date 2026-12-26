@@ -8,6 +8,7 @@
     "Prisma",
     "PostgreSQL"
   ],
+  "libraries": ["Prisma", "PostgreSQL"],
   "kind": "project",
   "format": 5,
   "prerequisites": [

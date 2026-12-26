@@ -5,6 +5,7 @@
   "category": "DevOps and tools",
   "language": "shell",
   "tags": ["Git"],
+  "libraries": ["Git"],
   "kind": "foundations",
   "tools": ["node", "git"],
   "format": 4,
